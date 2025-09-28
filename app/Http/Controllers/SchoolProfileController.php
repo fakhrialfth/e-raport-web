@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\SchoolProfile;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+
+class SchoolProfileController extends Controller
+{
+    public function index(){
+        $schoolProfile = SchoolProfile::first();
+        return Inertia::render('SchoolProfile/Index', compact('schoolProfile'));
+    }
+
+    // public function create(Request $request){
+    //     $request->validate([
+    //         'logo' => 'nullable|string|max:255',
+    //         'nama_sekolah' => 'required|string|max:255',
+    //         'npsn' => 'required|string|max:255',
+    //         'alamat_sekolah' => 'required|string|max:255',
+    //         'desa' => 'required|string|max:255',
+    //         'kecamatan' => 'required|string|max:255',
+    //         'kabupaten' => 'required|string|max:255',
+    //         'provinsi' => 'required|string|max:255'
+    //     ]);
+
+    //     SchoolProfile::create($request->all());
+    //     return redirect()->route('school-profile.index')->with('message', 'Identitas sekolah berhasil ditambahkan');
+    // }
+
+     public function update(Request $request, SchoolProfile $school_profile){
+        $request->validate([
+            'logo' => 'nullable|string|max:255',
+            'nama_sekolah' => 'required|string|max:255',
+            'npsn' => 'required|string|max:255',
+            'alamat_sekolah' => 'required|string|max:255',
+            'desa' => 'required|string|max:255',
+            'kecamatan' => 'required|string|max:255',
+            'kabupaten' => 'required|string|max:255',
+            'provinsi' => 'required|string|max:255'
+        ]);
+
+
+        $school_profile->update([
+            'logo' => $request->input('logo'),
+            'nama_sekolah' => $request->input('nama_sekolah'),
+            'npsn' => $request->input('npsn'),
+            'alamat_sekolah' => $request->input('alamat_sekolah'),
+            'desa' => $request->input('desa'),
+            'kecamatan' => $request->input('kecamatan'),
+            'kabupaten' => $request->input('kabupaten'),
+            'provinsi' => $request->input('provinsi')
+        ]);
+
+        return redirect()->route('school-profile.index')->with('message', 'Identitas sekolah berhasil diperbarui');
+    }
+}
