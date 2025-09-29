@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Teacher;
+
+
+class ClassRoom extends Model
+{
+    protected $fillable = [
+        'nama_kelas',
+        'sub_kelas',
+        'jumlah_siswa',
+        'wali_kelas_id',
+    ];
+
+    public function waliKelas()
+    {
+        return $this->belongsTo(Teacher::class, 'wali_kelas_id');
+    }
+}
