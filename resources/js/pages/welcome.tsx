@@ -1,5 +1,6 @@
 import { type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
+import { BookOpenText } from 'lucide-react';
 
 export default function Welcome() {
     const { auth } = usePage<SharedData>().props;
@@ -14,6 +15,9 @@ export default function Welcome() {
                 {/* Navbar */}
                 <nav className="w-full flex items-center justify-between px-10 py-6 z-20">
                     <div className="flex items-center gap-2">
+                        <div className="bg-[#2d3a8c] text-sidebar-primary-foreground flex size-8 items-center justify-center rounded-md">
+                            <BookOpenText />
+                        </div>
                         <span className="text-[#2d3a8c] text-2xl font-extrabold tracking-wide select-none">e-Rapor TK</span>
                     </div>
                     <div className="flex items-center gap-8 text-[#2d3a8c] text-base font-medium">
