@@ -43,9 +43,11 @@ export default function SchoolProfile() {
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
             const reader = new FileReader();
-            reader.onload = (ev) => setImage(ev.target?.result as string);
-            reader.onload = (ev) => setData('logo', ev.target?.result as string);
-
+             reader.onload = (ev) => {
+                const result = ev.target?.result as string;
+                setImage(result);
+                setData('logo', result);
+            };
             reader.readAsDataURL(e.target.files[0]);
         }
     };
@@ -77,8 +79,6 @@ export default function SchoolProfile() {
     }, [errors]);
 
     useEffect(() => {
-        console.log("flash", flash);
-        
         if (flash.message) {
             toast.success(flash.message as string);
         }
@@ -91,8 +91,8 @@ export default function SchoolProfile() {
                 <div className="w-full max-w-lg ml-0 bg-white rounded-2xl border border-[#e6e9f5] shadow p-8">
                     <div className="flex flex-col items-center mb-8 relative z-10">
                         <div className="w-28 h-28 rounded-full bg-[#f5f6fa] border-4 border-[#e6e9f5] flex items-center justify-center overflow-visible relative">
-                            {image ? (
-                                <img src={image} alt="School" className="w-full h-full object-cover rounded-full" />
+                            {image || schoolProfile.logo ? (
+                                <img src={image || schoolProfile.logo} alt="School" className="w-full h-full object-cover rounded-full" />
                             ) : (
                                 <span className="text-[#bdbdbd] text-5xl">🏫</span>
                             )}
