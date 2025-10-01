@@ -28,6 +28,7 @@ class Teacher extends Model
 
     public function classRooms()
     {
-        return $this->hasMany(ClassRoom::class, 'wali_kelas_id');
+        return $this->hasMany(ClassRoom::class, 'wali_kelas_id'); // Guru bisa beberapa kelas
+        // return $this->hasOne(ClassRoom::class, 'wali_kelas_id');  ==> // Guru hanya bisa satu kelas
     }
 }

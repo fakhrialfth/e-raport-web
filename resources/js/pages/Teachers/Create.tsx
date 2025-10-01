@@ -51,13 +51,8 @@ export default function Create() {
         email: "",
         no_telp: "",
         alamat: "",
-        mapel: "",
         tanggal_lahir: "",
         tempat_lahir: "",
-        jenis_kelamin: "",
-        agama: "",
-        status_perkawinan: "",
-        pendidikan_terakhir: "",
     });
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -102,7 +97,7 @@ export default function Create() {
                         </div>
                     </div>
                     <div className='gap-1.5'>
-                        <Label htmlFor="nama_guru">Nama Guru</Label>
+                        <Label htmlFor="nama_guru" required>Nama Guru</Label>
                         <Input placeholder="Nama Guru" value={data.nama_guru} onChange={(e) => setData('nama_guru', e.target.value)}></Input>
                     </div>
                     <div className='gap-1.5'>
@@ -114,66 +109,24 @@ export default function Create() {
                         <Input placeholder="NUPTK" value={data.nuptk}  onChange={(e) => setData('nuptk', e.target.value)}/>
                     </div>
                     <div className='gap-1.5'>
-                        <Label htmlFor="email">Email</Label>
+                        <Label htmlFor="email" required>Email</Label>
                         <Input type='email' placeholder="Email" value={data.email}  onChange={(e) => setData('email', e.target.value)}/>
                     </div>
                     <div className='gap-1.5'>
-                        <Label htmlFor="no_telp">No Telp</Label>
+                        <Label htmlFor="no_telp" required>No Telp</Label>
                         <Input placeholder="No Telp" value={data.no_telp}  onChange={(e) => setData('no_telp', e.target.value)}/>
                     </div>
-                    <div className='gap-1.5'>
-                        <Label htmlFor="alamat">Alamat</Label>
-                        <Textarea placeholder="Alamat" value={data.alamat}  onChange={(e) => setData('alamat', e.target.value)}/>
-                    </div>
-                    <div className='gap-1.5'>
-                        <Label htmlFor="mapel">Mapel</Label>
-                        <Input placeholder="Mapel" value={data.mapel}  onChange={(e) => setData('mapel', e.target.value)}/>
+                     <div className='gap-1.5'>
+                        <Label htmlFor="tempat_lahir">Tempat Lahir</Label>
+                        <Input placeholder="Tempat Lahir" value={data.tempat_lahir}  onChange={(e) => setData('tempat_lahir', e.target.value)}/>
                     </div>
                     <div className='gap-1.5'>
                         <Label htmlFor="tanggal_lahir">Tanggal Lahir</Label>
                         <Input type='date' placeholder="Tanggal Lahir" value={data.tanggal_lahir}  onChange={(e) => setData('tanggal_lahir', e.target.value)}/>
                     </div>
                     <div className='gap-1.5'>
-                        <Label htmlFor="tempat_lahir">Tempat Lahir</Label>
-                        <Input placeholder="Tempat Lahir" value={data.tempat_lahir}  onChange={(e) => setData('tempat_lahir', e.target.value)}/>
-                    </div>
-                    <div className='gap-1.5'>
-                        <Label htmlFor="jenis_kelamin">Jenis Kelamin</Label>
-                        <Select onValueChange={(value) => setData('jenis_kelamin', value)}>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Pilih Jenis Kelamin" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectGroup>
-                                    <SelectLabel>Jenis Kelamin</SelectLabel>
-                                    <SelectItem value="Laki-laki">Laki-laki</SelectItem>
-                                    <SelectItem value="Perempuan">Perempuan</SelectItem>
-                                </SelectGroup>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    <div className='gap-1.5'>
-                        <Label htmlFor="agama">Agama</Label>
-                        <Input placeholder="Agama" value={data.agama}  onChange={(e) => setData('agama', e.target.value)}/>
-                    </div>
-                    <div className='gap-1.5'>
-                        <Label htmlFor="status_perkawinan">Status Perkawinan</Label>
-                        <Select onValueChange={(value) => setData('status_perkawinan', value)}>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Pilih Status Perkawinan" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectGroup>
-                                    <SelectLabel>Status Perkawinan</SelectLabel>
-                                    <SelectItem value="Kawin">Kawin</SelectItem>
-                                    <SelectItem value="Belum Kawin">Belum Kawin</SelectItem>
-                                </SelectGroup>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    <div className='gap-1.5'>
-                        <Label htmlFor="pendidikan_terakhir">Pendidikan Terakhir</Label>
-                        <Input placeholder="Pendidikan Terakhir" value={data.pendidikan_terakhir}  onChange={(e) => setData('pendidikan_terakhir', e.target.value)}/>
+                        <Label htmlFor="alamat">Alamat</Label>
+                        <Textarea placeholder="Alamat" value={data.alamat}  onChange={(e) => setData('alamat', e.target.value)}/>
                     </div>
                     <Button disabled={processing} type="submit" className='w-full mt-7'>Tambah Guru</Button>
                 </form>
