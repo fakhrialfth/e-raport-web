@@ -53,16 +53,16 @@ export default function Edit({kelas, teachers}: Props) {
     }, [errors]);
 
     return (
-        <AppLayout breadcrumbs={[{title: 'Edit a Product', href: `/products/${kelas.id}/edit`}]}>
-            <Head title="Update a Product" />
+        <AppLayout breadcrumbs={[{title: 'Edit Kelas', href: `/class-room/${kelas.id}/edit`}]}>
+            <Head title="Edit Kelas" />
             <div className='w-8/12 p-4'>
                 <form onSubmit={handleUpdate} className='space-y-4'>
                     <div className='gap-1.5'>
-                        <Label htmlFor="nama kelas">Nama Kelas</Label>
+                        <Label htmlFor="nama kelas" required>Nama Kelas</Label>
                         <Input placeholder="Nama Kelas" value={data.nama_kelas} onChange={(e) => setData('nama_kelas', e.target.value)}></Input>
                     </div>
                     <div className='gap-1.5'>
-                        <Label htmlFor="sub-kelas">Sub-kelas</Label>
+                        <Label htmlFor="sub-kelas" required>Sub-kelas</Label>
                         <Input placeholder="Sub-kelas" value={data.sub_kelas} onChange={(e) => setData('sub_kelas', e.target.value)}></Input>
                     </div>
                     <div className='gap-1.5'>
@@ -70,7 +70,7 @@ export default function Edit({kelas, teachers}: Props) {
                         <Input disabled placeholder="Jumlah Siswa" value={data.jumlah_siswa}  onChange={(e) => setData('jumlah_siswa', e.target.value)}/>
                     </div>
                     <div className='gap-1.5'>
-                        <Label htmlFor="wali kelas">Wali Kelas</Label>
+                        <Label htmlFor="wali kelas" required>Wali Kelas</Label>
                         <Select
                             value={String(data.wali_kelas_id)}
                             onValueChange={(value) => setData('wali_kelas_id', value)}
@@ -90,7 +90,7 @@ export default function Edit({kelas, teachers}: Props) {
                             </SelectContent>
                         </Select>
                     </div>
-                    <Button disabled={processing} type="submit">Update Product</Button>
+                    <Button disabled={processing} type="submit" className='w-full mt-7'>Simpan</Button>
                 </form>
             </div>
         </AppLayout>

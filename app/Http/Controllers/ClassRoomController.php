@@ -58,6 +58,6 @@ class ClassRoomController extends Controller
 
     public function destroy(ClassRoom $classRoom){
         $classRoom->delete();
-        return redirect()->route('teachers.index')->with('message', 'Kelas berhasil dihapus');
+        return redirect()->route('class-room.index')->with('message', 'Kelas berhasil dihapus');
     }
 }
