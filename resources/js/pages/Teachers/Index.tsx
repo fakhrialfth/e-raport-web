@@ -43,7 +43,8 @@ interface Teachers {
 
 interface PageProps {
     flash: {
-        message?: string
+        message?: string,
+        error?: string
     },
     teachers: Teachers[]
 }
@@ -63,6 +64,9 @@ export default function Index() {
     useEffect(() => {
         if (flash.message) {
             toast.success(flash.message as string);
+        }
+        if (flash.error) {
+            toast.error(flash.error as string);
         }
     }, [flash]);
 
