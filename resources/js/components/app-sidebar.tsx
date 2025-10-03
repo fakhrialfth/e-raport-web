@@ -4,7 +4,7 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { BookOpen, Folder, LayoutGrid, PackageSearch } from 'lucide-react';
+import { BookOpen, Folder, LayoutGrid, PackageSearch, School, IdCard, PersonStanding, Presentation, ClipboardList } from 'lucide-react';
 import AppLogo from './app-logo';
 
 const mainNavItems: NavItem[] = [
@@ -14,24 +14,38 @@ const mainNavItems: NavItem[] = [
         icon: LayoutGrid,
     },
     {
-        title: 'Products',
-        href: '/products',
-        icon: PackageSearch,
+        title: 'Identitas Sekolah',
+        href: '/school-profile',
+        icon: School,
     },
+    {
+        title: 'Identitas Guru',
+        href: '/teachers',
+        icon: IdCard,
+    },
+    {
+        title: 'Data Kelas',
+        href: '/class-room',
+        icon: Presentation,
+    },
+    {
+        title: 'Identitas siswa',
+        href: '/students',
+        icon: PersonStanding,
+    },
+    {
+        title: 'Input CP',
+        href: '/capaian-pembelajaran',
+        icon: ClipboardList,
+    },
+    // {
+    //     title: 'Products',
+    //     href: '/products',
+    //     icon: PackageSearch,
+    // },
 ];
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: Folder,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits',
-        icon: BookOpen,
-    },
-];
+const footerNavItems: NavItem[] = [];
 
 export function AppSidebar() {
     return (
