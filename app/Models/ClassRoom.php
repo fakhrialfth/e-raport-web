@@ -20,4 +20,9 @@ class ClassRoom extends Model
     {
         return $this->belongsTo(Teacher::class, 'wali_kelas_id');
     }
+
+    public function students()
+    {
+        return $this->hasMany(Student::class);
+    }
 }
