@@ -46,19 +46,19 @@ export default function Index({ teachers }: { teachers: { id: number, nama_guru:
                 <form onSubmit={handleSubmit} className='space-y-4'>
 
                     <div className='gap-1.5'>
-                        <Label htmlFor="nama kelas" required>Nama Kelas</Label>
+                        <Label htmlFor="nama_kelas" required>Nama Kelas</Label>
                         <Input placeholder="Nama Kelas" value={data.nama_kelas} onChange={(e) => setData('nama_kelas', e.target.value)}></Input>
                     </div>
                     <div className='gap-1.5'>
-                        <Label htmlFor="sub-kelas" required>Sub-kelas</Label>
+                        <Label htmlFor="sub_kelas" required>Sub-kelas</Label>
                         <Input placeholder="Sub-kelas" value={data.sub_kelas} onChange={(e) => setData('sub_kelas', e.target.value)}></Input>
                     </div>
                     <div className='gap-1.5'>
-                        <Label htmlFor="Jumlah Siswa">Jumlah Siswa</Label>
-                        <Input disabled placeholder="Jumlah Siswa" value={data.jumlah_siswa}  onChange={(e) => setData('jumlah_siswa', e.target.value)}/>
+                        <Label htmlFor="jumlah_siswa">Jumlah Siswa</Label>
+                        <Input disabled placeholder="Jumlah Siswa" value={data.jumlah_siswa} onChange={(e) => setData('jumlah_siswa', e.target.value)}/>
                     </div>
                     <div className='gap-1.5'>
-                        <Label htmlFor="wali kelas" required>Wali Kelas</Label>
+                        <Label htmlFor="wali_kelas_id" required>Wali Kelas</Label>
                         <Select
                             value={data.wali_kelas_id}
                             onValueChange={(value) => setData('wali_kelas_id', value)}
