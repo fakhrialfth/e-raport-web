@@ -15,6 +15,11 @@ class StudentController extends Controller
         $kelas = ClassRoom::all();
         $id_kelas = $request->query('id_kelas');
 
+        // Save selected class to session for use in other methods
+        if ($id_kelas) {
+            session(['selected_kelas' => $id_kelas]);
+        }
+
         $students = collect(); // default kosong
         if ($id_kelas) {
             $students = Student::with('classRoom')
@@ -36,7 +41,10 @@ class StudentController extends Controller
 
         Excel::import(new StudentsImport, $request->file('file'));
 
-        return redirect()->route('students.index')->with('message', 'Data siswa berhasil diimport!');
+        // Get the current selected class from query parameter or session
+        $selectedKelas = $request->query('id_kelas') ?? session('selected_kelas');
+
+        return redirect()->route('students.index', ['id_kelas' => $selectedKelas])->with('message', 'Data siswa berhasil diimport!');
     }
 
     public function edit(Student $student){
@@ -83,11 +91,18 @@ class StudentController extends Controller
             'alamat'         => $request->input('alamat'),
         ]);
 
-        return redirect()->route('students.index', ['id_kelas' => $student->id_kelas])->with('message', 'Siswa berhasil diupdate');
+        // Use the updated class ID or fallback to selected class
+        $redirectKelas = $student->id_kelas ?? session('selected_kelas');
+
+        return redirect()->route('students.index', ['id_kelas' => $redirectKelas])->with('message', 'Siswa berhasil diupdate');
     }
 
     public function destroy(Student $student){
         $student->delete();
-        return redirect()->route('students.index', ['id_kelas' => $student->id_kelas])->with('message', 'Siswa berhasil dihapus');
+
+        // Use the deleted student's class or fallback to selected class
+        $redirectKelas = $student->id_kelas ?? session('selected_kelas');
+
+        return redirect()->route('students.index', ['id_kelas' => $redirectKelas])->with('message', 'Siswa berhasil dihapus');
     }
 }
