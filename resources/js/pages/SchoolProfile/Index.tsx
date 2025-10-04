@@ -26,6 +26,7 @@ interface SchoolProfile {
     kecamatan: string;
     kabupaten: string;
     provinsi: string;
+    tahun_ajaran: string;
 }
 
 interface PageProps {
@@ -64,6 +65,7 @@ export default function SchoolProfile() {
         kecamatan: schoolProfile?.kecamatan ?? '',
         kabupaten: schoolProfile?.kabupaten ?? '',
         provinsi: schoolProfile?.provinsi ?? '',
+        tahun_ajaran: schoolProfile?.tahun_ajaran ?? ''
     });
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -141,6 +143,10 @@ export default function SchoolProfile() {
                         <div>
                             <Label htmlFor="provinsi">Provinsi</Label>
                             <Input id="provinsi" type="text" className="w-full" value={data.provinsi} onChange={(e) => setData('provinsi', e.target.value)}/>
+                        </div>
+                        <div>
+                            <Label htmlFor="tahun_ajaran">Tahun Ajaran</Label>
+                            <Input id="tahun_ajaran" type="text" className="w-full" value={data.tahun_ajaran} onChange={(e) => setData('tahun_ajaran', e.target.value)}/>
                         </div>
                         <div className="pt-4">
                             <Button type="submit" className="w-full font-semibold py-2">Simpan</Button>

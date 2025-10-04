@@ -11,6 +11,7 @@ class SchoolProfile extends Model
         'nama_sekolah',
         'npsn',
         'alamat_sekolah',
+        'tahun_ajaran',
         'desa',
         'kecamatan',
         'kabupaten',

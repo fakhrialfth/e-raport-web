@@ -35,10 +35,15 @@ class SchoolProfileController extends Controller
             'nama_sekolah' => 'required|string|max:255',
             'npsn' => 'required|string|max:255',
             'alamat_sekolah' => 'required|string|max:255',
+            'tahun_ajaran' => 'required|string|max:255',
             'desa' => 'required|string|max:255',
             'kecamatan' => 'required|string|max:255',
             'kabupaten' => 'required|string|max:255',
             'provinsi' => 'required|string|max:255'
+        ], [
+            'tahun_ajaran.required' => 'Tahun ajaran wajib diisi.',
+            'tahun_ajaran.string' => 'Tahun ajaran harus berupa teks.',
+            'tahun_ajaran.max' => 'Tahun ajaran maksimal 255 karakter.'
         ]);
 
 
@@ -47,6 +52,7 @@ class SchoolProfileController extends Controller
             'nama_sekolah' => $request->input('nama_sekolah'),
             'npsn' => $request->input('npsn'),
             'alamat_sekolah' => $request->input('alamat_sekolah'),
+            'tahun_ajaran' => $request->input('tahun_ajaran'),
             'desa' => $request->input('desa'),
             'kecamatan' => $request->input('kecamatan'),
             'kabupaten' => $request->input('kabupaten'),
