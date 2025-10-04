@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class CapaianPembelajaran extends Model
+{
+    protected $table = 'capaian_pembelajaran';
+
+    protected $fillable = [
+        'semester_id',
+        'kelas_id',
+        'nama_capaian'
+    ];
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::deleting(function ($capaianPembelajaran) {
+            // Delete related sub capaian pembelajaran
+            $capaianPembelajaran->sub_capaian_pembelajaran()->delete();
+        });
+    }
+
+    public function semester()
+    {
+        return $this->belongsTo(Semester::class, 'semester_id', 'id');
+    }
+
+    public function classRoom()
+    {
+        return $this->belongsTo(ClassRoom::class, 'kelas_id', 'id');
+    }
+
+    public function sub_capaian_pembelajaran()
+    {
+        return $this->hasMany(SubCapaianPembelajaran::class, 'capaian_id', 'id');
+    }
+}
