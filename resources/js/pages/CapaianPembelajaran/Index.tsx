@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
@@ -74,13 +75,29 @@ interface PageProps {
 export default function Index({ capaianPembelajaran, semesters, kelas, selected_semester, selected_kelas }: PageProps) {
     const { flash } = usePage().props as PageProps;
 
-    const { delete: destroy } = useForm({});
+    const { data, setData, post, processing, delete: destroy } = useForm<{ file: File | null }>({
+        file: null,
+    });
 
     const handleDelete = (id: number, name: string) => {
         if(confirm(`Apakah anda yakin akan menghapus data capaian pembelajaran "${name}"?`)){
             destroy(route("capaian-pembelajaran.destroy", id));
         }
     }
+
+    const handleImportSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+
+        if (data.file) {
+            post(route("capaian-pembelajaran.import", {
+                semester_id: selected_semester,
+                kelas_id: selected_kelas
+            }));
+            setData('file', null);
+        } else {
+            toast.error("Tidak ada file yang anda input");
+        }
+    };
     
 
     useEffect(() => {
@@ -155,10 +172,28 @@ export default function Index({ capaianPembelajaran, semesters, kelas, selected_
                 </div>
 
                 {selected_semester && (
-                    <div className="">
-                        <Link href={route('capaian-pembelajaran.create', { semester_id: selected_semester, kelas_id: selected_kelas === "all" ? null : selected_kelas })}>
-                            <Button>Buat Capaian Pembelajaran</Button>
-                        </Link>
+                    <div className="flex space-x-2">
+                        <div className="">
+                            <Link href={route('capaian-pembelajaran.create', { semester_id: selected_semester, kelas_id: selected_kelas === "all" ? null : selected_kelas })}>
+                                <Button>Buat Capaian Pembelajaran</Button>
+                            </Link>
+                        </div>
+                        <div className="">
+                            <form onSubmit={handleImportSubmit} className='flex space-x-2 items-center'>
+                                <Label htmlFor="import-file">Import Excel</Label>
+                                <Input
+                                    id="import-file"
+                                    type="file"
+                                    accept='.xlsx,.xls,.csv'
+                                    onChange={(e) =>
+                                        setData("file", e.target.files ? e.target.files[0] : null)
+                                    }
+                                />
+                                <Button type="submit" disabled={processing} variant="outline">
+                                    {processing ? 'Mengimport...' : 'Upload'}
+                                </Button>
+                            </form>
+                        </div>
                     </div>
                 )}
             </div>

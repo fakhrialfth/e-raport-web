@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\CapaianPembelajaran;
 use App\Models\Semester;
 use App\Models\ClassRoom;
+use App\Imports\CapaianPembelajaranImport;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Maatwebsite\Excel\Facades\Excel;
 
 class CapaianPembelajaranController extends Controller
 {
@@ -89,6 +91,73 @@ class CapaianPembelajaranController extends Controller
 
         return redirect()->route('capaian-pembelajaran.index', ['semester_id' => $request->semester_id, 'kelas_id' => $request->kelas_id])
             ->with('message', 'Capaian pembelajaran berhasil ditambahkan');
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|mimes:xlsx,xls,csv|max:10240' // Max 10MB
+        ], [
+            'file.required' => 'File wajib diupload.',
+            'file.mimes' => 'File harus berformat Excel (.xlsx, .xls, .csv)',
+            'file.max' => 'File maksimal 10MB'
+        ]);
+
+        try {
+            // Check if file is actually uploaded
+            if (!$request->hasFile('file') || !$request->file('file')->isValid()) {
+                return redirect()->back()
+                    ->with('error', 'File tidak valid atau gagal diupload')
+                    ->withInput();
+            }
+
+            // Check file size
+            $fileSize = $request->file('file')->getSize();
+            if ($fileSize > 10 * 1024 * 1024) { // 10MB
+                return redirect()->back()
+                    ->with('error', 'Ukuran file terlalu besar. Maksimal 10MB')
+                    ->withInput();
+            }
+
+            $import = new CapaianPembelajaranImport();
+            Excel::import($import, $request->file('file'));
+
+            // Get import statistics
+            $successCount = $import->getSuccessCount() ?? 0;
+            $errorCount = $import->getErrorCount() ?? 0;
+
+            // Get the current selected semester and class from query parameter
+            $selectedSemester = $request->query('semester_id');
+            $selectedKelas = $request->query('kelas_id');
+
+            if ($successCount > 0) {
+                $message = "Berhasil mengimport {$successCount} data capaian pembelajaran";
+                if ($errorCount > 0) {
+                    $message .= " ({$errorCount} data dilewati karena error)";
+                }
+                return redirect()->route('capaian-pembelajaran.index', [
+                    'semester_id' => $selectedSemester,
+                    'kelas_id' => $selectedKelas
+                ])->with('message', $message);
+            } else {
+                return redirect()->back()
+                    ->with('error', 'Format Excel tidak sesuai! Pastikan semua kolom wajib (nama_capaian, semester_id, kelas_id) terisi dengan benar.')
+                    ->withInput();
+            }
+
+        } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {
+            return redirect()->back()
+                ->with('error', 'Format Excel tidak sesuai! Pastikan semua kolom wajib (nama_capaian, semester_id, kelas_id) terisi dengan benar dan ada di file.')
+                ->withInput();
+        } catch (\Illuminate\Database\QueryException $e) {
+            return redirect()->back()
+                ->with('error', 'Format Excel tidak sesuai! Pastikan semester_id dan kelas_id yang ada di file tersebut valid dan ada di database.')
+                ->withInput();
+        } catch (\Exception $e) {
+            return redirect()->back()
+                ->with('error', 'Format Excel tidak sesuai! ' . $e->getMessage())
+                ->withInput();
+        }
     }
 
     public function edit(CapaianPembelajaran $capaianPembelajaran){
