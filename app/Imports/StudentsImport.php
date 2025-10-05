@@ -10,6 +10,8 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
 class StudentsImport implements ToModel, WithHeadingRow
 {
+    protected $importErrors = [];
+
     /**
     * @param array $row
     *
@@ -17,23 +19,63 @@ class StudentsImport implements ToModel, WithHeadingRow
     */
     public function model(array $row)
     {
-        // dd($row); ==> // cek isi row dari file CSV
+        
+        // Validasi required fields
+        $requiredFields = ['nama_siswa', 'id_kelas', 'nisn', 'tempat_lahir', 'tanggal_lahir'];
+        $missingFields = [];
+
+        foreach ($requiredFields as $field) {
+            if (!isset($row[$field]) || empty(trim($row[$field]))) {
+                $missingFields[] = $field;
+            }
+        }
+
+        if (!empty($missingFields)) {
+            $this->importErrors[] = "Baris: Field berikut wajib diisi: " . implode(', ', $missingFields);
+            return null; // Skip this row
+        }
+
+        // Validasi id_kelas exists di database
+        if (!empty($row['id_kelas'])) {
+            $kelasExists = \DB::table('class_rooms')->where('id', $row['id_kelas'])->exists();
+            if (!$kelasExists) {
+                $this->importErrors[] = "Baris: ID kelas '{$row['id_kelas']}' tidak valid atau tidak ditemukan di database";
+                return null;
+            }
+        }
+
         return new Student([
-            'nama_siswa'     => $row['nama_siswa'],
+            'nama_siswa'     => trim($row['nama_siswa']),
             'id_kelas'       => $row['id_kelas'],
-            'tinggi'         => $row['tinggi'],
-            'berat'          => $row['berat'],
-            'panggilan'      => $row['panggilan'],
-            'nisn'           => $row['nisn'],
-            'jenis_kelamin'  => $row['jenis_kelamin'],
-            'tempat_lahir'   => $row['tempat_lahir'],
+            'tinggi'         => $row['tinggi'] ?? null,
+            'berat'          => $row['berat'] ?? null,
+            'panggilan'      => $row['panggilan'] ?? null,
+            'nisn'           => trim($row['nisn']),
+            'jenis_kelamin'  => $row['jenis_kelamin'] ?? null,
+            'tempat_lahir'   => trim($row['tempat_lahir']),
             'tanggal_lahir'  => $this->transformDate($row['tanggal_lahir']),
-            'agama'          => $row['agama'],
-            'anak_ke'        => $row['anak_ke'],
-            'nama_ayah'      => $row['nama_ayah'],
-            'nama_ibu'       => $row['nama_ibu'],
-            'alamat'         => $row['alamat'],
+            'agama'          => $row['agama'] ?? null,
+            'anak_ke'        => $row['anak_ke'] ?? null,
+            'nama_ayah'      => $row['nama_ayah'] ?? null,
+            'nama_ibu'       => $row['nama_ibu'] ?? null,
+            'alamat'         => $row['alamat'] ?? null,
         ]);
+    }
+
+    /**
+     * Mendapatkan semua error message
+     */
+    public function getImportErrors(): array
+    {
+        return $this->importErrors;
+    }
+
+    /**
+     * Cek apakah ada error
+     */
+    public function hasErrors(): bool
+    {
+        return !empty($this->importErrors);
     }
 
     /**
