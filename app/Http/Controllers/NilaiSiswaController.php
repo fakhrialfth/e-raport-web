@@ -123,35 +123,85 @@ class NilaiSiswaController extends Controller
      */
     public function bulkStore(Request $request)
     {
-        $validated = $request->validate([
-            'semester_id' => 'required|exists:semesters,id',
-            'kelas_id' => 'required|exists:class_rooms,id',
-            'nilai' => 'required|array',
-            'nilai.*.student_id' => 'required|exists:students,id',
-            'nilai.*.sub_capaian_id' => 'required|exists:sub_capaian_pembelajaran,id',
-            'nilai.*.tercapai' => 'required|boolean',
-        ]);
+        try {
+            // Debug log
+            \Log::info('Bulk store called with method: ' . $request->method());
+            \Log::info('Bulk store called with raw request data: ' . json_encode($request->all()));
+            \Log::info('Request headers: ' . json_encode($request->headers->all()));
+            \Log::info('CSRF token present: ' . ($request->header('X-CSRF-TOKEN') ? 'Yes' : 'No'));
 
-        $results = [];
-        foreach ($validated['nilai'] as $data) {
-            $nilai = NilaiSiswa::updateOrCreate(
-                [
-                    'student_id' => $data['student_id'],
-                    'sub_capaian_id' => $data['sub_capaian_id'],
-                ],
-                [
-                    'semester_id' => $validated['semester_id'],
-                    'kelas_id' => $validated['kelas_id'],
-                    'tercapai' => $data['tercapai'],
-                ]
-            );
-            $results[] = $nilai;
+            $validated = $request->validate([
+                'semester_id' => 'required|exists:semesters,id',
+                'kelas_id' => 'required|exists:class_rooms,id',
+                'nilai' => 'required|array',
+                'nilai.*.student_id' => 'required|exists:students,id',
+                'nilai.*.sub_capaian_id' => 'required|exists:sub_capaian_pembelajaran,id',
+                'nilai.*.status_capaian' => 'required|in:tercapai,perlu_ditingkatkan_guru,perlu_ditingkatkan_orangtua',
+            ]);
+
+            \Log::info('Bulk store validation passed with data: ', $validated);
+
+            // Hapus nilai siswa yang tidak dichecklist untuk semester dan kelas ini
+            if (!empty($validated['nilai'])) {
+                $studentIds = array_unique(array_column($validated['nilai'], 'student_id'));
+                $subCapaianIds = array_unique(array_column($validated['nilai'], 'sub_capaian_id'));
+
+                NilaiSiswa::where('semester_id', $validated['semester_id'])
+                    ->where('kelas_id', $validated['kelas_id'])
+                    ->whereIn('student_id', $studentIds)
+                    ->whereIn('sub_capaian_id', $subCapaianIds)
+                    ->delete();
+            }
+
+            $results = [];
+            foreach ($validated['nilai'] as $index => $data) {
+                try {
+                    \Log::info("Processing item {$index}: " . json_encode($data));
+
+                    // Validate data exists in database
+                    $studentExists = \DB::table('students')->where('id', $data['student_id'])->exists();
+                    $subCapaianExists = \DB::table('sub_capaian_pembelajaran')->where('id', $data['sub_capaian_id'])->exists();
+                    $semesterExists = \DB::table('semesters')->where('id', $validated['semester_id'])->exists();
+                    $kelasExists = \DB::table('class_rooms')->where('id', $validated['kelas_id'])->exists();
+
+                    \Log::info("Data validation: student={$studentExists}, sub_capaian={$subCapaianExists}, semester={$semesterExists}, kelas={$kelasExists}");
+
+                    if (!$studentExists || !$subCapaianExists || !$semesterExists || !$kelasExists) {
+                        throw new \Exception("Invalid reference data for item {$index}");
+                    }
+
+                    $nilai = NilaiSiswa::create([
+                        'student_id' => $data['student_id'],
+                        'sub_capaian_id' => $data['sub_capaian_id'],
+                        'semester_id' => $validated['semester_id'],
+                        'kelas_id' => $validated['kelas_id'],
+                        'status_capaian' => $data['status_capaian'],
+                    ]);
+                    $results[] = $nilai;
+
+                    \Log::info("Successfully created item {$index} with ID: {$nilai->id}");
+                } catch (\Exception $e) {
+                    \Log::error("Error creating NilaiSiswa at item {$index}: " . $e->getMessage());
+                    \Log::error("Data: " . json_encode($data));
+                    \Log::error("Trace: " . $e->getTraceAsString());
+                    throw $e;
+                }
+            }
+
+            return response()->json([
+                'message' => 'Nilai siswa berhasil disimpan.',
+                'data' => $results,
+            ]);
+
+        } catch (\Exception $e) {
+            \Log::error('Bulk store error: ' . $e->getMessage());
+            \Log::error('Request data: ' . json_encode($request->all()));
+
+            return response()->json([
+                'message' => 'Terjadi kesalahan saat menyimpan nilai: ' . $e->getMessage(),
+                'error' => $e->getMessage(),
+            ], 500);
         }
-
-        return response()->json([
-            'message' => 'Nilai siswa berhasil disimpan.',
-            'data' => $results,
-        ]);
     }
 
     /**
