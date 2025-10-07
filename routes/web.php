@@ -4,6 +4,8 @@ use App\Http\Controllers\SchoolProfileController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\ClassRoomController;
 use App\Http\Controllers\StudentController;
+use App\Http\Controllers\CapaianPembelajaranController;
+use App\Http\Controllers\NilaiSiswaController;
 use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -53,6 +55,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('/students/{student}', [StudentController::class, "update"])->name('students.update');
     Route::delete('/students/{student}', [StudentController::class, "destroy"])->name('students.destroy');
 
+    // capaian pembelajaran management
+    Route::get('/capaian-pembelajaran', [CapaianPembelajaranController::class, 'index'])->name('capaian-pembelajaran.index');
+    Route::post('/capaian-pembelajaran', [CapaianPembelajaranController::class, 'store'])->name('capaian-pembelajaran.store');
+    Route::post('/capaian-pembelajaran/import', [CapaianPembelajaranController::class, 'import'])->name('capaian-pembelajaran.import');
+    Route::get('/capaian-pembelajaran/create', [CapaianPembelajaranController::class, "create"])->name('capaian-pembelajaran.create');
+    Route::get('/capaian-pembelajaran/{capaianPembelajaran}/edit', [CapaianPembelajaranController::class, 'edit'])->name('capaian-pembelajaran.edit');
+    Route::put('/capaian-pembelajaran/{capaianPembelajaran}', [CapaianPembelajaranController::class, "update"])->name('capaian-pembelajaran.update');
+    Route::delete('/capaian-pembelajaran/{capaianPembelajaran}', [CapaianPembelajaranController::class, "destroy"])->name('capaian-pembelajaran.destroy');
+
+    // input nilai management
+    Route::prefix('nilai-siswa')->group(function () {
+        Route::get('/', [NilaiSiswaController::class, 'index'])->name('nilai.index');
+        Route::post('/store', [NilaiSiswaController::class, 'storeOrUpdate'])->name('nilai.store');
+        Route::post('/bulk-store', [NilaiSiswaController::class, 'bulkStore'])->name('nilai.bulk-store');
+        Route::delete('/{id}', [NilaiSiswaController::class, 'destroy'])->name('nilai.destroy');
+    });
 
 });
 
