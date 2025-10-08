@@ -4,7 +4,7 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { BookOpen, Folder, LayoutGrid, PackageSearch, School, IdCard, PersonStanding, Presentation, ClipboardList, BookOpenCheck } from 'lucide-react';
+import { BookOpen, Folder, LayoutGrid, PackageSearch, School, IdCard, PersonStanding, Presentation, ClipboardList, BookOpenCheck, FileText, Eye, Calendar } from 'lucide-react';
 import AppLogo from './app-logo';
 
 const mainNavItems: NavItem[] = [
@@ -42,6 +42,21 @@ const mainNavItems: NavItem[] = [
         title: 'Input Nilai Siswa',
         href: '/nilai-siswa',
         icon: BookOpenCheck,
+    },
+    {
+        title: 'Data Kehadiran',
+        href: '/attendance',
+        icon: Calendar,
+    },
+    {
+        title: 'Cetak Raport',
+        href: '/raport',
+        icon: FileText,
+    },
+    {
+        title: 'Preview PDF',
+        href: '/preview-pdf',
+        icon: Eye,
     },
     // {
     //     title: 'Products',

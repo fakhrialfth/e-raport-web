@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rapor TK Irsyadul Athfal</title>
+<style>
+    body { font-family: "Times New Roman", serif; margin: 40px; line-height: 1.6; }
+    h1, h2, h3, h4, h5, h6 { text-align: center; margin: 5px 0; }
+    .center { text-align: center; }
+    .bold { font-weight: bold; }
+    .underline { text-decoration: underline; }
+    .page-break { page-break-after: always; }
+
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+    td { padding: 4px 6px; vertical-align: top; }
+
+    .garuda { width: 100px; display: block; margin: 0 auto; }
+    .title { text-align: center; font-weight: bold; font-size: 18px; margin-top: 10px; }
+    .sub-title { text-align: center; font-size: 16px; margin-bottom: 15px; }
+    .signature { margin-top: 60px; text-align: center; }
+
+    .section-title {
+        background-color: #e74c3c;
+        color: white;
+        text-align: center;
+        font-weight: bold;
+        padding: 6px;
+    }
+
+    .photo-grid {
+        display: flex;
+        justify-content: space-around;
+        margin-top: 10px;
+    }
+    .photo-grid img {
+        width: 100px;
+        height: 120px;
+        border: 2px solid #333;
+    }
+
+    .attendance-table td {
+        border: 1px solid #333;
+        padding: 4px 8px;
+    }
+
+    ol li {
+        margin-bottom: 10px;
+        text-align: justify;
+    }
+</style>
+</head>
+<body>
+
+<!-- ================= PAGE 1 ================= -->
+<div>
+    <h2>PETUNJUK PENGGUNAAN</h2>
+    <ol>
+        <li>Raport PAUD yang selanjutnya disebut buku Laporan Penilaian Perkembangan Anak (LPPA) Kurikulum Merdeka PAUD dipergunakan selama anak didik mengikuti seluruh program pembelajaran di sekolah <b>NAMATK</b>;</li>
+        <li>Apabila anak didik pindah sekolah, buku LPPA dibawa oleh anak didik yang bersangkutan untuk dipergunakan di sekolah baru sebagai bukti pencapaian kompetensi dengan meninggalkan arsip di sekolah asal;</li>
+        <li>Apabila buku LPPA hilang, dapat diganti dengan buku LPPA pengganti dan diisi dengan nilai-nilai yang dikutip dari buku induk sekolah asal anak didik dan disahkan oleh kepala sekolah bersangkutan;</li>
+        <li>Identitas satuan PAUD dan identitas anak didik diisi sesuai dengan data riil lembaga dan data anak didik bersangkutan;</li>
+        <li>Buku LPPA ini dilengkapi dengan pas foto ukuran 3 x 4 cm;</li>
+        <li>Penilaian perkembangan anak didik ini diberikan bukan secara kuantitatif (misalnya: 60,70,80 dan seterusnya), melainkan diberikan penilaian secara uraian (diskripsi) sesuai dengan Capaian Pembelajaran;</li>
+        <li>Penilaian tersebut di atas, dilakukan dengan menggunakan teknik-teknik penilaian yang berlaku di <b>NAMATK</b> secara terus menerus.</li>
+    </ol>
+</div>
+
+<div class="page-break"></div>
+
+<!-- ================= PAGE 2 ================= -->
+<div>
+    <h2>KETERANGAN NILAI KUALITATIF</h2>
+    <ol>
+        <li>
+            <b>Nilai Agama dan Budi Pekerti</b><br>
+            Anak percaya kepada Tuhan Yang Maha Esa, mulai mengenal dan mempraktikkan ajaran pokok sesuai dengan agama dan kepercayaannya. Anak berpartisipasi aktif dalam menjaga kebersihan, kesehatan dan keselamatan diri sebagai bentuk rasa sayang terhadap dirinya dan rasa syukur pada Tuhan Yang Maha Esa. Anak menghargai sesama manusia dengan berbagai perbedaannya dan mempraktikkan perilaku baik dan berakhlak mulia. Anak menghargai alam dengan cara merawatnya dan menunjukkan rasa sayang terhadap makhluk hidup yang merupakan ciptaan Tuhan Yang Maha Esa.
+        </li>
+
+        <li>
+            <b>Jati Diri</b><br>
+            Anak mengenali, mengekspresikan, dan mengelola emosi diri serta membangun hubungan sosial secara sehat. Anak mengenal dan memiliki perilaku positif terhadap diri dan lingkungan (keluarga, sekolah, masyarakat, negara, dan dunia) serta rasa bangga sebagai anak Indonesia yang berlandaskan Pancasila. Anak menyesuaikan diri dengan lingkungan, aturan, dan norma yang berlaku. Anak menggunakan fungsi gerak (motorik kasar, halus, dan taktil) untuk mengeksplorasi dan memanipulasi berbagai objek dan lingkungan sekitar sebagai bentuk pengembangan diri.
+        </li>
+
+        <li>
+            <b>Dasar-dasar Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni</b><br>
+            Anak mengenali dan memahami berbagai informasi, mengomunikasikan perasaan dan pikiran secara lisan, tulisan, atau menggunakan berbagai media serta membangun percakapan. Anak menunjukkan minat, kegemaran, dan berpartisipasi dalam kegiatan pramembaca dan pramenulis. Anak mengenali dan menggunakan konsep pramatematika untuk memecahkan masalah di dalam kehidupan sehari-hari. Anak menunjukkan kemampuan dasar berpikir kritis, kreatif, dan kolaboratif. Anak menunjukkan rasa ingin tahu melalui observasi, eksplorasi, dan eksperimen dengan menggunakan lingkungan sekitar dan media sebagai sumber belajar, untuk mendapatkan gagasan mengenai fenomena alam dan sosial. Anak menunjukkan kemampuan awal menggunakan dan merekayasa teknologi serta untuk mencari informasi, gagasan, dan keterampilan secara aman dan bertanggung jawab. Anak mengeksplorasi berbagai proses seni, mengekspresikannya serta mengapresiasi karya seni.
+        </li>
+    </ol>
+</div>
+
+<div class="page-break"></div>
+
+<!-- ================= PAGE 3 ================= -->
+<div>
+    {{-- <img src="{{ public_path('images/garuda.png') }}" alt="Garuda" class="garuda"> --}}
+    <h2>LAPORAN</h2>
+    <h3>PENILAIAN PERKEMBANGAN ANAK DIDIK</h3>
+    <h3>TAMAN KANAK – KANAK IRSYADUL ATHFAL</h3>
+
+    <table>
+        <tr><td>Nama Sekolah</td><td>: <b>TK IRSYADUL ATHFAL</b></td></tr>
+        <tr><td>NPSN</td><td>: <b>12345678</b></td></tr>
+        <tr><td>Alamat Sekolah</td><td>: Jalan Raya Parakansalak</td></tr>
+        <tr><td>Desa / Kelurahan</td><td>: Bojong Asih</td></tr>
+        <tr><td>Kecamatan</td><td>: Parakansalak</td></tr>
+        <tr><td>Kode Pos</td><td>: 43355</td></tr>
+        <tr><td>Kabupaten / Kota</td><td>: Kabupaten Sukabumi</td></tr>
+        <tr><td>Provinsi</td><td>: Jawa Barat</td></tr>
+        <tr><td>Email</td><td>: tkirsyadulathfal@gmail.com</td></tr>
+    </table>
+
+    <br><br>
+    <h4>NAMA ANAK DIDIK</h4>
+    <h2 class="bold underline">ADZRIEL RAFIQ SYAHPUTRA</h2>
+    <p class="center">
+        No. Induk : 123456789 <br>
+        NISN : 123456789
+    </p>
+
+    <p class="center">
+        DINAS PENDIDIKAN KABUPATEN SUKABUMI <br>
+        PROVINSI JAWA BARAT
+    </p>
+</div>
+
+<div class="page-break"></div>
+
+<!-- ================= PAGE 4 ================= -->
+<div>
+    <h3 class="center">KETERANGAN DIRI ANAK DIDIK</h3>
+    <table>
+        <tr><td>1</td><td>Nama Anak Didik</td><td>: ADZRIEL RAFIQ SYAHPUTRA</td></tr>
+        <tr><td>2</td><td>Nama Panggilan</td><td>: ADZRIEL</td></tr>
+        <tr><td>3</td><td>NISN / NIS</td><td>: 123456789</td></tr>
+        <tr><td>4</td><td>Jenis Kelamin</td><td>: L</td></tr>
+        <tr><td>5</td><td>Tempat, Tanggal Lahir</td><td>: Sukabumi, 4 Maret 2018</td></tr>
+        <tr><td>6</td><td>Agama</td><td>: Islam</td></tr>
+        <tr><td>7</td><td>Anak Ke</td><td>: 1</td></tr>
+        <tr><td>8</td><td>Nama Ayah</td><td>: Asep Supriatna</td></tr>
+        <tr><td></td><td>Nama Ibu</td><td>: Rusmini</td></tr>
+        <tr><td></td><td>No HP</td><td>: 08577588873</td></tr>
+        <tr><td>9</td><td>Pekerjaan Ayah</td><td>: Wiraswasta</td></tr>
+        <tr><td></td><td>Pekerjaan Ibu</td><td>: Ibu Rumah Tangga</td></tr>
+        <tr><td>10</td><td>Alamat</td><td>: Kp Bojong Asih</td></tr>
+        <tr><td></td><td>Desa / Kelurahan</td><td>: Bojong Asih</td></tr>
+        <tr><td></td><td>Kecamatan</td><td>: Parakansalak</td></tr>
+        <tr><td></td><td>Kabupaten / Kota</td><td>: Sukabumi</td></tr>
+        <tr><td></td><td>Provinsi</td><td>: Jawa Barat</td></tr>
+    </table>
+
+    <p style="text-align:right;">
+        Parakansalak, 19 Juli 2025 <br>
+        Kepala TK IRSYADUL ATHFAL <br><br><br>
+        <b><u>Siti Djulaiha, S.Pd</u></b>
+    </p>
+</div>
+
+<div class="page-break"></div>
+
+<!-- ================= PAGE 5 ================= -->
+<div>
+    <h3 class="center">Laporan Perkembangan Anak Didik</h3>
+
+    <table>
+        <tr><td>Nama Sekolah</td><td>TK IRSYADUL ATHFAL</td><td>Kelas</td><td>TK B</td></tr>
+        <tr><td>Nama Siswa</td><td>ADZRIEL RAFIQ SYAHPUTRA</td><td>Fase</td><td>Fondasi</td></tr>
+        <tr><td>Semester / TA</td><td>1 / 2024–2025</td><td>Tinggi Badan</td><td>110 cm</td></tr>
+        <tr><td>Guru Kelas</td><td>Fiqri Hasan, S.Pd</td><td>Berat Badan</td><td>30 kg</td></tr>
+    </table>
+
+    <div class="section-title">Nilai Agama dan Budi Pekerti</div>
+    <p style="text-align:justify;">
+        Alhamdulillah di semester ini ADZRIEL mampu menyebutkan rukun iman, mengenal ciptaan Tuhan, serta mempraktikkan perilaku baik secara mandiri dan konsisten...
+    </p>
+
+    <div class="section-title">Foto Kegiatan Anak</div>
+    <div class="photo-grid">
+        {{-- <img src="{{ public_path('images/foto1.jpg') }}" alt="1.2">
+        <img src="{{ public_path('images/foto2.jpg') }}" alt="1.3">
+        <img src="{{ public_path('images/foto3.jpg') }}" alt="1.4"> --}}
+        <p style="text-align: center; color: #666; font-style: italic;">Foto kegiatan anak akan ditampilkan di sini</p>
+    </div>
+</div>
+
+<div class="page-break"></div>
+
+<!-- ================= PAGE 6 ================= -->
+<div>
+    <h3 class="center">Catatan Perkembangan</h3>
+
+    <table class="attendance-table" style="width:40%;">
+        <tr><td colspan="2" class="center bold" style="background:#6cc66c;">Ketidakhadiran</td></tr>
+        <tr><td>Sakit</td><td>: 3</td></tr>
+        <tr><td>Izin</td><td>: 2</td></tr>
+        <tr><td>Tanpa Keterangan</td><td>: 1</td></tr>
+    </table>
+
+    <p style="text-align:right;">
+        Parakansalak, 18 Desember 2024 <br><br>
+        Guru Kelas <br><b><u>MIFTAH FARID</u></b><br><br>
+        Kepala TK IRSYADUL ATHFAL <br><b><u>Siti Djulaiha, S.Pd</u></b>
+    </p>
+</div>
+
+</body>
+</html>

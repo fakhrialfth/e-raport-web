@@ -6,7 +6,10 @@ use App\Http\Controllers\ClassRoomController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\CapaianPembelajaranController;
 use App\Http\Controllers\NilaiSiswaController;
+use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\RaportController;
+use App\Http\Controllers\DebugController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -71,6 +74,25 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/bulk-store', [NilaiSiswaController::class, 'bulkStore'])->name('nilai.bulk-store');
         Route::delete('/{id}', [NilaiSiswaController::class, 'destroy'])->name('nilai.destroy');
     });
+
+    // attendance management
+    Route::prefix('attendance')->group(function () {
+        Route::get('/', [AttendanceController::class, 'index'])->name('attendance.index');
+        Route::post('/store', [AttendanceController::class, 'storeOrUpdate'])->name('attendance.store');
+        Route::post('/bulk-store', [AttendanceController::class, 'bulkStore'])->name('attendance.bulk-store');
+        Route::delete('/{id}', [AttendanceController::class, 'destroy'])->name('attendance.destroy');
+        Route::get('/{studentId}', [AttendanceController::class, 'show'])->name('attendance.show');
+    });
+
+    // raport management
+    Route::prefix('raport')->group(function () {
+        Route::get('/', [RaportController::class, 'index'])->name('raport.index');
+        Route::get('/{student_id}/download', [RaportController::class, 'download'])->name('raport.download');
+        Route::get('/{student_id}/preview', [RaportController::class, 'previewPdf'])->name('raport.preview');
+    });
+
+    // preview pdf
+    Route::get('/preview-pdf', [RaportController::class, 'preview'])->name('preview-pdf.index');
 
 });
 
