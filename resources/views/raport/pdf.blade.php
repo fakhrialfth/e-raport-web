@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rapor TK Irsyadul Athfal</title>
+<title>Rapor {{ $student->nama_siswa ?? 'Siswa' }} - {{ $semester->nama_semester ?? 'Semester' }}</title>
 <style>
     body { font-family: "Times New Roman", serif; margin: 40px; line-height: 1.6; }
     h1, h2, h3, h4, h5, h6 { text-align: center; margin: 5px 0; }
@@ -29,9 +29,13 @@
     }
 
     .photo-grid {
-        display: flex;
-        justify-content: space-around;
+        text-align: center;
         margin-top: 10px;
+    }
+    .photo-item {
+        display: inline-block;
+        margin: 0 10px;
+        vertical-align: top;
     }
     .photo-grid img {
         width: 100px;
@@ -96,31 +100,31 @@
     {{-- <img src="{{ public_path('images/garuda.png') }}" alt="Garuda" class="garuda"> --}}
     <h2>LAPORAN</h2>
     <h3>PENILAIAN PERKEMBANGAN ANAK DIDIK</h3>
-    <h3>TAMAN KANAK – KANAK IRSYADUL ATHFAL</h3>
+    <h3>{{ $school_profile->nama_sekolah ?? 'TAMAN KANAK – KANAK IRSYADUL ATHFAL' }}</h3>
 
     <table>
-        <tr><td>Nama Sekolah</td><td>: <b>TK IRSYADUL ATHFAL</b></td></tr>
-        <tr><td>NPSN</td><td>: <b>12345678</b></td></tr>
-        <tr><td>Alamat Sekolah</td><td>: Jalan Raya Parakansalak</td></tr>
-        <tr><td>Desa / Kelurahan</td><td>: Bojong Asih</td></tr>
-        <tr><td>Kecamatan</td><td>: Parakansalak</td></tr>
-        <tr><td>Kode Pos</td><td>: 43355</td></tr>
-        <tr><td>Kabupaten / Kota</td><td>: Kabupaten Sukabumi</td></tr>
-        <tr><td>Provinsi</td><td>: Jawa Barat</td></tr>
-        <tr><td>Email</td><td>: tkirsyadulathfal@gmail.com</td></tr>
+        <tr><td>Nama Sekolah</td><td>: <b>{{ $school_profile->nama_sekolah ?? 'TK IRSYADUL ATHFAL' }}</b></td></tr>
+        <tr><td>NPSN</td><td>: <b>{{ $school_profile->npsn ?? '12345678' }}</b></td></tr>
+        <tr><td>Alamat Sekolah</td><td>: {{ $school_profile->alamat ?? 'Jalan Raya Parakansalak' }}</td></tr>
+        <tr><td>Desa / Kelurahan</td><td>: {{ $school_profile->desa ?? 'Bojong Asih' }}</td></tr>
+        <tr><td>Kecamatan</td><td>: {{ $school_profile->kecamatan ?? 'Parakansalak' }}</td></tr>
+        <tr><td>Kode Pos</td><td>: {{ $school_profile->kode_pos ?? '43355' }}</td></tr>
+        <tr><td>Kabupaten / Kota</td><td>: {{ $school_profile->kabupaten ?? 'Kabupaten Sukabumi' }}</td></tr>
+        <tr><td>Provinsi</td><td>: {{ $school_profile->provinsi ?? 'Jawa Barat' }}</td></tr>
+        <tr><td>Email</td><td>: {{ $school_profile->email ?? 'tkirsyadulathfal@gmail.com' }}</td></tr>
     </table>
 
     <br><br>
     <h4>NAMA ANAK DIDIK</h4>
-    <h2 class="bold underline">ADZRIEL RAFIQ SYAHPUTRA</h2>
+    <h2 class="bold underline">{{ $student->nama_siswa ?? 'NAMA SISWA' }}</h2>
     <p class="center">
-        No. Induk : 123456789 <br>
-        NISN : 123456789
+        No. Induk : {{ $student->nis ?? 'N/A' }} <br>
+        NISN : {{ $student->nisn ?? 'N/A' }}
     </p>
 
     <p class="center">
-        DINAS PENDIDIKAN KABUPATEN SUKABUMI <br>
-        PROVINSI JAWA BARAT
+        DINAS PENDIDIKAN {{ $school_profile->kabupaten ?? 'KABUPATEN SUKABUMI' }} <br>
+        PROVINSI {{ $school_profile->provinsi ?? 'JAWA BARAT' }}
     </p>
 </div>
 
@@ -130,29 +134,45 @@
 <div>
     <h3 class="center">KETERANGAN DIRI ANAK DIDIK</h3>
     <table>
-        <tr><td>1</td><td>Nama Anak Didik</td><td>: ADZRIEL RAFIQ SYAHPUTRA</td></tr>
-        <tr><td>2</td><td>Nama Panggilan</td><td>: ADZRIEL</td></tr>
-        <tr><td>3</td><td>NISN / NIS</td><td>: 123456789</td></tr>
-        <tr><td>4</td><td>Jenis Kelamin</td><td>: L</td></tr>
-        <tr><td>5</td><td>Tempat, Tanggal Lahir</td><td>: Sukabumi, 4 Maret 2018</td></tr>
-        <tr><td>6</td><td>Agama</td><td>: Islam</td></tr>
-        <tr><td>7</td><td>Anak Ke</td><td>: 1</td></tr>
-        <tr><td>8</td><td>Nama Ayah</td><td>: Asep Supriatna</td></tr>
-        <tr><td></td><td>Nama Ibu</td><td>: Rusmini</td></tr>
-        <tr><td></td><td>No HP</td><td>: 08577588873</td></tr>
-        <tr><td>9</td><td>Pekerjaan Ayah</td><td>: Wiraswasta</td></tr>
-        <tr><td></td><td>Pekerjaan Ibu</td><td>: Ibu Rumah Tangga</td></tr>
-        <tr><td>10</td><td>Alamat</td><td>: Kp Bojong Asih</td></tr>
-        <tr><td></td><td>Desa / Kelurahan</td><td>: Bojong Asih</td></tr>
-        <tr><td></td><td>Kecamatan</td><td>: Parakansalak</td></tr>
-        <tr><td></td><td>Kabupaten / Kota</td><td>: Sukabumi</td></tr>
-        <tr><td></td><td>Provinsi</td><td>: Jawa Barat</td></tr>
+        <tr><td>1</td><td>Nama Anak Didik</td><td>: {{ $student->nama_siswa ?? 'NAMA SISWA' }}</td></tr>
+        <tr><td>2</td><td>Nama Panggilan</td><td>: {{ $student->nama_panggilan ?? 'N/A' }}</td></tr>
+        <tr><td>3</td><td>NISN / NIS</td><td>: {{ $student->nisn ?? 'N/A' }} / {{ $student->nis ?? 'N/A' }}</td></tr>
+        <tr><td>4</td><td>Jenis Kelamin</td><td>: {{ $student->jenis_kelamin == 'L' ? 'Laki-laki' : 'Perempuan' }}</td></tr>
+        <tr><td>5</td><td>Tempat, Tanggal Lahir</td><td>:
+        @php
+            $tanggal_lahir_formatted = 'N/A';
+            if (!empty($student->tanggal_lahir)) {
+                try {
+                    if (is_string($student->tanggal_lahir) && strpos($student->tanggal_lahir, '/') !== false) {
+                        $tanggal_lahir_formatted = \Carbon\Carbon::createFromFormat('d/m/Y', $student->tanggal_lahir)->format('d F Y');
+                    } else {
+                        $tanggal_lahir_formatted = \Carbon\Carbon::parse($student->tanggal_lahir)->format('d F Y');
+                    }
+                } catch (\Exception $e) {
+                    $tanggal_lahir_formatted = $student->tanggal_lahir;
+                }
+            }
+        @endphp
+        {{ $student->tempat_lahir ?? 'N/A' }}, {{ $tanggal_lahir_formatted }}
+    </td></tr>
+        <tr><td>6</td><td>Agama</td><td>: {{ $student->agama ?? 'N/A' }}</td></tr>
+        <tr><td>7</td><td>Anak Ke</td><td>: {{ $student->anak_ke ?? 'N/A' }}</td></tr>
+        <tr><td>8</td><td>Nama Ayah</td><td>: {{ $student->nama_ayah ?? 'N/A' }}</td></tr>
+        <tr><td></td><td>Nama Ibu</td><td>: {{ $student->nama_ibu ?? 'N/A' }}</td></tr>
+        <tr><td></td><td>No HP</td><td>: {{ $student->no_hp ?? 'N/A' }}</td></tr>
+        <tr><td>9</td><td>Pekerjaan Ayah</td><td>: {{ $student->pekerjaan_ayah ?? 'N/A' }}</td></tr>
+        <tr><td></td><td>Pekerjaan Ibu</td><td>: {{ $student->pekerjaan_ibu ?? 'N/A' }}</td></tr>
+        <tr><td>10</td><td>Alamat</td><td>: {{ $student->alamat ?? 'N/A' }}</td></tr>
+        <tr><td></td><td>Desa / Kelurahan</td><td>: {{ $student->desa ?? 'N/A' }}</td></tr>
+        <tr><td></td><td>Kecamatan</td><td>: {{ $student->kecamatan ?? 'N/A' }}</td></tr>
+        <tr><td></td><td>Kabupaten / Kota</td><td>: {{ $student->kabupaten ?? 'N/A' }}</td></tr>
+        <tr><td></td><td>Provinsi</td><td>: {{ $student->provinsi ?? 'N/A' }}</td></tr>
     </table>
 
     <p style="text-align:right;">
-        Parakansalak, 19 Juli 2025 <br>
-        Kepala TK IRSYADUL ATHFAL <br><br><br>
-        <b><u>Siti Djulaiha, S.Pd</u></b>
+        {{ $school_profile->kecamatan ?? 'Parakansalak' }}, {{ $tanggal_cetak ?? now()->format('d F Y') }} <br>
+        Kepala {{ $school_profile->nama_sekolah ?? 'TK IRSYADUL ATHFAL' }} <br><br><br>
+        <b><u>{{ $school_profile->kepala_sekolah ?? 'Siti Djulaiha, S.Pd' }}</u></b>
     </p>
 </div>
 
@@ -163,22 +183,40 @@
     <h3 class="center">Laporan Perkembangan Anak Didik</h3>
 
     <table>
-        <tr><td>Nama Sekolah</td><td>TK IRSYADUL ATHFAL</td><td>Kelas</td><td>TK B</td></tr>
-        <tr><td>Nama Siswa</td><td>ADZRIEL RAFIQ SYAHPUTRA</td><td>Fase</td><td>Fondasi</td></tr>
-        <tr><td>Semester / TA</td><td>1 / 2024–2025</td><td>Tinggi Badan</td><td>110 cm</td></tr>
-        <tr><td>Guru Kelas</td><td>Fiqri Hasan, S.Pd</td><td>Berat Badan</td><td>30 kg</td></tr>
+        <tr><td>Nama Sekolah</td><td>{{ $school_profile->nama_sekolah ?? 'TK IRSYADUL ATHFAL' }}</td><td>Kelas</td><td>{{ $kelas->nama_kelas ?? 'N/A' }}</td></tr>
+        <tr><td>Nama Siswa</td><td>{{ $student->nama_siswa ?? 'NAMA SISWA' }}</td><td>Fase</td><td>Fondasi</td></tr>
+        <tr><td>Semester / TA</td><td>{{ $semester->nama_semester ?? 'N/A' }} / {{ $tahun_ajaran ?? '2024/2025' }}</td><td>Tinggi Badan</td><td>{{ $student->tinggi_badan ?? 'N/A' }} cm</td></tr>
+        <tr><td>Guru Kelas</td><td>{{ $kelas->wali_kelas ?? 'N/A' }}</td><td>Berat Badan</td><td>{{ $student->berat_badan ?? 'N/A' }} kg</td></tr>
     </table>
 
-    <div class="section-title">Nilai Agama dan Budi Pekerti</div>
-    <p style="text-align:justify;">
-        Alhamdulillah di semester ini ADZRIEL mampu menyebutkan rukun iman, mengenal ciptaan Tuhan, serta mempraktikkan perilaku baik secara mandiri dan konsisten...
-    </p>
+    @if(!empty($capaian_data))
+        @foreach($capaian_data as $capaian)
+            <div class="section-title">{{ $capaian['nama_capaian'] }}</div>
+            @if(!empty($capaian['sub_capaian']))
+                @foreach($capaian['sub_capaian'] as $sub_capaian)
+                    <p style="margin: 10px 0;">
+                        <strong>{{ $sub_capaian['nama_sub_capaian'] }}:</strong>
+                        <span style="text-transform: capitalize;">{{ $sub_capaian['status_capaian'] ?? 'Belum Dinilai' }}</span>
+                    </p>
+                    @if(!empty($sub_capaian['keterangan']))
+                        <p style="text-align:justify; margin: 5px 20px; font-size: 0.9em;">
+                            {{ $sub_capaian['keterangan'] }}
+                        </p>
+                    @endif
+                @endforeach
+            @else
+                <p style="text-align:justify; font-style: italic;">Belum ada data penilaian untuk capaian ini.</p>
+            @endif
+        @endforeach
+    @else
+        <div class="section-title">Nilai Agama dan Budi Pekerti</div>
+        <p style="text-align:justify; font-style: italic;">
+            Belum ada data penilaian yang tersedia untuk semester ini.
+        </p>
+    @endif
 
     <div class="section-title">Foto Kegiatan Anak</div>
     <div class="photo-grid">
-        {{-- <img src="{{ public_path('images/foto1.jpg') }}" alt="1.2">
-        <img src="{{ public_path('images/foto2.jpg') }}" alt="1.3">
-        <img src="{{ public_path('images/foto3.jpg') }}" alt="1.4"> --}}
         <p style="text-align: center; color: #666; font-style: italic;">Foto kegiatan anak akan ditampilkan di sini</p>
     </div>
 </div>
@@ -191,15 +229,15 @@
 
     <table class="attendance-table" style="width:40%;">
         <tr><td colspan="2" class="center bold" style="background:#6cc66c;">Ketidakhadiran</td></tr>
-        <tr><td>Sakit</td><td>: 3</td></tr>
-        <tr><td>Izin</td><td>: 2</td></tr>
-        <tr><td>Tanpa Keterangan</td><td>: 1</td></tr>
+        <tr><td>Sakit</td><td>: {{ $kehadiran->sakit ?? '0' }}</td></tr>
+        <tr><td>Izin</td><td>: {{ $kehadiran->izin ?? '0' }}</td></tr>
+        <tr><td>Tanpa Keterangan</td><td>: {{ $kehadiran->tanpa_keterangan ?? '0' }}</td></tr>
     </table>
 
     <p style="text-align:right;">
-        Parakansalak, 18 Desember 2024 <br><br>
-        Guru Kelas <br><b><u>MIFTAH FARID</u></b><br><br>
-        Kepala TK IRSYADUL ATHFAL <br><b><u>Siti Djulaiha, S.Pd</u></b>
+        {{ $school_profile->kecamatan ?? 'Parakansalak' }}, {{ $tanggal_cetak ?? now()->format('d F Y') }} <br><br>
+        Guru Kelas <br><b><u>{{ $kelas->wali_kelas ?? 'NAMA GURU' }}</u></b><br><br>
+        Kepala {{ $school_profile->nama_sekolah ?? 'TK IRSYADUL ATHFAL' }} <br><b><u>{{ $school_profile->kepala_sekolah ?? 'Siti Djulaiha, S.Pd' }}</u></b>
     </p>
 </div>
 

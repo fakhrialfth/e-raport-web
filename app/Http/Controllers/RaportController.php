@@ -87,16 +87,34 @@ class RaportController extends Controller
             $semesterId = request()->get('semester_id');
             $kelasId = request()->get('kelas_id');
 
+            // Debug logging
+            \Log::info('PDF Generation started', [
+                'student_id' => $student_id,
+                'semester_id' => $semesterId,
+                'kelas_id' => $kelasId,
+                'download' => $download
+            ]);
+
             if (!$semesterId || !$kelasId) {
-                return redirect()->back()->with('error', 'Semester dan kelas harus dipilih terlebih dahulu.');
+                $error = 'Semester dan kelas harus dipilih terlebih dahulu.';
+                \Log::error('PDF Generation failed: Missing parameters', [
+                    'semester_id' => $semesterId,
+                    'kelas_id' => $kelasId
+                ]);
+                return redirect()->back()->with('error', $error);
             }
 
             // Ambil data siswa
             $student = Student::findOrFail($student_id);
+            \Log::info('Student data found', ['student' => $student->toArray()]);
 
             // Ambil data kelas dan semester
             $semester = Semester::findOrFail($semesterId);
             $kelas = ClassRoom::findOrFail($kelasId);
+            \Log::info('Semester and class data found', [
+                'semester' => $semester->toArray(),
+                'class' => $kelas->toArray()
+            ]);
 
             // Ambil data capaian pembelajaran dengan sub capaian
             $capaianPembelajaran = CapaianPembelajaran::where('kelas_id', $kelasId)
@@ -147,6 +165,17 @@ class RaportController extends Controller
             // Ambil data profil sekolah
             $schoolProfile = SchoolProfile::first();
 
+            // Validate required data
+            if (!$student) {
+                throw new \Exception('Data siswa tidak ditemukan.');
+            }
+            if (!$semester) {
+                throw new \Exception('Data semester tidak ditemukan.');
+            }
+            if (!$kelas) {
+                throw new \Exception('Data kelas tidak ditemukan.');
+            }
+
             // Siapkan data untuk PDF
             $data = [
                 'student' => $student,
@@ -159,8 +188,16 @@ class RaportController extends Controller
                 'tahun_ajaran' => $this->getTahunAjaran($semester),
             ];
 
+            \Log::info('Data prepared for PDF generation', [
+                'data_keys' => array_keys($data),
+                'student_name' => $student->nama_siswa,
+                'semester_name' => $semester->nama_semester,
+                'class_name' => $kelas->nama_kelas
+            ]);
+
             // Generate PDF with error handling
             try {
+                \Log::info('Starting PDF generation using DomPDF');
                 $pdf = Pdf::loadView('raport.pdf', $data);
 
                 // Set paper orientation dan size
@@ -176,18 +213,25 @@ class RaportController extends Controller
                     'fontHeightRatio' => 1.1,
                     'enable_php' => false,
                     'enable_javascript' => false,
+                    'tempDir' => storage_path('app/temp'),
                 ]);
+
+                \Log::info('PDF options configured, generating content...');
             } catch (\Exception $e) {
-                \Log::error('PDF Generation Error: ' . $e->getMessage());
+                \Log::error('PDF Generation Error: ' . $e->getMessage(), [
+                    'exception' => $e->getTraceAsString()
+                ]);
                 throw new \Exception('Gagal membuat PDF: ' . $e->getMessage());
             }
 
             if ($download) {
                 // Download file dengan nama yang sesuai
                 $filename = 'Raport_' . str_replace(' ', '_', $student->nama_siswa) . '_' . str_replace(' ', '_', $semester->nama_semester) . '.pdf';
+                \Log::info('Downloading PDF', ['filename' => $filename]);
                 return $pdf->download($filename);
             } else {
                 // Stream PDF untuk preview di browser dengan proper headers
+                \Log::info('Streaming PDF for preview');
                 return response($pdf->output(), 200, [
                     'Content-Type' => 'application/pdf',
                     'Content-Disposition' => 'inline; filename="raport_preview.pdf"',
@@ -197,7 +241,12 @@ class RaportController extends Controller
             }
 
         } catch (\Exception $e) {
-            \Log::error('Error generating raport: ' . $e->getMessage());
+            \Log::error('Error generating raport: ' . $e->getMessage(), [
+                'exception' => $e->getTraceAsString(),
+                'student_id' => $student_id,
+                'semester_id' => request()->get('semester_id'),
+                'kelas_id' => request()->get('kelas_id')
+            ]);
             return redirect()->back()->with('error', 'Terjadi kesalahan saat membuat raport: ' . $e->getMessage());
         }
     }
