@@ -118,13 +118,13 @@
     <h4>NAMA ANAK DIDIK</h4>
     <h2 class="bold underline">{{ $student->nama_siswa ?? 'NAMA SISWA' }}</h2>
     <p class="center">
-        No. Induk : {{ $student->nis ?? 'N/A' }} <br>
+        No. Induk : {{ $student->nisn ?? 'N/A' }} <br>
         NISN : {{ $student->nisn ?? 'N/A' }}
     </p>
 
     <p class="center">
-        DINAS PENDIDIKAN {{ $school_profile->kabupaten ?? 'KABUPATEN SUKABUMI' }} <br>
-        PROVINSI {{ $school_profile->provinsi ?? 'JAWA BARAT' }}
+        DINAS PENDIDIKAN KABUPATEN SUKABUMI <br>
+        PROVINSI JAWA BARAT
     </p>
 </div>
 
@@ -135,9 +135,9 @@
     <h3 class="center">KETERANGAN DIRI ANAK DIDIK</h3>
     <table>
         <tr><td>1</td><td>Nama Anak Didik</td><td>: {{ $student->nama_siswa ?? 'NAMA SISWA' }}</td></tr>
-        <tr><td>2</td><td>Nama Panggilan</td><td>: {{ $student->nama_panggilan ?? 'N/A' }}</td></tr>
-        <tr><td>3</td><td>NISN / NIS</td><td>: {{ $student->nisn ?? 'N/A' }} / {{ $student->nis ?? 'N/A' }}</td></tr>
-        <tr><td>4</td><td>Jenis Kelamin</td><td>: {{ $student->jenis_kelamin == 'L' ? 'Laki-laki' : 'Perempuan' }}</td></tr>
+        <tr><td>2</td><td>Nama Panggilan</td><td>: {{ $student->panggilan ?? 'N/A' }}</td></tr>
+        <tr><td>3</td><td>NISN / NIS</td><td>: {{ $student->nisn ?? 'N/A' }} / {{ $student->nisn ?? 'N/A' }}</td></tr>
+        <tr><td>4</td><td>Jenis Kelamin</td><td>: {{ $student->jenis_kelamin == 'Laki-laki' ? 'Laki-laki' : 'Perempuan' }}</td></tr>
         <tr><td>5</td><td>Tempat, Tanggal Lahir</td><td>:
         @php
             $tanggal_lahir_formatted = 'N/A';
@@ -180,13 +180,37 @@
 
 <!-- ================= PAGE 5 ================= -->
 <div>
-    <h3 class="center">Laporan Perkembangan Anak Didik</h3>
 
-    <table>
-        <tr><td>Nama Sekolah</td><td>{{ $school_profile->nama_sekolah ?? 'TK IRSYADUL ATHFAL' }}</td><td>Kelas</td><td>{{ $kelas->nama_kelas ?? 'N/A' }}</td></tr>
-        <tr><td>Nama Siswa</td><td>{{ $student->nama_siswa ?? 'NAMA SISWA' }}</td><td>Fase</td><td>Fondasi</td></tr>
-        <tr><td>Semester / TA</td><td>{{ $semester->nama_semester ?? 'N/A' }} / {{ $tahun_ajaran ?? '2024/2025' }}</td><td>Tinggi Badan</td><td>{{ $student->tinggi_badan ?? 'N/A' }} cm</td></tr>
-        <tr><td>Guru Kelas</td><td>{{ $kelas->wali_kelas ?? 'N/A' }}</td><td>Berat Badan</td><td>{{ $student->berat_badan ?? 'N/A' }} kg</td></tr>
+    <table style="border-collapse: collapse; width: 100%; margin-bottom: 20px;">
+        <tr>
+            <th colspan="4" style="border: 1px solid #000; padding: 10px; background-color: #f0f0f0; text-align: center;">
+                <h3 class="center" style="margin: 0;">Laporan Perkembangan Anak Didik</h3>
+            </th>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #000; padding: 8px;">Nama Sekolah</td>
+            <td style="border: 1px solid #000; padding: 8px;">{{ $school_profile->nama_sekolah ?? 'TK IRSYADUL ATHFAL' }}</td>
+            <td style="border: 1px solid #000; padding: 8px;">Kelas</td>
+            <td style="border: 1px solid #000; padding: 8px;">{{ $kelas->nama_kelas ?? 'N/A' }}</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #000; padding: 8px;">Nama Siswa</td>
+            <td style="border: 1px solid #000; padding: 8px;">{{ $student->nama_siswa ?? 'NAMA SISWA' }}</td>
+            <td style="border: 1px solid #000; padding: 8px;">Fase</td>
+            <td style="border: 1px solid #000; padding: 8px;">Fondasi</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #000; padding: 8px;">Semester / TA</td>
+            <td style="border: 1px solid #000; padding: 8px;">{{ $semester->nama_semester ?? 'N/A' }} / {{ $tahun_ajaran ?? '2024/2025' }}</td>
+            <td style="border: 1px solid #000; padding: 8px;">Tinggi Badan</td>
+            <td style="border: 1px solid #000; padding: 8px;">{{ $student->tinggi ?? 'N/A' }} cm</td>
+        </tr>
+        <tr>
+            <td style="border: 1px solid #000; padding: 8px;">Guru Kelas</td>
+            <td style="border: 1px solid #000; padding: 8px;">{{ $kelas->wali_kelas ?? 'N/A' }}</td>
+            <td style="border: 1px solid #000; padding: 8px;">Berat Badan</td>
+            <td style="border: 1px solid #000; padding: 8px;">{{ $student->berat ?? 'N/A' }} kg</td>
+        </tr>
     </table>
 
     @if(!empty($capaian_data))
