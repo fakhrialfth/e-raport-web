@@ -15,6 +15,8 @@ class SchoolProfile extends Model
         'desa',
         'kecamatan',
         'kabupaten',
-        'provinsi'
+        'provinsi',
+        'email',
+        'nama_kepala_sekolah'
     ];
 }

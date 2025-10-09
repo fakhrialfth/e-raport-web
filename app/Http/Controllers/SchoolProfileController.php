@@ -39,11 +39,16 @@ class SchoolProfileController extends Controller
             'desa' => 'required|string|max:255',
             'kecamatan' => 'required|string|max:255',
             'kabupaten' => 'required|string|max:255',
-            'provinsi' => 'required|string|max:255'
+            'provinsi' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'nama_kepala_sekolah' => 'required|string|max:255'
         ], [
             'tahun_ajaran.required' => 'Tahun ajaran wajib diisi.',
             'tahun_ajaran.string' => 'Tahun ajaran harus berupa teks.',
-            'tahun_ajaran.max' => 'Tahun ajaran maksimal 255 karakter.'
+            'tahun_ajaran.max' => 'Tahun ajaran maksimal 255 karakter.',
+            'email.email' => 'Format email tidak valid.',
+            'email.max' => 'Email maksimal 255 karakter.',
+            'nama_kepala_sekolah.max' => 'Nama kepala sekolah maksimal 255 karakter.'
         ]);
 
 
@@ -56,7 +61,9 @@ class SchoolProfileController extends Controller
             'desa' => $request->input('desa'),
             'kecamatan' => $request->input('kecamatan'),
             'kabupaten' => $request->input('kabupaten'),
-            'provinsi' => $request->input('provinsi')
+            'provinsi' => $request->input('provinsi'),
+            'email' => $request->input('email'),
+            'nama_kepala_sekolah' => $request->input('nama_kepala_sekolah')
         ]);
 
         return redirect()->route('school-profile.index')->with('message', 'Identitas sekolah berhasil diperbarui');

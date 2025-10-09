@@ -27,6 +27,8 @@ interface SchoolProfile {
     kabupaten: string;
     provinsi: string;
     tahun_ajaran: string;
+    email?: string;
+    nama_kepala_sekolah?: string;
 }
 
 interface PageProps {
@@ -65,7 +67,9 @@ export default function SchoolProfile() {
         kecamatan: schoolProfile?.kecamatan ?? '',
         kabupaten: schoolProfile?.kabupaten ?? '',
         provinsi: schoolProfile?.provinsi ?? '',
-        tahun_ajaran: schoolProfile?.tahun_ajaran ?? ''
+        tahun_ajaran: schoolProfile?.tahun_ajaran ?? '',
+        email: schoolProfile?.email ?? '',
+        nama_kepala_sekolah: schoolProfile?.nama_kepala_sekolah ?? ''
     });
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -123,6 +127,14 @@ export default function SchoolProfile() {
                         <div>
                             <Label htmlFor="npsn">NPSN</Label>
                             <Input id="npsn" type="text" className="w-full" value={data.npsn} onChange={(e) => setData('npsn', e.target.value)}/>
+                        </div>
+                         <div>
+                            <Label htmlFor="email">Email</Label>
+                            <Input id="email" type="email" className="w-full" value={data.email} onChange={(e) => setData('email', e.target.value)}/>
+                        </div>
+                        <div>
+                            <Label htmlFor="nama_kepala_sekolah">Nama Kepala Sekolah</Label>
+                            <Input id="nama_kepala_sekolah" type="text" className="w-full" value={data.nama_kepala_sekolah} onChange={(e) => setData('nama_kepala_sekolah', e.target.value)}/>
                         </div>
                         <div>
                             <Label htmlFor="alamat-sekolah">Alamat Sekolah</Label>
