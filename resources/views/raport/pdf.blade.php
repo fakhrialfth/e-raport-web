@@ -214,23 +214,84 @@
     </table>
 
     @if(!empty($capaian_data))
-        @foreach($capaian_data as $capaian)
-            <div class="section-title">{{ $capaian['nama_capaian'] }}</div>
-            @if(!empty($capaian['sub_capaian']))
-                @foreach($capaian['sub_capaian'] as $sub_capaian)
-                    <p style="margin: 10px 0;">
-                        <strong>{{ $sub_capaian['nama_sub_capaian'] }}:</strong>
-                        <span style="text-transform: capitalize;">{{ $sub_capaian['status_capaian'] ?? 'Belum Dinilai' }}</span>
-                    </p>
-                    @if(!empty($sub_capaian['keterangan']))
-                        <p style="text-align:justify; margin: 5px 20px; font-size: 0.9em;">
-                            {{ $sub_capaian['keterangan'] }}
-                        </p>
-                    @endif
-                @endforeach
-            @else
-                <p style="text-align:justify; font-style: italic;">Belum ada data penilaian untuk capaian ini.</p>
+        @foreach($capaian_data as $index => $capaian)
+            @if($index > 0)
+                <div class="page-break"></div>
             @endif
+
+            <div style="border: 1px solid #000;">
+                <div class="section-title">{{ $capaian['nama_capaian'] }}</div>
+
+                @if(!empty($capaian['sub_capaian']))
+                    <!-- Paragraf 1: Capaian yang sudah tercapai -->
+                    <span style="text-align: justify;">
+                        &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Alhamdulillah di semester ini <span>{{ $student->nama_siswa ?? 'NAMA SISWA' }}</span> sudah mampu,<span>
+                            @php
+                                $capaian_tercapai = collect($capaian['sub_capaian'])->filter(function($sub) {
+                                    return isset($sub['status_capaian']) &&
+                                        in_array(strtolower($sub['status_capaian']), ['tercapai', 'sudah', 'ya', ' ✓', '✓']);
+                                })->pluck('nama_sub_capaian')->join(', ', ' dan ');
+                            @endphp
+                            @if(!empty($capaian_tercapai))
+                                {{ $capaian_tercapai }}.
+                            @else
+                                <!-- Jika tidak ada yang tercapai secara eksplisit, tampilkan semua sub capaian -->
+                                {{ collect($capaian['sub_capaian'])->pluck('nama_sub_capaian')->join(', ', ' dan ') }}.
+                            @endif
+                        </span>
+                    </span>
+                    </br>
+
+                    <!-- Paragraf 2: Capaian yang perlu ditingkatkan guru -->
+                    <span style="text-align: justify;">
+                        &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Di Semester depan, saya akan membantu ananda untuk, 
+                        <span style="text-align: justify;">
+                            @php
+                                $perlu_ditingkatkan = collect($capaian['sub_capaian'])->filter(function($sub) {
+                                    return isset($sub['status_capaian']) &&
+                                        in_array(strtolower($sub['status_capaian']), ['perlu ditingkatkan', 'belum', 'tidak', '✗', '×']);
+                                })->pluck('nama_sub_capaian')->join(', ', ' dan ');
+                            @endphp
+                            @if(!empty($perlu_ditingkatkan))
+                                {{ $perlu_ditingkatkan }}.
+                            @else
+                                <!-- Jika semua sudah tercapai, berikan motivasi -->
+                                terus mengasih kemampuan yang sudah dimiliki dan mengembangkan potensi baru.
+                            @endif
+                        </span>
+                    </span>
+                    </br>
+
+                    <!-- Paragraf 3: Capaian yang perlu ditingkatkan orangtua -->
+                    <span style="text-align: justify;">
+                        &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Di rumah, ayah dan bunda dapat membantu ananda untuk,
+                        <span style="text-align: justify;">
+                            @php
+                                $bimbingan_orangtua = collect($capaian['sub_capaian'])->filter(function($sub) {
+                                    return isset($sub['status_capaian']) &&
+                                        in_array(strtolower($sub['status_capaian']), ['perlu bimbingan', 'butuh dukungan', 'bantuan']);
+                                })->pluck('nama_sub_capaian')->join(', ', ' dan ');
+                            @endphp
+                            @if(!empty($bimbingan_orangtua))
+                                {{ $bimbingan_orangtua }}.
+                            @else
+                                <!-- Default bimbingan untuk orangtua -->
+                                memberikan dukungan dan motivasi positif dalam kegiatan sehari-hari, serta menciptakan lingkungan yang mendukung pertumbuhan dan perkembangan ananda.
+                            @endif
+                        </span>
+                    </span>
+
+                    <!-- Foto Kegiatan untuk capaian ini -->
+                    <div class="section-title">Foto Kegiatan - {{ $capaian['nama_capaian'] }}</div>
+                    <div class="photo-grid" style="padding: 15px; margin: 15px 0; min-height: 200px;">
+                        <p style="text-align: center; color: #666; font-style: italic;">
+                            Foto kegiatan {{ strtolower($capaian['nama_capaian']) }} akan ditampilkan di sini
+                        </p>
+                    </div>
+                @else
+                    <p style="text-align:justify; font-style: italic;">Belum ada data penilaian untuk capaian ini.</p>
+                @endif
+            </div>
         @endforeach
     @else
         <div class="section-title">Nilai Agama dan Budi Pekerti</div>
@@ -238,11 +299,6 @@
             Belum ada data penilaian yang tersedia untuk semester ini.
         </p>
     @endif
-
-    <div class="section-title">Foto Kegiatan Anak</div>
-    <div class="photo-grid">
-        <p style="text-align: center; color: #666; font-style: italic;">Foto kegiatan anak akan ditampilkan di sini</p>
-    </div>
 </div>
 
 <div class="page-break"></div>
