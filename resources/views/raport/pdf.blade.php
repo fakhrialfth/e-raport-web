@@ -223,6 +223,7 @@
                 <div class="section-title">{{ $capaian['nama_capaian'] }}</div>
 
                 @if(!empty($capaian['sub_capaian']))
+                <div style='padding: 15px;'>
                     <!-- Paragraf 1: Capaian yang sudah tercapai -->
                     <span style="text-align: justify;">
                         &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Alhamdulillah di semester ini <span>{{ $student->nama_siswa ?? 'NAMA SISWA' }}</span> sudah mampu,<span>
@@ -280,6 +281,7 @@
                             @endif
                         </span>
                     </span>
+                </div>
 
                     <!-- Foto Kegiatan untuk capaian ini -->
                     <div class="section-title">Foto Kegiatan - {{ $capaian['nama_capaian'] }}</div>
