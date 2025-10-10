@@ -207,7 +207,7 @@
         </tr>
         <tr>
             <td style="border: 1px solid #000; padding: 8px;">Guru Kelas</td>
-            <td style="border: 1px solid #000; padding: 8px;">{{ $kelas->wali_kelas ?? 'N/A' }}</td>
+            <td style="border: 1px solid #000; padding: 8px;">{{ $kelas->waliKelas->nama_guru ?? 'N/A' }}</td>
             <td style="border: 1px solid #000; padding: 8px;">Berat Badan</td>
             <td style="border: 1px solid #000; padding: 8px;">{{ $student->berat ?? 'N/A' }} kg</td>
         </tr>
@@ -248,13 +248,13 @@
                         &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Di Semester depan, saya akan membantu ananda untuk, 
                         <span style="text-align: justify;">
                             @php
-                                $perlu_ditingkatkan = collect($capaian['sub_capaian'])->filter(function($sub) {
+                                $perlu_ditingkatkan_guru = collect($capaian['sub_capaian'])->filter(function($sub) {
                                     return isset($sub['status_capaian']) &&
                                         in_array(strtolower($sub['status_capaian']), ['perlu ditingkatkan', 'belum', 'tidak', '✗', '×']);
                                 })->pluck('nama_sub_capaian')->join(', ', ' dan ');
                             @endphp
-                            @if(!empty($perlu_ditingkatkan))
-                                {{ $perlu_ditingkatkan }}.
+                            @if(!empty($perlu_ditingkatkan_guru))
+                                {{ $perlu_ditingkatkan_guru }}.
                             @else
                                 <!-- Jika semua sudah tercapai, berikan motivasi -->
                                 terus mengasih kemampuan yang sudah dimiliki dan mengembangkan potensi baru.
@@ -268,13 +268,13 @@
                         &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Di rumah, ayah dan bunda dapat membantu ananda untuk,
                         <span style="text-align: justify;">
                             @php
-                                $bimbingan_orangtua = collect($capaian['sub_capaian'])->filter(function($sub) {
+                                $perlu_ditingkatkan_orangtua = collect($capaian['sub_capaian'])->filter(function($sub) {
                                     return isset($sub['status_capaian']) &&
                                         in_array(strtolower($sub['status_capaian']), ['perlu bimbingan', 'butuh dukungan', 'bantuan']);
                                 })->pluck('nama_sub_capaian')->join(', ', ' dan ');
                             @endphp
-                            @if(!empty($bimbingan_orangtua))
-                                {{ $bimbingan_orangtua }}.
+                            @if(!empty($perlu_ditingkatkan_orangtua))
+                                {{ $perlu_ditingkatkan_orangtua }}.
                             @else
                                 <!-- Default bimbingan untuk orangtua -->
                                 memberikan dukungan dan motivasi positif dalam kegiatan sehari-hari, serta menciptakan lingkungan yang mendukung pertumbuhan dan perkembangan ananda.
@@ -308,6 +308,19 @@
 <!-- ================= PAGE 6 ================= -->
 <div>
     <h3 class="center">Catatan Perkembangan</h3>
+    <!-- Buatkan table disini untuk mengisi catatan secara manual dengan kolom nya di isi titik-titik -->
+     <table class="table-bordered" style="width:100%; border: 1px solid #000; margin-bottom: 20px;">
+          <thead>
+              <tr>
+                  <th style="background:#6cc66c;">Catatan</th>
+              </tr>
+          </thead>
+          <tbody>
+              <tr>
+                  <td style="height: 100px; vertical-align: top;">...</td>
+              </tr>
+          </tbody>
+    </table>
 
     <table class="attendance-table" style="width:40%;">
         <tr><td colspan="2" class="center bold" style="background:#6cc66c;">Ketidakhadiran</td></tr>
@@ -318,9 +331,35 @@
 
     <p style="text-align:right;">
         {{ $school_profile->kecamatan ?? 'Parakansalak' }}, {{ $tanggal_cetak ?? now()->format('d F Y') }} <br><br>
-        Guru Kelas <br><b><u>{{ $kelas->wali_kelas ?? 'NAMA GURU' }}</u></b><br><br>
-        Kepala {{ $school_profile->nama_sekolah ?? 'TK IRSYADUL ATHFAL' }} <br><b><u>{{ $school_profile->kepala_sekolah ?? 'Siti Djulaiha, S.Pd' }}</u></b>
+        <!-- Guru Kelas <br><b><u>{{ $kelas->waliKelas->nama_guru ?? 'NAMA GURU' }}</u></b><br><br>
+        Kepala {{ $school_profile->nama_sekolah ?? 'TK IRSYADUL ATHFAL' }} <br><b><u>{{ $school_profile->nama_kepala_sekolah ?? 'Siti Djulaiha, S.Pd' }}</u></b> -->
     </p>
+
+    <table style="width:100%; margin-top: 20px;">
+        <tr>
+            <td style="width:50%; text-align: center;">
+                <p>Mengetahui,</br><span>Orang Tua / Wali</span></p>
+                <p style="margin-top: 60px;">
+                    ............................................
+                </p>
+            </td>
+            <td style="width:50%; text-align: center;">
+                </br>
+                <p>Guru Kelas</p>
+                <p style="margin-top: 60px;">{{ $kelas->waliKelas->nama_guru ?? 'NAMA GURU' }}</p>
+            </td>
+        </tr>
+    </table>
+
+    <div style="text-align: center; margin-top: 50px;">
+        <p>
+            Mengetahui </br>
+            <span>Kepala {{ $school_profile->nama_sekolah ?? '' }}</sapn>
+        </p>
+        
+        <h4 style="margin-top: 60px;">{{ $school_profile->nama_kepala_sekolah ?? 'Siti Djulaiha, S.Pd' }}</h4>
+    </div>
+    
 </div>
 
 </body>
