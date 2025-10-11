@@ -36,12 +36,17 @@ This project is a CRUD (Create, Read, Update, Delete) application built using La
     php artisan migrate
     ```
 
-5. Install frontend dependencies:
+5. Configure your database in the `.env` file and run seeders:
+    ```bash
+    php artisan db:seed --class=SemesterSeeder
+    ```
+
+6. Install frontend dependencies:
     ```bash
     npm install
     ```
 
-6. Build the frontend and backend assets and start the development server:
+7. Build the frontend and backend assets and start the development server:
     ```bash
     composer run dev
     ```
