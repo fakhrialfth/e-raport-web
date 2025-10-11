@@ -11,11 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('class_rooms', function (Blueprint $table) {
+        Schema::create('class_rooms', function (Blueprint $table) {
+            $table->id();
             $table->string('nama_kelas');
             $table->string('sub_kelas');
             $table->integer('jumlah_siswa')->nullable();
             $table->foreignId('wali_kelas_id')->constrained('teachers');
+            $table->timestamps();
         });
     }
 
@@ -24,8 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('class_rooms', function (Blueprint $table) {
-            $table->dropColumn(['nama_kelas', 'sub_kelas', 'jumlah_siswa', 'wali_kelas_id']);
-    });
+        Schema::dropIfExists('class_rooms');
     }
 };

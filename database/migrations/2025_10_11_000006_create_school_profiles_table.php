@@ -21,6 +21,7 @@ return new class extends Migration
             $table->string('kecamatan');
             $table->string('kabupaten');
             $table->string('provinsi');
+            $table->string('tahun_ajaran');
             $table->string('email')->nullable();
             $table->string('nama_kepala_sekolah')->nullable();
             $table->timestamps();

@@ -11,7 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('students', function (Blueprint $table) {
+        Schema::create('students', function (Blueprint $table) {
+            $table->id();
             $table->string('nama_siswa');
             $table->foreignId('id_kelas')->constrained('class_rooms'); // kelas tidak bisa di delete jika masih ada siswa
             // $table->foreignId('id_kelas')->constrained('class_rooms')->nullOnDelete(); ==> // kalau kelas dihapus, set null
@@ -28,6 +29,7 @@ return new class extends Migration
             $table->string('nama_ayah')->nullable();
             $table->string('nama_ibu')->nullable();
             $table->text('alamat')->nullable();
+            $table->timestamps();
         });
     }
 

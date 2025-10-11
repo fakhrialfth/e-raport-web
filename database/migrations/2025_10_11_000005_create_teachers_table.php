@@ -22,6 +22,7 @@ return new class extends Migration
             $table->text('alamat')->nullable();
             $table->date('tanggal_lahir')->nullable();
             $table->string('tempat_lahir')->nullable();
+            $table->string('jenis_kelamin')->nullable();
             $table->string('agama')->nullable();
             $table->string('status_perkawinan')->nullable();
             $table->string('pendidikan_terakhir')->nullable();
