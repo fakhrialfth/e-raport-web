@@ -36,7 +36,7 @@ interface PageProps {
         message?: string;
     };
     errors: Record<string, string>;
-    schoolProfile: SchoolProfile;
+    schoolProfile?: SchoolProfile | null;
 }
 
 export default function SchoolProfile() {
@@ -58,23 +58,23 @@ export default function SchoolProfile() {
     // note: schoolProfile bisa juga disimpan di props atas
     const { schoolProfile, flash } = usePage().props as PageProps;
 
-    const {data, setData, put, processing, errors } = useForm({
+    const {data, setData, post, processing, errors } = useForm({
         logo: schoolProfile?.logo ?? '',
         nama_sekolah: schoolProfile?.nama_sekolah ?? '',
         npsn: schoolProfile?.npsn ?? '',
+        email: schoolProfile?.email ?? '',
+        nama_kepala_sekolah: schoolProfile?.nama_kepala_sekolah ?? '',
         alamat_sekolah: schoolProfile?.alamat_sekolah ?? '',
         desa: schoolProfile?.desa ?? '',
         kecamatan: schoolProfile?.kecamatan ?? '',
         kabupaten: schoolProfile?.kabupaten ?? '',
         provinsi: schoolProfile?.provinsi ?? '',
         tahun_ajaran: schoolProfile?.tahun_ajaran ?? '',
-        email: schoolProfile?.email ?? '',
-        nama_kepala_sekolah: schoolProfile?.nama_kepala_sekolah ?? ''
     });
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        put(route('school-profile.update', schoolProfile.id));
+        post(route('school-profile.store-or-update'));
     }
 
     useEffect(() => {
@@ -97,8 +97,8 @@ export default function SchoolProfile() {
                 <div className="w-full max-w-lg ml-0 bg-white rounded-2xl border border-[#e6e9f5] shadow p-8">
                     <div className="flex flex-col items-center mb-8 relative z-10">
                         <div className="w-28 h-28 rounded-full bg-[#f5f6fa] border-4 border-[#e6e9f5] flex items-center justify-center overflow-visible relative">
-                            {image || schoolProfile.logo ? (
-                                <img src={image || schoolProfile.logo} alt="School" className="w-full h-full object-cover rounded-full" />
+                            {image || schoolProfile?.logo ? (
+                                <img src={image || schoolProfile?.logo} alt="School" className="w-full h-full object-cover rounded-full" />
                             ) : (
                                 <span className="text-[#bdbdbd] text-5xl">🏫</span>
                             )}

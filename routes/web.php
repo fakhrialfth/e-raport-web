@@ -32,7 +32,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // school profile
     Route::get('/school-profile', [SchoolProfileController::class, 'index'])->name('school-profile.index');
-    Route::put('/school-profile/{school_profile}', [SchoolProfileController::class, "update"])->name('school-profile.update');
+    Route::post('/school-profile', [SchoolProfileController::class, 'storeOrUpdate'])->name('school-profile.store-or-update');
 
     // teacher management
     Route::get('/teachers', [TeacherController::class, 'index'])->name('teachers.index');
