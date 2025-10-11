@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { Megaphone } from 'lucide-react';
+import { Presentation, Users, UserRound, Crown, Edit, Trash2, Plus } from 'lucide-react';
 import {
     Table,
     TableBody,
@@ -13,6 +13,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table"
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 
@@ -64,38 +65,112 @@ export default function Index() {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Data Kelas" />
-            <div className='m-4'>
-                <Link href={route('class-room.create')}><Button>Buat kelas</Button></Link>
-            </div>
-            <div className='m-4'>
-                <Table>
-                    <TableCaption>Daftar kelas.</TableCaption>
-                    <TableHeader>
-                        <TableRow className='bg-gray-300 hover:bg-gray-300'>
-                            <TableHead className="font-bold">ID</TableHead>
-                            <TableHead className="font-bold">Nama Kelas</TableHead>
-                            <TableHead className="font-bold">Sub-kelas</TableHead>
-                            <TableHead className="font-bold">Jumlah Siswa</TableHead>
-                            <TableHead className="font-bold">Wali Kelas</TableHead>
-                            <TableHead className="font-bold text-center">Aksi</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {kelas.map((data, index) => (
-                            <TableRow className={ (index + 1) % 2 === 0 ? `bg-gray-50 hover:bg-gray-50` : `bg-white hover:bg-white` }key={data.id}>
-                                <TableCell>{data.id}</TableCell>
-                                <TableCell>{data.nama_kelas}</TableCell>
-                                <TableCell>{data.sub_kelas}</TableCell>
-                                <TableCell>{data.jumlah_siswa ?? 0}</TableCell>
-                                <TableCell>{data.wali_kelas.nama_guru}</TableCell>
-                                <TableCell className="text-center space-x-2">
-                                    <Link href={route('class-room.edit', data.id)}><Button className="bg-blue-600 hover:bg-blue-700">Edit</Button></Link>
-                                    <Button disabled={processing} onClick={() => handleDelete(data.id, data.nama_kelas, data.sub_kelas)} className="bg-red-500 hover:bg-red-700">Hapus</Button>
-                                </TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
+            <div className='p-6 bg-[#f5f6fa] min-h-screen'>
+                {/* Header */}
+                <div className="mb-8">
+                    <h1 className="text-3xl font-bold text-[#2d3a8c] mb-2">Data Kelas</h1>
+                    <p className="text-[#5a5a89]">Kelola data kelas dan wali kelas di sekolah Anda</p>
+                </div>
+
+                {/* Main Content */}
+                <div className="grid gap-6">
+                    {/* Table Section */}
+                    <Card className="bg-white border-[#e6e9f5] shadow-lg">
+                        <CardHeader className="border-b border-[#e6e9f5] flex flex-row items-center justify-between px-4 pb-4">
+                            <CardTitle className="text-xl font-bold text-[#2d3a8c] flex items-center gap-2">
+                                <Presentation className="w-5 h-5" />
+                                Daftar Kelas
+                            </CardTitle>
+                            <Link
+                                href={route('class-room.create')}
+                                className="inline-flex items-center gap-2 bg-[#2d3a8c] hover:bg-[#4f5bd5] text-white px-4 py-2 rounded-lg font-semibold transition-all duration-300"
+                            >
+                                <Plus className="w-4 h-4" />
+                                Tambah Kelas
+                            </Link>
+                        </CardHeader>
+                        <CardContent className="p-2">
+                            <div className="overflow-x-auto">
+                                <Table className='px-2'>
+                                    <TableHeader>
+                                        <TableRow className="bg-[#f8f9fa] border-b border-[#e6e9f5]">
+                                            <TableHead className="text-[#2d3a8c] font-semibold">Kelas</TableHead>
+                                            <TableHead className="text-[#2d3a8c] font-semibold">Sub Kelas</TableHead>
+                                            <TableHead className="text-[#2d3a8c] font-semibold text-center">Jumlah Siswa</TableHead>
+                                            <TableHead className="text-[#2d3a8c] font-semibold">Wali Kelas</TableHead>
+                                            <TableHead className="text-[#2d3a8c] font-semibold text-center">Aksi</TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {kelas.map((data, index) => (
+                                            <TableRow
+                                                key={data.id}
+                                                className={index % 2 === 0 ? "bg-white hover:bg-[#f8f9fa]" : "bg-[#f8f9fa] hover:bg-[#f0f1f3]"}
+                                            >
+                                                <TableCell>
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="w-10 h-10 rounded-lg bg-[#e6e9f5] flex items-center justify-center">
+                                                            <Presentation className="w-5 h-5 text-[#4f5bd5]" />
+                                                        </div>
+                                                        <div>
+                                                            <p className="font-semibold text-[#2d3a8c]">{data.nama_kelas}</p>
+                                                            <p className="text-xs text-[#5a5a89]">Kelas {data.nama_kelas}</p>
+                                                        </div>
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell>
+                                                    <div className="inline-flex items-center gap-2 bg-[#4f5bd5]/10 text-[#4f5bd5] px-3 py-1 rounded-full text-sm font-medium">
+                                                        {data.sub_kelas || '-'}
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell className="text-center">
+                                                    <div className="flex items-center justify-center gap-2">
+                                                        <Users className="w-4 h-4 text-[#4f5bd5]" />
+                                                        <span className="font-medium text-[#2d3a8c]">{data.jumlah_siswa ?? 0}</span>
+                                                        <span className="text-sm text-[#5a5a89]">siswa</span>
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell>
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="w-8 h-8 rounded-full bg-[#e6e9f5] flex items-center justify-center">
+                                                            <UserRound className="w-4 h-4 text-[#4f5bd5]" />
+                                                        </div>
+                                                        <div>
+                                                            <p className="font-medium text-[#2d3a8c]">{data.wali_kelas.nama_guru}</p>
+                                                            <div className="flex items-center gap-1">
+                                                                <Crown className="w-3 h-3 text-[#4f5bd5]" />
+                                                                <p className="text-xs text-[#5a5a89]">Wali Kelas</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell>
+                                                    <div className="flex items-center justify-center gap-2">
+                                                        <Link
+                                                            href={route('class-room.edit', data.id)}
+                                                            className="inline-flex items-center gap-2 bg-[#4f5bd5] hover:bg-[#2d3a8c] text-white px-3 py-2 rounded-lg text-sm font-medium transition-all duration-300"
+                                                        >
+                                                            <Edit className="w-3 h-3" />
+                                                            Edit
+                                                        </Link>
+                                                        <Button
+                                                            disabled={processing}
+                                                            onClick={() => handleDelete(data.id, data.nama_kelas, data.sub_kelas)}
+                                                            className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-lg text-sm font-medium transition-all duration-300"
+                                                        >
+                                                            <Trash2 className="w-3 h-3" />
+                                                            Hapus
+                                                        </Button>
+                                                    </div>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
             </div>
         </AppLayout>
     );

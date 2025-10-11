@@ -10,7 +10,11 @@ use Inertia\Inertia;
 class ClassRoomController extends Controller
 {
     public function index(){
-        $kelas = ClassRoom::with('waliKelas')->get(); // pakai relasi wali_kelas
+        $kelas = ClassRoom::with(['waliKelas', 'students'])->get()->map(function ($classRoom) {
+            // Hitung jumlah siswa dari relasi students
+            $classRoom->jumlah_siswa = $classRoom->students->count();
+            return $classRoom;
+        });
         return Inertia::render('ClassRoom/Index', compact('kelas'));
     }
 
@@ -23,7 +27,6 @@ class ClassRoomController extends Controller
             $validated = $request->validate([
                 'nama_kelas' => 'required|string|max:255',
                 'sub_kelas' => 'required|string|max:255',
-                'jumlah_siswa' => 'nullable|integer',
                 'wali_kelas_id' => 'required|exists:teachers,id'
             ], [
                 'nama_kelas.required' => 'Nama kelas wajib diisi.',
@@ -32,7 +35,6 @@ class ClassRoomController extends Controller
                 'sub_kelas.required' => 'Sub kelas wajib diisi.',
                 'sub_kelas.string' => 'Sub kelas harus berupa teks.',
                 'sub_kelas.max' => 'Sub kelas maksimal 255 karakter.',
-                'jumlah_siswa.integer' => 'Jumlah siswa harus berupa angka.',
                 'wali_kelas_id.required' => 'Wali kelas wajib dipilih.',
                 'wali_kelas_id.exists' => 'Wali kelas yang dipilih tidak valid.',
             ]);
@@ -58,6 +60,11 @@ class ClassRoomController extends Controller
 
     public function edit(ClassRoom $classRoom){
         $teachers = Teacher::all();
+        // Load class dengan relasi untuk mendapatkan jumlah siswa
+        $classRoom->load(['waliKelas', 'students']);
+        // Hitung jumlah siswa
+        $classRoom->jumlah_siswa = $classRoom->students->count();
+
         return Inertia::render('ClassRoom/Edit', [
             'kelas' => $classRoom,
             'teachers'  => $teachers,
@@ -68,7 +75,6 @@ class ClassRoomController extends Controller
             $validated = $request->validate([
                 'nama_kelas' => 'required|string|max:255',
                 'sub_kelas' => 'required|string|max:255',
-                'jumlah_siswa' => 'nullable|integer',
                 'wali_kelas_id' => 'required|exists:teachers,id'
             ], [
                 'nama_kelas.required' => 'Nama kelas wajib diisi.',
@@ -77,7 +83,6 @@ class ClassRoomController extends Controller
                 'sub_kelas.required' => 'Sub kelas wajib diisi.',
                 'sub_kelas.string' => 'Sub kelas harus berupa teks.',
                 'sub_kelas.max' => 'Sub kelas maksimal 255 karakter.',
-                'jumlah_siswa.integer' => 'Jumlah siswa harus berupa angka.',
                 'wali_kelas_id.required' => 'Wali kelas wajib dipilih.',
                 'wali_kelas_id.exists' => 'Wali kelas yang dipilih tidak valid.',
             ]);

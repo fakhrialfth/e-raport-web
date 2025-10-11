@@ -7,9 +7,10 @@ import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { CircleAlert } from 'lucide-react';
+import { CircleAlert, School, Users, Crown, Plus } from 'lucide-react';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -42,44 +43,146 @@ export default function Index({ teachers }: { teachers: { id: number, nama_guru:
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Buat Kelas Baru" />
-            <div className='w-8/12 p-4'>
-                <form onSubmit={handleSubmit} className='space-y-4'>
+            <div className='p-6 bg-[#f5f6fa] min-h-screen'>
+                {/* Header */}
+                <div className="mb-8">
+                    <h1 className="text-3xl font-bold text-[#2d3a8c] mb-2">Buat Kelas Baru</h1>
+                    <p className="text-[#5a5a89]">Tambahkan data kelas baru ke sistem</p>
+                </div>
 
-                    <div className='gap-1.5'>
-                        <Label htmlFor="nama_kelas" required>Nama Kelas</Label>
-                        <Input placeholder="Nama Kelas" value={data.nama_kelas} onChange={(e) => setData('nama_kelas', e.target.value)}></Input>
+                <div className="grid gap-6 lg:grid-cols-3">
+                    {/* Info Section */}
+                    <div className="lg:col-span-1">
+                        <Card className="bg-white border-[#e6e9f5] shadow-lg overflow-hidden">
+                            <CardContent className="p-0">
+                                {/* Header */}
+                                <div className="bg-gradient-to-r from-[#2d3a8c] to-[#4f5bd5] p-6 text-white text-center relative">
+                                    <div className="absolute top-4 right-4">
+                                        <School className="w-8 h-8 opacity-50" />
+                                    </div>
+                                    <div className="relative z-10">
+                                        <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-white/20 backdrop-blur-sm border-4 border-white/50 flex items-center justify-center">
+                                            <School className="w-12 h-12 text-white" />
+                                        </div>
+                                        <h3 className="text-lg font-bold text-white">
+                                            {data.nama_kelas ? `Kelas ${data.nama_kelas}` : 'Kelas Baru'}
+                                        </h3>
+                                        <p className="text-white/80 text-sm mt-1">
+                                            {data.sub_kelas ? `Sub Kelas ${data.sub_kelas}` : 'Sub Kelas'}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                {/* Preview Info */}
+                                <div className="p-6">
+                                    <div className="space-y-3">
+                                        <div className="flex items-center gap-3 text-sm text-[#5a5a89]">
+                                            <School className="w-4 h-4 text-[#4f5bd5]" />
+                                            <span>
+                                                {data.nama_kelas ? `Kelas ${data.nama_kelas}` : 'Nama Kelas'}
+                                            </span>
+                                        </div>
+                                        {data.sub_kelas && (
+                                            <div className="flex items-center gap-3 text-sm text-[#5a5a89]">
+                                                <School className="w-4 h-4 text-[#4f5bd5]" />
+                                                <span>Sub Kelas {data.sub_kelas}</span>
+                                            </div>
+                                        )}
+                                        {data.wali_kelas_id && (
+                                            <div className="flex items-center gap-3 text-sm text-[#5a5a89]">
+                                                <Crown className="w-4 h-4 text-[#4f5bd5]" />
+                                                <span>Wali Kelas akan ditetapkan</span>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
                     </div>
-                    <div className='gap-1.5'>
-                        <Label htmlFor="sub_kelas" required>Sub-kelas</Label>
-                        <Input placeholder="Sub-kelas" value={data.sub_kelas} onChange={(e) => setData('sub_kelas', e.target.value)}></Input>
+
+                    {/* Form Section */}
+                    <div className="lg:col-span-2">
+                        <Card className="bg-white border-[#e6e9f5] shadow-lg">
+                            <CardHeader className="border-b border-[#e6e9f5]">
+                                <CardTitle className="text-xl font-bold text-[#2d3a8c]">
+                                    Informasi Kelas
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent className="p-6">
+                                <form onSubmit={handleSubmit} className="space-y-6">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div className="space-y-3">
+                                            <Label htmlFor="nama_kelas" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
+                                                <School className="w-4 h-4" />
+                                                Nama Kelas *
+                                            </Label>
+                                            <Input
+                                                placeholder="Contoh: A"
+                                                value={data.nama_kelas}
+                                                onChange={(e) => setData('nama_kelas', e.target.value)}
+                                                className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
+                                            />
+                                        </div>
+
+                                        <div className="space-y-3">
+                                            <Label htmlFor="sub_kelas" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
+                                                <School className="w-4 h-4" />
+                                                Sub Kelas *
+                                            </Label>
+                                            <Input
+                                                placeholder="Contoh: 1"
+                                                value={data.sub_kelas}
+                                                onChange={(e) => setData('sub_kelas', e.target.value)}
+                                                className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
+                                            />
+                                        </div>
+
+                                        <div className="space-y-3 md:col-span-2">
+                                            <Label htmlFor="wali_kelas_id" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
+                                                <Crown className="w-4 h-4" />
+                                                Wali Kelas *
+                                            </Label>
+                                            <Select
+                                                value={data.wali_kelas_id}
+                                                onValueChange={(value) => setData('wali_kelas_id', value)}
+                                            >
+                                                <SelectTrigger className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300">
+                                                    <SelectValue placeholder="Pilih Wali Kelas" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectGroup>
+                                                        <SelectLabel>Daftar Guru</SelectLabel>
+                                                        {teachers.map((teacher) => (
+                                                            <SelectItem key={teacher.id} value={String(teacher.id)}>
+                                                                {teacher.nama_guru}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectGroup>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    </div>
+
+                                    <div className="pt-6 flex justify-end gap-3">
+                                        <Link
+                                            href={route('class-room.index')}
+                                            className="px-6 py-2 border-[#e6e9f5] text-[#5a5a89] bg-gray-200 hover:bg-[#f5f6fa] rounded-lg font-semibold transition-all duration-300"
+                                        >
+                                            Batal
+                                        </Link>
+                                        <Button
+                                            type="submit"
+                                            disabled={processing}
+                                            className="px-8 py-2 bg-[#2d3a8c] hover:bg-[#4f5bd5] text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+                                        >
+                                            {processing ? 'Menyimpan...' : 'Tambah Kelas'}
+                                        </Button>
+                                    </div>
+                                </form>
+                            </CardContent>
+                        </Card>
                     </div>
-                    <div className='gap-1.5'>
-                        <Label htmlFor="jumlah_siswa">Jumlah Siswa</Label>
-                        <Input disabled placeholder="Jumlah Siswa" value={data.jumlah_siswa} onChange={(e) => setData('jumlah_siswa', e.target.value)}/>
-                    </div>
-                    <div className='gap-1.5'>
-                        <Label htmlFor="wali_kelas_id" required>Wali Kelas</Label>
-                        <Select
-                            value={data.wali_kelas_id}
-                            onValueChange={(value) => setData('wali_kelas_id', value)}
-                        >
-                            <SelectTrigger>
-                                <SelectValue placeholder="Pilih Wali Kelas" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectGroup>
-                                    <SelectLabel>Wali Kelas</SelectLabel>
-                                    {teachers.map((teacher) => (
-                                        <SelectItem key={teacher.id} value={String(teacher.id)}>
-                                            {teacher.nama_guru}
-                                        </SelectItem>
-                                    ))}
-                                </SelectGroup>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    <Button disabled={processing} type="submit" className='w-full mt-7'>Tambah Kelas</Button>
-                </form>
+                </div>
             </div>
         </AppLayout>
     );
