@@ -20,7 +20,14 @@ class Student extends Model
         'anak_ke',
         'nama_ayah',
         'nama_ibu',
+        'no_hp',
+        'pekerjaan_ayah',
+        'pekerjaan_ibu',
         'alamat',
+        'desa',
+        'kecamatan',
+        'kabupaten',
+        'provinsi',
     ];
 
     public function classRoom()

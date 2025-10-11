@@ -217,7 +217,7 @@ export default function Index({students, kelas, selected_kelas}: PageProps) {
                                             <p className="font-semibold text-sm mb-2 text-red-600">Kolom yang wajib diisi:</p>
                                             <ul className="list-disc list-inside space-y-1 text-xs">
                                                 <li><strong>nama_siswa</strong> - Nama lengkap siswa</li>
-                                                <li><strong>id_kelas</strong> - ID kelas (harus ada di database)</li>
+                                                <li><strong>id_kelas</strong> - ID kelas harus ada di database (dapat dilihat dari tabel menu data kelas)</li>
                                                 <li><strong>nisn</strong> - Nomor Induk Siswa Nasional</li>
                                                 <li><strong>tempat_lahir</strong> - Tempat lahir</li>
                                                 <li><strong>tanggal_lahir</strong> - Tanggal lahir (format: DD/MM/YYYY atau DD-MM-YYYY)</li>
@@ -230,7 +230,7 @@ export default function Index({students, kelas, selected_kelas}: PageProps) {
                                                 <li><strong>tinggi</strong> - Tinggi badan</li>
                                                 <li><strong>berat</strong> - Berat badan</li>
                                                 <li><strong>panggilan</strong> - Nama panggilan</li>
-                                                <li><strong>jenis_kelamin</strong> - L/P (Laki-laki/Perempuan)</li>
+                                                <li><strong>jenis_kelamin</strong> - (Laki-laki/Perempuan)</li>
                                                 <li><strong>agama</strong> - Agama</li>
                                                 <li><strong>anak_ke</strong> - Anak ke berapa</li>
                                                 <li><strong>nama_ayah</strong> - Nama ayah</li>

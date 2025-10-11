@@ -169,7 +169,14 @@ class StudentController extends Controller
             'anak_ke'        => 'nullable|integer|max:255',
             'nama_ayah'      => 'nullable|string|max:255',
             'nama_ibu'       => 'nullable|string|max:255',
+            'no_hp'          => 'nullable|string|max:255',
+            'pekerjaan_ayah' => 'nullable|string|max:255',
+            'pekerjaan_ibu'  => 'nullable|string|max:255',
             'alamat'         => 'nullable|string|max:255',
+            'desa'           => 'nullable|string|max:255',
+            'kecamatan'      => 'nullable|string|max:255',
+            'kabupaten'      => 'nullable|string|max:255',
+            'provinsi'       => 'nullable|string|max:255',
         ]);
 
         $student->update([
@@ -187,7 +194,14 @@ class StudentController extends Controller
             'anak_ke'        => $request->input('anak_ke'),
             'nama_ayah'      => $request->input('nama_ayah'),
             'nama_ibu'       => $request->input('nama_ibu'),
+            'no_hp'          => $request->input('no_hp'),
+            'pekerjaan_ayah' => $request->input('pekerjaan_ayah'),
+            'pekerjaan_ibu'  => $request->input('pekerjaan_ibu'),
             'alamat'         => $request->input('alamat'),
+            'desa'           => $request->input('desa'),
+            'kecamatan'      => $request->input('kecamatan'),
+            'kabupaten'      => $request->input('kabupaten'),
+            'provinsi'       => $request->input('provinsi'),
         ]);
 
         // Use the updated class ID or fallback to selected class

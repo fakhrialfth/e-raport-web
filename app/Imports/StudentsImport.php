@@ -58,7 +58,14 @@ class StudentsImport implements ToModel, WithHeadingRow
             'anak_ke'        => $row['anak_ke'] ?? null,
             'nama_ayah'      => $row['nama_ayah'] ?? null,
             'nama_ibu'       => $row['nama_ibu'] ?? null,
+            'no_hp'          => $row['no_hp'] ?? null,
+            'pekerjaan_ayah' => $row['pekerjaan_ayah'] ?? null,
+            'pekerjaan_ibu'  => $row['pekerjaan_ibu'] ?? null,
             'alamat'         => $row['alamat'] ?? null,
+            'desa'           => $row['desa'] ?? null,
+            'kecamatan'      => $row['kecamatan'] ?? null,
+            'kabupaten'      => $row['kabupaten'] ?? null,
+            'provinsi'       => $row['provinsi'] ?? null,
         ]);
     }
 

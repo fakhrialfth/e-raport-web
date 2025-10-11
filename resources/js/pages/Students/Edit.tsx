@@ -28,7 +28,14 @@ interface Student{
     anak_ke: number,
     nama_ayah: string,
     nama_ibu: string,
+    no_hp: string,
+    pekerjaan_ayah: string,
+    pekerjaan_ibu: string,
     alamat: string,
+    desa: string,
+    kecamatan: string,
+    kabupaten: string,
+    provinsi: string,
 }
 
 interface Kelas {
@@ -73,7 +80,14 @@ export default function Edit({student, kelas} : Props) {
         anak_ke: student.anak_ke,
         nama_ayah: student.nama_ayah,
         nama_ibu: student.nama_ibu,
+        no_hp: student.no_hp,
+        pekerjaan_ayah: student.pekerjaan_ayah,
+        pekerjaan_ibu: student.pekerjaan_ibu,
         alamat: student.alamat,
+        desa: student.desa,
+        kecamatan: student.kecamatan,
+        kabupaten: student.kabupaten,
+        provinsi: student.provinsi,
     });
 
     const handleUpdate = (e: React.FormEvent) => {
@@ -198,9 +212,38 @@ export default function Edit({student, kelas} : Props) {
                         <Input placeholder="Nama Ibu" value={data.nama_ibu}  onChange={(e) => setData('nama_ibu', e.target.value)}/>
                     </div>
                     <div className='gap-1.5'>
+                        <Label htmlFor="no_hp">No HP</Label>
+                        <Input placeholder="No HP" value={data.no_hp}  onChange={(e) => setData('no_hp', e.target.value)}/>
+                    </div>
+                    <div className='gap-1.5'>
+                        <Label htmlFor="pekerjaan_ayah">Pekerjaan Ayah</Label>
+                        <Input placeholder="Pekerjaan Ayah" value={data.pekerjaan_ayah}  onChange={(e) => setData('pekerjaan_ayah', e.target.value)}/>
+                    </div>
+                    <div className='gap-1.5'>
+                        <Label htmlFor="pekerjaan_ibu">Pekerjaan Ibu</Label>
+                        <Input placeholder="Pekerjaan Ibu" value={data.pekerjaan_ibu}  onChange={(e) => setData('pekerjaan_ibu', e.target.value)}/>
+                    </div>
+                     <div className='gap-1.5'>
                         <Label htmlFor="alamat">Alamat</Label>
                         <Textarea placeholder="Alamat" value={data.alamat}  onChange={(e) => setData('alamat', e.target.value)}/>
                     </div>
+                    <div className='gap-1.5'>
+                        <Label htmlFor="desa">Desa</Label>
+                        <Input placeholder="Desa" value={data.desa}  onChange={(e) => setData('desa', e.target.value)}/>
+                    </div>
+                    <div className='gap-1.5'>
+                        <Label htmlFor="kecamatan">Kecamatan</Label>
+                        <Input placeholder="Kecamatan" value={data.kecamatan}  onChange={(e) => setData('kecamatan', e.target.value)}/>
+                    </div>
+                    <div className='gap-1.5'>
+                        <Label htmlFor="kabupaten">Kabupaten</Label>
+                        <Input placeholder="Kabupaten" value={data.kabupaten}  onChange={(e) => setData('kabupaten', e.target.value)}/>
+                    </div>
+                    <div className='gap-1.5'>
+                        <Label htmlFor="provinsi">Provinsi</Label>
+                        <Input placeholder="Provinsi" value={data.provinsi}  onChange={(e) => setData('provinsi', e.target.value)}/>
+                    </div>
+                   
                     <Button disabled={processing} type="submit" className='w-full mt-7'>Simpan</Button>
                 </form>
             </div>
