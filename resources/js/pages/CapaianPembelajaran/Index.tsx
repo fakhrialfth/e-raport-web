@@ -204,10 +204,10 @@ export default function Index({ capaianPembelajaran, semesters, kelas, selected_
                     <TableHeader>
                         <TableRow className='bg-gray-300 hover:bg-gray-300'>
                             <TableHead className='font-bold w-16'>No</TableHead>
-                            <TableHead className='font-bold'>Capaian Pembelajaran</TableHead>
-                            <TableHead className='font-bold w-32'>Kelas</TableHead>
+                            <TableHead className='font-bold w-20'>Capaian Pembelajaran</TableHead>
+                            <TableHead className='font-bold w-20'>Kelas</TableHead>
                             <TableHead className='font-bold min-w-64'>Sub Capaian Pembelajaran</TableHead>
-                            <TableHead className="font-bold text-center w-40">Action</TableHead>
+                            <TableHead className="font-bold text-center w-20">Action</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -234,11 +234,11 @@ export default function Index({ capaianPembelajaran, semesters, kelas, selected_
                                     {cp.sub_capaian_pembelajaran && cp.sub_capaian_pembelajaran.length > 0 ? (
                                         <div className="space-y-1 max-h-32 overflow-y-auto">
                                             {cp.sub_capaian_pembelajaran.map((sub, subIndex) => (
-                                                <div key={sub.id} className="flex items-center space-x-2">
+                                                <div key={sub.id} className="flex space-x-2">
                                                     <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-1 rounded-full">
                                                         {subIndex + 1}
                                                     </span>
-                                                    <span className="text-sm text-gray-700 leading-relaxed">
+                                                    <span className="text-sm text-gray-700 whitespace-normal leading-relaxed">
                                                         {sub.nama_sub_capaian}
                                                     </span>
                                                 </div>

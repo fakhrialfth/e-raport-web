@@ -57,19 +57,19 @@ class CapaianPembelajaranController extends Controller
         $request->validate([
             'semester_id' => 'required|exists:semesters,id',
             'kelas_id' => 'nullable|exists:class_rooms,id',
-            'nama_capaian' => 'required|string|max:255',
+            'nama_capaian' => 'required|string|max:1000',
             'sub_capaian' => 'nullable|array',
-            'sub_capaian.*' => 'required|string|max:255'
+            'sub_capaian.*' => 'required|string|max:1000'
         ], [
             'semester_id.required' => 'Semester wajib dipilih.',
             'semester_id.exists' => 'Semester tidak valid.',
             'kelas_id.exists' => 'Kelas tidak valid.',
             'nama_capaian.required' => 'Nama capaian pembelajaran wajib diisi.',
             'nama_capaian.string' => 'Nama capaian pembelajaran harus berupa teks.',
-            'nama_capaian.max' => 'Nama capaian pembelajaran maksimal 255 karakter.',
+            'nama_capaian.max' => 'Nama capaian pembelajaran maksimal 1000 karakter.',
             'sub_capaian.*.required' => 'Nama sub capaian pembelajaran wajib diisi.',
             'sub_capaian.*.string' => 'Nama sub capaian pembelajaran harus berupa teks.',
-            'sub_capaian.*.max' => 'Nama sub capaian pembelajaran maksimal 255 karakter.'
+            'sub_capaian.*.max' => 'Nama sub capaian pembelajaran maksimal 1000 karakter.'
         ]);
 
         $capaianPembelajaran = CapaianPembelajaran::create([
@@ -175,19 +175,19 @@ class CapaianPembelajaranController extends Controller
         $request->validate([
             'semester_id' => 'required|exists:semesters,id',
             'kelas_id' => 'nullable|exists:class_rooms,id',
-            'nama_capaian' => 'required|string|max:255',
+            'nama_capaian' => 'required|string|max:1000',
             'sub_capaian' => 'nullable|array',
-            'sub_capaian.*' => 'required|string|max:255'
+            'sub_capaian.*' => 'required|string|max:1000'
         ], [
             'semester_id.required' => 'Semester wajib dipilih.',
             'semester_id.exists' => 'Semester tidak valid.',
             'kelas_id.exists' => 'Kelas tidak valid.',
             'nama_capaian.required' => 'Nama capaian pembelajaran wajib diisi.',
             'nama_capaian.string' => 'Nama capaian pembelajaran harus berupa teks.',
-            'nama_capaian.max' => 'Nama capaian pembelajaran maksimal 255 karakter.',
+            'nama_capaian.max' => 'Nama capaian pembelajaran maksimal 1000 karakter.',
             'sub_capaian.*.required' => 'Nama sub capaian pembelajaran wajib diisi.',
             'sub_capaian.*.string' => 'Nama sub capaian pembelajaran harus berupa teks.',
-            'sub_capaian.*.max' => 'Nama sub capaian pembelajaran maksimal 255 karakter.'
+            'sub_capaian.*.max' => 'Nama sub capaian pembelajaran maksimal 1000 karakter.'
         ]);
 
         $capaianPembelajaran->update([
