@@ -28,7 +28,14 @@ return new class extends Migration
             $table->integer('anak_ke')->nullable();
             $table->string('nama_ayah')->nullable();
             $table->string('nama_ibu')->nullable();
+            $table->string('no_hp')->nullable();
+            $table->string('pekerjaan_ayah')->nullable();
+            $table->string('pekerjaan_ibu')->nullable();
             $table->text('alamat')->nullable();
+            $table->text('desa')->nullable();
+            $table->text('kecamatan')->nullable();
+            $table->text('kabupaten')->nullable();
+            $table->string('provinsi')->nullable();
             $table->timestamps();
         });
     }
