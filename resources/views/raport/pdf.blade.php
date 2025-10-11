@@ -172,7 +172,7 @@
     <p style="text-align:right;">
         {{ $school_profile->kecamatan ?? 'Parakansalak' }}, {{ $tanggal_cetak ?? now()->format('d F Y') }} <br>
         Kepala {{ $school_profile->nama_sekolah ?? 'TK IRSYADUL ATHFAL' }} <br><br><br>
-        <b><u>{{ $school_profile->kepala_sekolah ?? 'Siti Djulaiha, S.Pd' }}</u></b>
+        <b><u>{{ $school_profile->nama_kepala_sekolah ?? 'Siti Djulaiha, S.Pd' }}</u></b>
     </p>
 </div>
 

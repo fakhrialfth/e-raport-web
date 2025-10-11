@@ -8,9 +8,12 @@ use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithUpserts;
 use Maatwebsite\Excel\Concerns\WithValidation;
+use Maatwebsite\Excel\Concerns\WithBatchInserts;
+use Maatwebsite\Excel\Concerns\WithChunkReading;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 
-class CapaianPembelajaranImport implements ToModel, WithHeadingRow, WithValidation
+class CapaianPembelajaranImport implements ToModel, WithHeadingRow, WithValidation, WithChunkReading
 {
     private $successCount = 0;
     private $errorCount = 0;
@@ -44,11 +47,19 @@ class CapaianPembelajaranImport implements ToModel, WithHeadingRow, WithValidati
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'nama_capaian' => 'required|string|max:255',
             'semester_id' => 'required|integer|exists:semesters,id',
             'kelas_id' => 'required|integer|exists:class_rooms,id',
         ];
+
+        // Add validation rules for up to 100 sub capaian columns
+        for ($i = 1; $i <= 100; $i++) {
+            $rules["sub_capaian_{$i}"] = 'nullable|string|max:1000';
+            $rules["sub_capaian_pembelajaran_{$i}"] = 'nullable|string|max:1000';
+        }
+
+        return $rules;
     }
 
     /**
@@ -56,7 +67,7 @@ class CapaianPembelajaranImport implements ToModel, WithHeadingRow, WithValidati
      */
     public function customValidationMessages()
     {
-        return [
+        $messages = [
             'nama_capaian.required' => 'Kolom nama_capaian wajib diisi',
             'nama_capaian.max' => 'Kolom nama_capaian maksimal 255 karakter',
             'semester_id.required' => 'Kolom semester_id wajib diisi',
@@ -64,6 +75,14 @@ class CapaianPembelajaranImport implements ToModel, WithHeadingRow, WithValidati
             'kelas_id.required' => 'Kolom kelas_id wajib diisi',
             'kelas_id.exists' => 'Kelas ID tidak valid',
         ];
+
+        // Add validation messages for sub capaian columns
+        for ($i = 1; $i <= 100; $i++) {
+            $messages["sub_capaian_{$i}.max"] = "Kolom sub_capaian_{$i} maksimal 1000 karakter";
+            $messages["sub_capaian_pembelajaran_{$i}.max"] = "Kolom sub_capaian_pembelajaran_{$i} maksimal 1000 karakter";
+        }
+
+        return $messages;
     }
 
     /**
@@ -77,24 +96,35 @@ class CapaianPembelajaranImport implements ToModel, WithHeadingRow, WithValidati
     }
 
     /**
+     * Define chunk size for reading
+     */
+    public function chunkSize(): int
+    {
+        return 50; // Read 50 rows at a time
+    }
+
+    /**
      * @param array $row
      * @return \Illuminate\Database\Eloquent\Model|null
      */
     public function model(array $row)
     {
         try {
-            // Create capaian pembelajaran dengan validasi dari Laravel Excel
-            $capaian = CapaianPembelajaran::create([
-                'semester_id' => (int)$row['semester_id'],
-                'kelas_id' => (int)$row['kelas_id'],
-                'nama_capaian' => trim($row['nama_capaian'])
-            ]);
+            // Use database transaction for data integrity
+            return DB::transaction(function () use ($row) {
+                // Create capaian pembelajaran dengan validasi dari Laravel Excel
+                $capaian = CapaianPembelajaran::create([
+                    'semester_id' => (int)$row['semester_id'],
+                    'kelas_id' => (int)$row['kelas_id'],
+                    'nama_capaian' => trim($row['nama_capaian'])
+                ]);
 
-            // Handle sub capaian pembelajaran (multiple columns)
-            $this->createSubCapaian($capaian->id, $row);
+                // Handle sub capaian pembelajaran (multiple columns)
+                $this->createSubCapaian($capaian->id, $row);
 
-            $this->successCount++;
-            return $capaian;
+                $this->successCount++;
+                return $capaian;
+            });
 
         } catch (\Exception $e) {
             $this->errorCount++;
@@ -109,15 +139,14 @@ class CapaianPembelajaranImport implements ToModel, WithHeadingRow, WithValidati
      */
     private function createSubCapaian($capaianId, $row)
     {
-        // Define possible sub capaian column names
-        $subCapaianColumns = [
-            'sub_capaian_1', 'sub_capaian_2', 'sub_capaian_3', 'sub_capaian_4', 'sub_capaian_5',
-            'sub_capaian_6', 'sub_capaian_7', 'sub_capaian_8', 'sub_capaian_9', 'sub_capaian_10',
-            'sub_capaian_pembelajaran_1', 'sub_capaian_pembelajaran_2', 'sub_capaian_pembelajaran_3',
-            'sub_capaian_pembelajaran_4', 'sub_capaian_pembelajaran_5', 'sub_capaian_pembelajaran_6',
-            'sub_capaian_pembelajaran_7', 'sub_capaian_pembelajaran_8', 'sub_capaian_pembelajaran_9',
-            'sub_capaian_pembelajaran_10'
-        ];
+        // Define possible sub capaian column names for up to 100 sub capaian
+        $subCapaianColumns = [];
+
+        // Generate sub_capaian_1 to sub_capaian_100
+        for ($i = 1; $i <= 100; $i++) {
+            $subCapaianColumns[] = "sub_capaian_{$i}";
+            $subCapaianColumns[] = "sub_capaian_pembelajaran_{$i}";
+        }
 
         foreach ($subCapaianColumns as $column) {
             if (isset($row[$column]) && !empty(trim($row[$column]))) {

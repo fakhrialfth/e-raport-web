@@ -8,6 +8,10 @@ class CapaianPembelajaran extends Model
 {
     protected $table = 'capaian_pembelajaran';
 
+    protected $primaryKey = 'id';
+
+    public $incrementing = true;
+
     protected $fillable = [
         'semester_id',
         'kelas_id',
