@@ -250,7 +250,7 @@
                             @php
                                 $perlu_ditingkatkan_guru = collect($capaian['sub_capaian'])->filter(function($sub) {
                                     return isset($sub['status_capaian']) &&
-                                        in_array(strtolower($sub['status_capaian']), ['perlu ditingkatkan', 'belum', 'tidak', '✗', '×']);
+                                        in_array(strtolower($sub['status_capaian']), ['perlu_ditingkatkan_guru', 'belum', 'tidak', '✗', '×']);
                                 })->pluck('nama_sub_capaian')->join(', ', ' dan ');
                             @endphp
                             @if(!empty($perlu_ditingkatkan_guru))
@@ -270,7 +270,7 @@
                             @php
                                 $perlu_ditingkatkan_orangtua = collect($capaian['sub_capaian'])->filter(function($sub) {
                                     return isset($sub['status_capaian']) &&
-                                        in_array(strtolower($sub['status_capaian']), ['perlu bimbingan', 'butuh dukungan', 'bantuan']);
+                                        in_array(strtolower($sub['status_capaian']), ['perlu_ditingkatkan_orangtua', 'butuh dukungan', 'bantuan']);
                                 })->pluck('nama_sub_capaian')->join(', ', ' dan ');
                             @endphp
                             @if(!empty($perlu_ditingkatkan_orangtua))
