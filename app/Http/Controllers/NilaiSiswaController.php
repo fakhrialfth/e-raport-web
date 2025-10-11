@@ -141,15 +141,19 @@ class NilaiSiswaController extends Controller
 
             \Log::info('Bulk store validation passed with data: ', $validated);
 
-            // Hapus nilai siswa yang tidak dichecklist untuk semester dan kelas ini
-            if (!empty($validated['nilai'])) {
-                $studentIds = array_unique(array_column($validated['nilai'], 'student_id'));
-                $subCapaianIds = array_unique(array_column($validated['nilai'], 'sub_capaian_id'));
+            // Get all students and sub-capaians for this semester and class
+            $allStudents = Student::where('id_kelas', $validated['kelas_id'])->pluck('id');
+            $allSubCapaians = SubCapaianPembelajaran::whereHas('capaianPembelajaran', function($query) use ($validated) {
+                $query->where('semester_id', $validated['semester_id'])
+                      ->where('kelas_id', $validated['kelas_id']);
+            })->pluck('id');
 
+            // Delete ALL existing nilai records for all students in this class/semester
+            if ($allStudents->isNotEmpty() && $allSubCapaians->isNotEmpty()) {
                 NilaiSiswa::where('semester_id', $validated['semester_id'])
                     ->where('kelas_id', $validated['kelas_id'])
-                    ->whereIn('student_id', $studentIds)
-                    ->whereIn('sub_capaian_id', $subCapaianIds)
+                    ->whereIn('student_id', $allStudents)
+                    ->whereIn('sub_capaian_id', $allSubCapaians)
                     ->delete();
             }
 

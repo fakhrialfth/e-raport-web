@@ -110,7 +110,7 @@ class RaportController extends Controller
 
             // Ambil data kelas dan semester
             $semester = Semester::findOrFail($semesterId);
-            $kelas = ClassRoom::findOrFail($kelasId);
+            $kelas = ClassRoom::with('waliKelas')->findOrFail($kelasId);
             \Log::info('Semester and class data found', [
                 'semester' => $semester->toArray(),
                 'class' => $kelas->toArray()
