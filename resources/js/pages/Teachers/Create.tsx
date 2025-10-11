@@ -7,9 +7,10 @@ import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { CircleAlert, Pencil, UserRound } from 'lucide-react';
+import { CircleAlert, Pencil, UserRound, Mail, Phone, MapPin, Calendar, Users, School, GraduationCap } from 'lucide-react';
 import { use, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -70,66 +71,215 @@ export default function Create() {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Tambah Guru Baru" />
-            <div className='w-8/12 p-4'>
-                <form onSubmit={handleSubmit} className='space-y-4'>
-                    <div className="flex flex-col items-center mb-8 relative z-10">
-                        <div className="w-28 h-28 rounded-full bg-[#f5f6fa] border-4 border-[#e6e9f5] flex items-center justify-center overflow-visible relative">
-                            {image ? (
-                                <img src={image} alt="School" className="w-full h-full object-cover rounded-full" />
-                            ) : (
-                                <span className="text-[#bdbdbd] text-5xl"><UserRound className='w-14 h-14'></UserRound></span>
-                            )}
-                            <button
-                                type="button"
-                                className="absolute bottom-1 right-1 bg-white rounded-full p-1 shadow hover:bg-blue-50 border border-[#e6e9f5] z-20 cursor-pointer"
-                                onClick={() => fileInputRef.current?.click()}
-                                style={{ zIndex: 20 }}
-                            >
-                                <Pencil className="w-5 h-5" />
-                            </button>
-                            <input
-                                type="file"
-                                accept="image/*"
-                                ref={fileInputRef}
-                                className="hidden"
-                                onChange={handleImageChange}
-                            />
-                        </div>
+            <div className='p-6 bg-[#f5f6fa] min-h-screen'>
+                {/* Header */}
+                <div className="mb-8">
+                    <h1 className="text-3xl font-bold text-[#2d3a8c] mb-2">Tambah Guru Baru</h1>
+                    <p className="text-[#5a5a89]">Tambahkan data guru dan tenaga pengajar baru ke sistem</p>
+                </div>
+
+                <div className="grid gap-6 lg:grid-cols-3">
+                    {/* Profile Section */}
+                    <div className="lg:col-span-1">
+                        <Card className="bg-white border-[#e6e9f5] shadow-lg overflow-hidden">
+                            <CardContent className="p-0">
+                                {/* Profile Header */}
+                                <div className="bg-gradient-to-r from-[#2d3a8c] to-[#4f5bd5] p-6 text-white text-center relative">
+                                    <div className="absolute top-4 right-4">
+                                        <GraduationCap className="w-8 h-8 opacity-50" />
+                                    </div>
+                                    <div className="relative z-10">
+                                        <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-white/20 backdrop-blur-sm border-4 border-white/50 flex items-center justify-center overflow-hidden">
+                                            {image ? (
+                                                <img src={image} alt="Teacher" className="w-full h-full object-cover" />
+                                            ) : (
+                                                <span className="text-4xl"><UserRound className="w-16 h-16" /></span>
+                                            )}
+                                        </div>
+                                        <button
+                                            type="button"
+                                            className="absolute bottom-4 right-1/2 translate-x-1/2 bg-white text-[#2d3a8c] rounded-full p-2 shadow-lg hover:bg-gray-100 transition-all duration-300 cursor-pointer"
+                                            onClick={() => fileInputRef.current?.click()}
+                                        >
+                                            <Pencil className="w-4 h-4" />
+                                        </button>
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            ref={fileInputRef}
+                                            className="hidden"
+                                            onChange={handleImageChange}
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* Preview Info */}
+                                <div className="p-6">
+                                    <h3 className="text-lg font-bold text-[#2d3a8c] mb-4">
+                                        {data.nama_guru || 'Nama Guru'}
+                                    </h3>
+                                    <div className="space-y-3">
+                                        {data.email && (
+                                            <div className="flex items-center gap-3 text-sm text-[#5a5a89]">
+                                                <Mail className="w-4 h-4 text-[#4f5bd5]" />
+                                                <span>{data.email}</span>
+                                            </div>
+                                        )}
+                                        {data.no_telp && (
+                                            <div className="flex items-center gap-3 text-sm text-[#5a5a89]">
+                                                <Phone className="w-4 h-4 text-[#4f5bd5]" />
+                                                <span>{data.no_telp}</span>
+                                            </div>
+                                        )}
+                                        {data.alamat && (
+                                            <div className="flex items-center gap-3 text-sm text-[#5a5a89]">
+                                                <MapPin className="w-4 h-4 text-[#4f5bd5]" />
+                                                <span className="line-clamp-2">{data.alamat}</span>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
                     </div>
-                    <div className='gap-1.5'>
-                        <Label htmlFor="nama_guru" required>Nama Guru</Label>
-                        <Input placeholder="Nama Guru" value={data.nama_guru} onChange={(e) => setData('nama_guru', e.target.value)}></Input>
+
+                    {/* Form Section */}
+                    <div className="lg:col-span-2">
+                        <Card className="bg-white border-[#e6e9f5] shadow-lg">
+                            <CardHeader className="border-b border-[#e6e9f5]">
+                                <CardTitle className="text-xl font-bold text-[#2d3a8c]">
+                                    Informasi Guru
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent className="p-6">
+                                <form onSubmit={handleSubmit} className="space-y-6">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div className="space-y-3 md:col-span-2">
+                                            <Label htmlFor="nama_guru" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
+                                                <UserRound className="w-4 h-4" />
+                                                Nama Lengkap *
+                                            </Label>
+                                            <Input
+                                                placeholder="Masukkan nama lengkap guru"
+                                                value={data.nama_guru}
+                                                onChange={(e) => setData('nama_guru', e.target.value)}
+                                                className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
+                                            />
+                                        </div>
+
+                                        <div className="space-y-3">
+                                            <Label htmlFor="nip" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
+                                                <School className="w-4 h-4" />
+                                                NIP
+                                            </Label>
+                                            <Input
+                                                placeholder="Masukkan NIP"
+                                                value={data.nip}
+                                                onChange={(e) => setData('nip', e.target.value)}
+                                                className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
+                                            />
+                                        </div>
+
+                                        <div className="space-y-3">
+                                            <Label htmlFor="nuptk" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
+                                                <Users className="w-4 h-4" />
+                                                NUPTK
+                                            </Label>
+                                            <Input
+                                                placeholder="Masukkan NUPTK"
+                                                value={data.nuptk}
+                                                onChange={(e) => setData('nuptk', e.target.value)}
+                                                className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
+                                            />
+                                        </div>
+
+                                        <div className="space-y-3">
+                                            <Label htmlFor="email" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
+                                                <Mail className="w-4 h-4" />
+                                                Email *
+                                            </Label>
+                                            <Input
+                                                type="email"
+                                                placeholder="email@example.com"
+                                                value={data.email}
+                                                onChange={(e) => setData('email', e.target.value)}
+                                                className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
+                                            />
+                                        </div>
+
+                                        <div className="space-y-3">
+                                            <Label htmlFor="no_telp" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
+                                                <Phone className="w-4 h-4" />
+                                                No. Telepon *
+                                            </Label>
+                                            <Input
+                                                placeholder="08xx-xxxx-xxxx"
+                                                value={data.no_telp}
+                                                onChange={(e) => setData('no_telp', e.target.value)}
+                                                className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
+                                            />
+                                        </div>
+
+                                        <div className="space-y-3">
+                                            <Label htmlFor="tempat_lahir" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
+                                                <MapPin className="w-4 h-4" />
+                                                Tempat Lahir
+                                            </Label>
+                                            <Input
+                                                placeholder="Masukkan tempat lahir"
+                                                value={data.tempat_lahir}
+                                                onChange={(e) => setData('tempat_lahir', e.target.value)}
+                                                className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
+                                            />
+                                        </div>
+
+                                        <div className="space-y-3">
+                                            <Label htmlFor="tanggal_lahir" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
+                                                <Calendar className="w-4 h-4" />
+                                                Tanggal Lahir
+                                            </Label>
+                                            <Input
+                                                type="date"
+                                                value={data.tanggal_lahir}
+                                                onChange={(e) => setData('tanggal_lahir', e.target.value)}
+                                                className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
+                                            />
+                                        </div>
+
+                                        <div className="space-y-3 md:col-span-2">
+                                            <Label htmlFor="alamat" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
+                                                <MapPin className="w-4 h-4" />
+                                                Alamat Lengkap
+                                            </Label>
+                                            <Textarea
+                                                placeholder="Masukkan alamat lengkap guru"
+                                                value={data.alamat}
+                                                onChange={(e) => setData('alamat', e.target.value)}
+                                                className="min-h-[100px] rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="pt-6 flex justify-end gap-3">
+                                        <Link
+                                            href={route('teachers.index')}
+                                            className="px-6 py-2 border-[#e6e9f5] text-[#5a5a89] bg-gray-200 hover:bg-[#f5f6fa] rounded-lg font-semibold transition-all duration-300"
+                                        >
+                                            Batal
+                                        </Link>
+                                        <Button
+                                            type="submit"
+                                            disabled={processing}
+                                            className="px-8 py-2 bg-[#2d3a8c] hover:bg-[#4f5bd5] text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+                                        >
+                                            {processing ? 'Menyimpan...' : 'Simpan Guru'}
+                                        </Button>
+                                    </div>
+                                </form>
+                            </CardContent>
+                        </Card>
                     </div>
-                    <div className='gap-1.5'>
-                        <Label htmlFor="nip">NIP</Label>
-                        <Input placeholder="NIP" value={data.nip} onChange={(e) => setData('nip', e.target.value)}></Input>
-                    </div>
-                    <div className='gap-1.5'>
-                        <Label htmlFor="nuptk">NUPTK</Label>
-                        <Input placeholder="NUPTK" value={data.nuptk}  onChange={(e) => setData('nuptk', e.target.value)}/>
-                    </div>
-                    <div className='gap-1.5'>
-                        <Label htmlFor="email" required>Email</Label>
-                        <Input type='email' placeholder="Email" value={data.email}  onChange={(e) => setData('email', e.target.value)}/>
-                    </div>
-                    <div className='gap-1.5'>
-                        <Label htmlFor="no_telp" required>No Telp</Label>
-                        <Input placeholder="No Telp" value={data.no_telp}  onChange={(e) => setData('no_telp', e.target.value)}/>
-                    </div>
-                     <div className='gap-1.5'>
-                        <Label htmlFor="tempat_lahir">Tempat Lahir</Label>
-                        <Input placeholder="Tempat Lahir" value={data.tempat_lahir}  onChange={(e) => setData('tempat_lahir', e.target.value)}/>
-                    </div>
-                    <div className='gap-1.5'>
-                        <Label htmlFor="tanggal_lahir">Tanggal Lahir</Label>
-                        <Input type='date' placeholder="Tanggal Lahir" value={data.tanggal_lahir}  onChange={(e) => setData('tanggal_lahir', e.target.value)}/>
-                    </div>
-                    <div className='gap-1.5'>
-                        <Label htmlFor="alamat">Alamat</Label>
-                        <Textarea placeholder="Alamat" value={data.alamat}  onChange={(e) => setData('alamat', e.target.value)}/>
-                    </div>
-                    <Button disabled={processing} type="submit" className='w-full mt-7'>Tambah Guru</Button>
-                </form>
+                </div>
             </div>
         </AppLayout>
     );

@@ -9,7 +9,12 @@ use Inertia\Inertia;
 class TeacherController extends Controller
 {
     public function index(){
-        $teachers = Teacher::all();
+        $teachers = Teacher::with('classRooms')->get()->map(function ($teacher) {
+            $teacher->wali_kelas_info = $teacher->classRooms->map(function ($classRoom) {
+                return $classRoom->nama_kelas . ($classRoom->sub_kelas ? ' ' . $classRoom->sub_kelas : '');
+            })->implode(', ');
+            return $teacher;
+        });
         return Inertia::render('Teachers/Index', compact('teachers'));
     }
 
