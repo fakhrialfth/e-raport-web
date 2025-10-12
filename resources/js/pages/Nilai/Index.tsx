@@ -15,6 +15,8 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table"
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Calendar, GraduationCap, Users, FileCheck, AlertCircle, BookOpen, CheckCircle, UserCheck, Home, BookOpenCheck } from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -269,124 +271,105 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
         }
     };
 
-        
+  
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Input Nilai Siswa" />
-        <div className='w-full'>
-
-            <div className='flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 p-4'>
-                {/* pilih semester dan pilih kelas */}
-                <div className='flex flex-col sm:flex-row sm:items-center gap-4'>
-                    <div className='flex flex-col sm:flex-row sm:items-center gap-2'>
-                        <Label className="whitespace-nowrap text-sm font-medium">Pilih Semester</Label>
-                        <Select
-                            value={selectedSemester || undefined}
-                            onValueChange={handleSemesterChange}
-                        >
-                            <SelectTrigger className="w-full sm:w-48">
-                                <SelectValue placeholder="Pilih Semester" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectGroup>
-                                    <SelectLabel>Pilih Semester</SelectLabel>
-                                    {semesters.map((semester) => (
-                                        <SelectItem key={semester.id} value={String(semester.id)}>
-                                            {semester.nama_semester}
-                                        </SelectItem>
-                                    ))}
-                                </SelectGroup>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    {selectedSemester && (
-                        <div className='flex flex-col sm:flex-row sm:items-center gap-2'>
-                            <Label className="whitespace-nowrap text-sm font-medium">Pilih Kelas</Label>
-                            <Select
-                                value={selectedKelas || undefined}
-                                onValueChange={handleKelasChange}
-                            >
-                                <SelectTrigger className="w-full sm:w-48">
-                                    <SelectValue placeholder="Pilih Kelas" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectGroup>
-                                        <SelectLabel>Kelas</SelectLabel>
-                                        {kelas.map((kls) => (
-                                            <SelectItem key={kls.id} value={String(kls.id)}>
-                                                {`${kls.nama_kelas}-${kls.sub_kelas}`}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectGroup>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                    )}
+            <Head title="Input Nilai" />
+            <div className='p-6 bg-[#f5f6fa] min-h-screen'>
+                {/* Header */}
+                <div className="mb-8">
+                    <h1 className="text-3xl font-bold text-[#2d3a8c] mb-2">Input Nilai Siswa</h1>
+                    <p className="text-[#5a5a89]">Rekapitulasi nilai capaian pembelajaran siswa per semester</p>
                 </div>
 
-                {/* simpan nilai */}
-                {selectedSemester && selectedKelas && students.length > 0 && (
-                    <Button
-                        onClick={handleSaveNilai}
-                        disabled={saving}
-                        className="bg-green-600 hover:bg-green-700 w-full sm:w-auto"
-                    >
-                        {saving ? 'Menyimpan...' : 'Simpan Nilai'}
-                    </Button>
-                )}
-            </div>
+                {/* Filters and Actions */}
+                <Card className="bg-white border-[#e6e9f5] shadow-lg rounded-lg p-6 mb-6">
+                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                        {/* Filters */}
+                        <div className="flex flex-col sm:flex-row gap-4">
+                            <div className="flex items-center space-x-3 w-60">
+                                <Label htmlFor="semester-select" className="text-base font-semibold text-[#2d3a8c] whitespace-nowrap flex items-center gap-2">
+                                    Semester
+                                </Label>
+                                <Select
+                                    value={selectedSemester || undefined}
+                                    onValueChange={handleSemesterChange}
+                                >
+                                    <SelectTrigger className="w-[200px] h-11 border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]">
+                                        <SelectValue placeholder="Pilih Semester" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectGroup>
+                                            <SelectLabel>Pilih Semester</SelectLabel>
+                                            {semesters.map((semester) => (
+                                                <SelectItem key={semester.id} value={String(semester.id)}>
+                                                    {semester.nama_semester}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectGroup>
+                                    </SelectContent>
+                                </Select>
+                            </div>
 
-            {!selectedSemester || !selectedKelas ? (
-                <div className="flex items-center justify-center h-64">
-                    <div className="text-center">
-                        <div className="text-gray-400 text-lg">📝</div>
-                        <div className="text-gray-600 font-medium mt-2">
-                            Pilih semester dan kelas terlebih dahulu
+                            <div className="flex items-center space-x-3 w-60">
+                                <Label htmlFor="kelas-select" className="text-base font-semibold text-[#2d3a8c] whitespace-nowrap flex items-center gap-2">
+                                    Kelas
+                                </Label>
+                                <Select
+                                    value={selectedKelas || undefined}
+                                    onValueChange={handleKelasChange}
+                                >
+                                    <SelectTrigger className="w-[200px] h-11 border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]">
+                                        <SelectValue placeholder="Pilih Kelas" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectGroup>
+                                            <SelectLabel>Kelas</SelectLabel>
+                                            {kelas.map((kls) => (
+                                                <SelectItem key={kls.id} value={String(kls.id)}>
+                                                    {`${kls.nama_kelas}-${kls.sub_kelas}`}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectGroup>
+                                    </SelectContent>
+                                </Select>
+                            </div>
                         </div>
-                        <div className="text-gray-400 text-sm mt-1">
-                            Untuk mulai input nilai siswa
+
+                        {/* Actions */}
+                        <div className="flex flex-col sm:flex-row gap-3">
+                            {selectedSemester && selectedKelas && students.length > 0 && (
+                                <Button
+                                    onClick={handleSaveNilai}
+                                    disabled={saving}
+                                    className="px-8 py-3 bg-[#2d3a8c] hover:bg-[#4f5bd5] text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-2"
+                                >
+                                    <FileCheck className="w-4 h-4" />
+                                    {saving ? 'Menyimpan...' : 'Simpan Nilai'}
+                                </Button>
+                            )}
                         </div>
                     </div>
-                </div>
-            ) : students.length === 0 ? (
-                <div className="flex items-center justify-center h-64">
-                    <div className="text-center">
-                        <div className="text-gray-400 text-lg">👥</div>
-                        <div className="text-gray-600 font-medium mt-2">
-                            Tidak ada siswa di kelas ini
-                        </div>
-                    </div>
-                </div>
-            ) : sub_capaians.length === 0 ? (
-                <div className="flex items-center justify-center h-64">
-                    <div className="text-center">
-                        <div className="text-gray-400 text-lg">📚</div>
-                        <div className="text-gray-600 font-medium mt-2">
-                            Tidak ada capaian pembelajaran untuk kelas dan semester ini
-                        </div>
-                        <div className="text-gray-400 text-sm mt-1">
-                            Tambahkan capaian pembelajaran terlebih dahulu
-                        </div>
-                    </div>
-                </div>
-            ) : (
-                <div className='p-2 sm:p-4'>
-                    <div className='bg-white rounded-lg shadow-sm border overflow-hidden'>
-                        <div className='p-3 sm:p-4 border-b bg-gray-50'>
-                            <h3 className='text-base sm:text-lg font-semibold text-gray-900 break-words'>
-                                Input Nilai Siswa - {kelas?.find(k => k.id === Number(selectedKelas))?.nama_kelas}-{kelas?.find(k => k.id === Number(selectedKelas))?.sub_kelas}
-                            </h3>
-                        </div>
+                </Card>
+
+                {/* Table */}
+                <Card className="bg-white border-[#e6e9f5] shadow-lg rounded-lg overflow-hidden">
                         <div className='overflow-x-auto'>
-                            <Table>
-                                <TableHeader>
-                                    <TableRow className='bg-gray-300 hover:bg-gray-300 sticky top-0'>
-                                        <TableHead className='font-bold w-12 sm:w-16 text-center'>No</TableHead>
-                                        <TableHead className='font-bold min-w-32 sm:min-w-48 max-w-xs'>Nama Siswa</TableHead>
-                                        <TableHead className='font-bold min-w-32 sm:min-w-40'>Nama Capaian</TableHead>
-                                        <TableHead className='font-bold min-w-32 sm:min-w-96 md:min-w-[28rem]'>Sudah Tercapai</TableHead>
-                                        <TableHead className='font-bold min-w-32 sm:min-w-96 md:min-w-[28rem]'>Perlu ditingkatkan Guru</TableHead>
-                                        <TableHead className='font-bold min-w-32 sm:min-w-96 md:min-w-[28rem]'>Perlu ditingkatkan Orang Tua</TableHead>
+                            <Table className='table-fixed w-full'>
+                                <TableHeader className="bg-gradient-to-r from-[#2d3a8c] to-[#4f5bd5]">
+                                    <TableRow className="hover:bg-transparent">
+                                        <TableHead className='text-white font-bold border-r border-white/20 w-16 text-center'>No</TableHead>
+                                        <TableHead className='text-white font-bold border-r border-white/20 w-48'>Nama Siswa</TableHead>
+                                        <TableHead className='text-white font-bold border-r border-white/20 w-40'>Nama Capaian</TableHead>
+                                        <TableHead className='text-white font-bold border-r border-white/20 items-center gap-2'>
+                                            Sudah Tercapai
+                                        </TableHead>
+                                        <TableHead className='text-white font-bold border-r border-white/20 items-center gap-2'>
+                                            Perlu ditingkatkan Guru
+                                        </TableHead>
+                                        <TableHead className='text-white font-bold flex items-center gap-2'>
+                                            Perlu ditingkatkan Orang Tua
+                                        </TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -397,12 +380,15 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
                                         return grouped_capaians.map((capaian, capaianIndex) => (
                                             <TableRow
                                                 key={`${student.id}-${capaian.id}`}
-                                                // className={(index + capaianIndex) % 2 === 0 ? `bg-gray-50 hover:bg-gray-100` : `bg-white hover:bg-gray-100`}
+                                                className={ (index + 1) % 2 === 0
+                                                    ? `bg-gray-50 transition-colors`
+                                                    : `bg-white transition-colors`
+                                                }
                                             >
                                                 {/* Show student number only on first row */}
                                                 {capaianIndex === 0 && (
                                                     <TableCell
-                                                        className="align-middle text-center font-medium"
+                                                        className="border-r border-[#e6e9f5] font-medium text-[#2d3a8c] text-center w-16"
                                                         rowSpan={grouped_capaians.length}
                                                     >
                                                         {index + 1}
@@ -412,34 +398,34 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
                                                 {/* Show student name only on first row */}
                                                 {capaianIndex === 0 && (
                                                     <TableCell
-                                                        className="align-middle"
+                                                        className="border-r border-[#e6e9f5] w-48"
                                                         rowSpan={grouped_capaians.length}
                                                     >
-                                                        <div className="font-medium text-gray-900 break-words text-xs sm:text-sm">
+                                                        <div className="font-semibold text-[#2d3a8c] break-words text-sm leading-relaxed whitespace-normal">
                                                             {student.nama_siswa}
                                                         </div>
                                                     </TableCell>
                                                 )}
 
                                                 {/* Show capaian name */}
-                                                <TableCell className="align-middle">
-                                                    <div className="font-semibold text-gray-900 bg-blue-50 p-1 sm:p-2 rounded text-xs sm:text-sm break-words">
+                                                <TableCell className="border-r border-[#e6e9f5] w-40 align-top">
+                                                    <div className="font-semibold text-[#2d3a8c] p-2 rounded text-sm break-words leading-relaxed whitespace-normal">
                                                         {capaian.nama_capaian}
                                                     </div>
                                                 </TableCell>
 
                                                 {/* Show kolom capaian sudah tercapai with checkboxes */}
-                                                <TableCell className="align-top">
-                                                    <div className="space-y-1 sm:space-y-2 max-h-48 sm:max-h-64 overflow-y-auto pr-1 sm:pr-2 w-full">
+                                                <TableCell className="border-r border-[#e6e9f5] align-top">
+                                                    <div className="space-y-2 max-h-64 overflow-y-auto pr-2">
                                                         {capaian.sub_capaians.map((sub) => {
                                                             const currentStatus = studentNilai.find(n => n.sub_capaian_id === sub.id)?.status_capaian;
                                                             return (
                                                                 <div
                                                                     key={sub.id}
-                                                                    className={`flex items-start space-x-1 sm:space-x-2 p-1 sm:p-2 rounded border w-full ${
+                                                                    className={`flex items-start space-x-2 p-2 rounded-lg border w-full transition-colors ${
                                                                         currentStatus === 'tercapai'
-                                                                            ? 'bg-green-50 border-green-200'
-                                                                            : 'bg-gray-50 border-gray-200'
+                                                                            ? 'bg-green-100 border-green-200 hover:bg-green-100'
+                                                                            : 'bg-[#f5f6fa] border-[#e6e9f5]'
                                                                     }`}
                                                                 >
                                                                     <Checkbox
@@ -447,12 +433,12 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
                                                                         onCheckedChange={(checked) =>
                                                                             handleCheckboxChange(student.id, sub.id, 'tercapai', checked as boolean)
                                                                         }
-                                                                        className={`h-3 w-3 sm:h-4 sm:w-4 mt-0.5 flex-shrink-0 ${
-                                                                            isCheckboxChecked(student.id, sub.id, 'tercapai') ? 'border-green-600' : 'border-gray-400'
+                                                                        className={`h-4 w-4 mt-0.5 flex-shrink-0 ${
+                                                                            isCheckboxChecked(student.id, sub.id, 'tercapai') ? 'border-green-600' : 'border-[#4f5bd5]'
                                                                         }`}
                                                                     />
                                                                     <div className="flex-1 min-w-0 overflow-hidden">
-                                                                        <span className="text-xs sm:text-sm text-gray-700 font-medium block break-words whitespace-normal leading-relaxed">
+                                                                        <span className="text-sm text-gray-700 font-medium block break-words whitespace-normal leading-relaxed transition-colors">
                                                                             {sub.nama_sub_capaian}
                                                                         </span>
                                                                     </div>
@@ -463,17 +449,17 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
                                                 </TableCell>
 
                                                 {/* Show kolom capaian yang perlu ditingkatkan guru with checkboxes */}
-                                                <TableCell className="align-top">
-                                                    <div className="space-y-1 sm:space-y-2 max-h-48 sm:max-h-64 overflow-y-auto pr-1 sm:pr-2 w-full">
+                                                <TableCell className="border-r border-[#e6e9f5] align-top">
+                                                    <div className="space-y-2 max-h-64 overflow-y-auto pr-2">
                                                         {capaian.sub_capaians.map((sub) => {
                                                             const currentStatus = studentNilai.find(n => n.sub_capaian_id === sub.id)?.status_capaian;
                                                             return (
                                                                 <div
                                                                     key={sub.id}
-                                                                    className={`flex items-start space-x-1 sm:space-x-2 p-1 sm:p-2 rounded border w-full ${
+                                                                    className={`flex items-start space-x-2 p-2 rounded-lg border w-full transition-colors ${
                                                                         currentStatus === 'perlu_ditingkatkan_guru'
-                                                                            ? 'bg-orange-50 border-orange-200'
-                                                                            : 'bg-gray-50 border-gray-200'
+                                                                            ? 'bg-orange-100 border-orange-200 hover:bg-orange-100'
+                                                                            : 'bg-[#f5f6fa] border-[#e6e9f5]'
                                                                     }`}
                                                                 >
                                                                     <Checkbox
@@ -481,12 +467,12 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
                                                                         onCheckedChange={(checked) =>
                                                                             handleCheckboxChange(student.id, sub.id, 'perlu_ditingkatkan_guru', checked as boolean)
                                                                         }
-                                                                        className={`h-3 w-3 sm:h-4 sm:w-4 mt-0.5 flex-shrink-0 ${
-                                                                            isCheckboxChecked(student.id, sub.id, 'perlu_ditingkatkan_guru') ? 'border-orange-600' : 'border-gray-400'
+                                                                        className={`h-4 w-4 mt-0.5 flex-shrink-0 ${
+                                                                            isCheckboxChecked(student.id, sub.id, 'perlu_ditingkatkan_guru') ? 'border-orange-600' : 'border-[#4f5bd5]'
                                                                         }`}
                                                                     />
                                                                     <div className="flex-1 min-w-0 overflow-hidden">
-                                                                        <span className="text-xs sm:text-sm text-gray-700 font-medium block break-words whitespace-normal leading-relaxed">
+                                                                        <span className="text-sm text-gray-700 font-medium block break-words whitespace-normal leading-relaxed transition-colors">
                                                                             {sub.nama_sub_capaian}
                                                                         </span>
                                                                     </div>
@@ -498,16 +484,16 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
 
                                                 {/* Show kolom capaian yang perlu ditingkatkan orangtua with checkboxes */}
                                                 <TableCell className="align-top">
-                                                    <div className="space-y-1 sm:space-y-2 max-h-48 sm:max-h-64 overflow-y-auto pr-1 sm:pr-2 w-full">
+                                                    <div className="space-y-2 max-h-64 overflow-y-auto pr-2">
                                                         {capaian.sub_capaians.map((sub) => {
                                                             const currentStatus = studentNilai.find(n => n.sub_capaian_id === sub.id)?.status_capaian;
                                                             return (
                                                                 <div
                                                                     key={sub.id}
-                                                                    className={`flex items-start space-x-1 sm:space-x-2 p-1 sm:p-2 rounded border w-full ${
+                                                                    className={`flex items-start space-x-2 p-2 rounded-lg border w-full transition-colors ${
                                                                         currentStatus === 'perlu_ditingkatkan_orangtua'
-                                                                            ? 'bg-purple-50 border-purple-200'
-                                                                            : 'bg-gray-50 border-gray-200'
+                                                                            ? 'bg-purple-100 border-purple-200 hover:bg-purple-100'
+                                                                            : 'bg-[#f5f6fa] border-[#e6e9f5]'
                                                                     }`}
                                                                 >
                                                                     <Checkbox
@@ -515,12 +501,12 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
                                                                         onCheckedChange={(checked) =>
                                                                             handleCheckboxChange(student.id, sub.id, 'perlu_ditingkatkan_orangtua', checked as boolean)
                                                                         }
-                                                                        className={`h-3 w-3 sm:h-4 sm:w-4 mt-0.5 flex-shrink-0 ${
-                                                                            isCheckboxChecked(student.id, sub.id, 'perlu_ditingkatkan_orangtua') ? 'border-purple-600' : 'border-gray-400'
+                                                                        className={`h-4 w-4 mt-0.5 flex-shrink-0 ${
+                                                                            isCheckboxChecked(student.id, sub.id, 'perlu_ditingkatkan_orangtua') ? 'border-purple-600' : 'border-[#4f5bd5]'
                                                                         }`}
                                                                     />
                                                                     <div className="flex-1 min-w-0 overflow-hidden">
-                                                                        <span className="text-xs sm:text-sm text-gray-700 font-medium block break-words whitespace-normal leading-relaxed">
+                                                                        <span className="text-sm text-gray-700 font-medium block break-words whitespace-normal leading-relaxed transition-colors">
                                                                             {sub.nama_sub_capaian}
                                                                         </span>
                                                                     </div>
@@ -530,14 +516,69 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
                                                     </div>
                                                 </TableCell>
                                             </TableRow>
+                                            
                                         ));
                                     })}
+
+                                    {!selectedSemester || !selectedKelas ? (
+                                                <TableRow>
+                                                    <TableCell colSpan={6} className="text-center py-16">
+                                                        <div className="flex flex-col items-center space-y-4">
+                                                            <div className="w-16 h-16 bg-[#e6e9f5] rounded-full flex items-center justify-center">
+                                                                <BookOpenCheck className="w-8 h-8 text-[#4f5bd5]" />
+                                                            </div>
+                                                            <div>
+                                                                <div className="text-[#2d3a8c] font-semibold text-lg mb-1">
+                                                                    Pilih semester dan kelas terlebih dahulu
+                                                                </div>
+                                                                <div className="text-[#5a5a89] text-sm">
+                                                                    Untuk mulai input nilai siswa
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </TableCell>
+                                                </TableRow>
+                                            ) : students.length === 0 ? (
+                                                <TableRow>
+                                                    <TableCell colSpan={6} className="text-center py-16">
+                                                        <div className="flex flex-col items-center space-y-4">
+                                                            <div className="w-16 h-16 bg-[#e6e9f5] rounded-full flex items-center justify-center">
+                                                                <BookOpenCheck className="w-8 h-8 text-[#4f5bd5]" />
+                                                            </div>
+                                                            <div>
+                                                                <div className="text-[#2d3a8c] font-semibold text-lg mb-1">
+                                                                    Tidak ada siswa di kelas ini
+                                                                </div>
+                                                                <div className="text-[#5a5a89] text-sm">
+                                                                    Tambahkan siswa terlebih dahulu untuk mulai input nilai
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </TableCell>
+                                                </TableRow>
+                                            ) : sub_capaians.length === 0 ? (
+                                                 <TableRow>
+                                                    <TableCell colSpan={6} className="text-center py-16">
+                                                        <div className="flex flex-col items-center space-y-4">
+                                                            <div className="w-16 h-16 bg-[#e6e9f5] rounded-full flex items-center justify-center">
+                                                                <BookOpenCheck className="w-8 h-8 text-[#4f5bd5]" />
+                                                            </div>
+                                                            <div>
+                                                                <div className="text-[#2d3a8c] font-semibold text-lg mb-1">
+                                                                    Tidak ada capaian pembelajaran untuk kelas dan semester ini
+                                                                </div>
+                                                                <div className="text-[#5a5a89] text-sm">
+                                                                    Tambahkan capaian pembelajaran terlebih dahulu
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </TableCell>
+                                                </TableRow>
+                                            ) : null}
                                 </TableBody>
                             </Table>
                         </div>
-                    </div>
-                </div>
-            )}
+                </Card>
         </div>
         </AppLayout>
     );
