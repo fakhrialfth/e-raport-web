@@ -236,8 +236,8 @@
                             @if(!empty($capaian_tercapai))
                                 {{ $capaian_tercapai }}.
                             @else
-                                <!-- Jika tidak ada yang tercapai secara eksplisit, tampilkan semua sub capaian -->
-                                {{ collect($capaian['sub_capaian'])->pluck('nama_sub_capaian')->join(', ', ' dan ') }}.
+                                <!-- Jika tidak ada yang tercapai secara eksplisit -->
+                                .........................................................................
                             @endif
                         </span>
                     </span>
