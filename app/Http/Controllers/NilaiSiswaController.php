@@ -37,7 +37,7 @@ class NilaiSiswaController extends Controller
                 ->with(['sub_capaian_pembelajaran' => function ($query) {
                     $query->orderBy('nama_sub_capaian', 'asc');
                 }])
-                ->orderBy('nama_capaian', 'asc')
+                ->orderBy('id', 'asc')
                 ->get();
 
             // Format data untuk dikelompokkan per capaian pembelajaran

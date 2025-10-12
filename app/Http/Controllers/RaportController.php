@@ -125,7 +125,7 @@ class RaportController extends Controller
                 ->with(['sub_capaian_pembelajaran' => function ($query) {
                     $query->orderBy('nama_sub_capaian', 'asc');
                 }])
-                ->orderBy('nama_capaian', 'asc')
+                ->orderBy('id', 'asc')
                 ->get();
 
             // Ambil nilai siswa
@@ -419,7 +419,7 @@ class RaportController extends Controller
                 ->with(['sub_capaian_pembelajaran' => function ($query) {
                     $query->orderBy('nama_sub_capaian', 'asc');
                 }])
-                ->orderBy('nama_capaian', 'asc')
+                ->orderBy('id', 'asc')
                 ->get();
 
             // Ambil nilai siswa
