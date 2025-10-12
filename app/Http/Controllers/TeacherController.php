@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Teacher;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class TeacherController extends Controller
 {
@@ -13,6 +15,7 @@ class TeacherController extends Controller
             $teacher->wali_kelas_info = $teacher->classRooms->map(function ($classRoom) {
                 return $classRoom->nama_kelas . ($classRoom->sub_kelas ? ' ' . $classRoom->sub_kelas : '');
             })->implode(', ');
+            $teacher->foto_url = $teacher->fotoUrl;
             return $teacher;
         });
         return Inertia::render('Teachers/Index', compact('teachers'));
@@ -24,7 +27,7 @@ class TeacherController extends Controller
     public function store(Request $request){
         try {
             $validated = $request->validate([
-                'fhoto' => 'nullable|string|max:255',
+                'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // max 2MB
                 'nama_guru' => 'required|string|max:255',
                 'nip' => 'nullable|string|max:255|unique:teachers,nip',
                 'nuptk' => 'nullable|string|max:255|unique:teachers,nuptk',
@@ -34,6 +37,9 @@ class TeacherController extends Controller
                 'tanggal_lahir' => 'nullable|date',
                 'tempat_lahir' => 'nullable|string|max:255',
             ], [
+                'foto.image' => 'File harus berupa gambar.',
+                'foto.mimes' => 'Format foto harus jpeg, png, atau jpg.',
+                'foto.max' => 'Ukuran foto maksimal 2MB.',
                 'nama_guru.required' => 'Nama guru wajib diisi.',
                 'nama_guru.string' => 'Nama guru harus berupa teks.',
                 'nama_guru.max' => 'Nama guru maksimal 255 karakter.',
@@ -57,7 +63,20 @@ class TeacherController extends Controller
                 'tempat_lahir.max' => 'Tempat lahir maksimal 255 karakter.',
             ]);
 
-            Teacher::create($validated);
+            // Handle photo upload
+            $fotoPath = null;
+            if ($request->hasFile('foto')) {
+                $foto = $request->file('foto');
+                $fotoName = 'guru_' . Str::random(10) . '_' . time() . '.' . $foto->getClientOriginalExtension();
+                $fotoPath = $foto->storeAs('photos/teachers', $fotoName, 'public');
+            }
+
+            // Create teacher with photo path
+            $teacherData = $validated;
+            unset($teacherData['foto']); // Remove file from validation array
+            $teacherData['foto'] = $fotoPath; // Add photo path
+
+            Teacher::create($teacherData);
             return redirect()->route('teachers.index')->with('message', 'Guru berhasil ditambahkan');
 
         } catch (\Illuminate\Validation\ValidationException $e) {
@@ -82,12 +101,14 @@ class TeacherController extends Controller
     }
 
     public function edit(Teacher $teacher){
+        // Add foto_url to teacher data for frontend
+        $teacher->foto_url = $teacher->fotoUrl;
         return inertia::render('Teachers/Edit', compact('teacher'));
     }
     public function update(Request $request, Teacher $teacher){
         try {
             $validated = $request->validate([
-                'fhoto' => 'nullable|string|max:255',
+                'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // max 2MB
                 'nama_guru' => 'required|string|max:255',
                 'nip' => 'nullable|string|max:255|unique:teachers,nip,'.$teacher->id,
                 'nuptk' => 'nullable|string|max:255|unique:teachers,nuptk,'.$teacher->id,
@@ -97,6 +118,9 @@ class TeacherController extends Controller
                 'tanggal_lahir' => 'nullable|date',
                 'tempat_lahir' => 'nullable|string|max:255',
             ], [
+                'foto.image' => 'File harus berupa gambar.',
+                'foto.mimes' => 'Format foto harus jpeg, png, atau jpg.',
+                'foto.max' => 'Ukuran foto maksimal 2MB.',
                 'nama_guru.required' => 'Nama guru wajib diisi.',
                 'nama_guru.string' => 'Nama guru harus berupa teks.',
                 'nama_guru.max' => 'Nama guru maksimal 255 karakter.',
@@ -120,7 +144,29 @@ class TeacherController extends Controller
                 'tempat_lahir.max' => 'Tempat lahir maksimal 255 karakter.',
             ]);
 
-            $teacher->update($validated);
+            // Handle photo upload
+            $fotoPath = $teacher->foto; // Keep existing photo if no new photo uploaded
+            if ($request->hasFile('foto')) {
+                // Delete old photo if exists
+                if ($teacher->foto) {
+                    $oldPhotoPath = storage_path('app/public/' . $teacher->foto);
+                    if (file_exists($oldPhotoPath)) {
+                        unlink($oldPhotoPath);
+                    }
+                }
+
+                // Upload new photo
+                $foto = $request->file('foto');
+                $fotoName = 'guru_' . Str::random(10) . '_' . time() . '.' . $foto->getClientOriginalExtension();
+                $fotoPath = $foto->storeAs('photos/teachers', $fotoName, 'public');
+            }
+
+            // Update teacher with photo path
+            $teacherData = $validated;
+            unset($teacherData['foto']); // Remove file from validation array
+            $teacherData['foto'] = $fotoPath; // Add photo path
+
+            $teacher->update($teacherData);
             return redirect()->route('teachers.index')->with('message', 'Guru berhasil diupdate');
 
         } catch (\Illuminate\Validation\ValidationException $e) {

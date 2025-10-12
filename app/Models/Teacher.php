@@ -4,12 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use App\Models\ClassRoom;
 
 class Teacher extends Model
 {
     protected $fillable = [
-        'fhoto',
+        'foto',
         'nama_guru',
         'nip',
         'nuptk',
@@ -30,5 +31,44 @@ class Teacher extends Model
     {
         return $this->hasMany(ClassRoom::class, 'wali_kelas_id'); // Guru bisa beberapa kelas
         // return $this->hasOne(ClassRoom::class, 'wali_kelas_id');  ==> // Guru hanya bisa satu kelas
+    }
+
+    /**
+     * Get the full URL for the teacher's photo.
+     */
+    protected function fotoUrl(): Attribute
+    {
+        return Attribute::make(
+            get: function ($value, $attributes) {
+                if (empty($attributes['foto'])) {
+                    return null;
+                }
+
+                // If the path starts with 'http', it's already a full URL
+                if (str_starts_with($attributes['foto'], 'http')) {
+                    return $attributes['foto'];
+                }
+
+                // Otherwise, construct the URL from storage path
+                return url('storage/' . $attributes['foto']);
+            }
+        );
+    }
+
+    /**
+     * Handle photo deletion when teacher is deleted.
+     */
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::deleting(function ($teacher) {
+            if ($teacher->foto) {
+                $photoPath = storage_path('app/public/' . $teacher->foto);
+                if (file_exists($photoPath)) {
+                    unlink($photoPath);
+                }
+            }
+        });
     }
 }
