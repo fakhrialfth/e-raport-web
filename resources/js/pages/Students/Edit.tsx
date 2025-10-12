@@ -5,7 +5,7 @@ import { SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, Sel
 import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { Pencil, UserRound, GraduationCap, Calendar, MapPin, Phone, Users, Home, User } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -14,7 +14,8 @@ import { Select } from '@radix-ui/react-select';
 
 interface Student{
     id: number,
-    // fhoto: string,
+    foto?: string,
+    foto_url?: string,
     nama_siswa: string,
     id_kelas: string,
     tinggi: string,
@@ -66,18 +67,21 @@ export default function Edit({student, kelas} : Props) {
 
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
+            const file = e.target.files[0];
             const reader = new FileReader();
                 reader.onload = (ev) => {
                 const result = ev.target?.result as string;
                 setImage(result);
-                // setData('fhoto', result);
             };
-            reader.readAsDataURL(e.target.files[0]);
+            reader.readAsDataURL(file);
+
+            // Set the file in form data
+            setData('foto', file);
         }
     };
 
     const {data, setData, put, processing, errors} = useForm({
-        // fhoto: student.fhoto,
+        foto: null as File | null,
         nama_siswa: student.nama_siswa,
         id_kelas: student.id_kelas,
         tinggi: student.tinggi,
@@ -103,7 +107,42 @@ export default function Edit({student, kelas} : Props) {
 
     const handleUpdate = (e: React.FormEvent) => {
         e.preventDefault();
-        put(route('students.update', student.id))
+
+        // Create FormData for file upload
+        const formData = new FormData();
+
+        // Add all form fields with fallbacks
+        formData.append('nama_siswa', data.nama_siswa || '');
+        formData.append('id_kelas', data.id_kelas || '');
+        formData.append('tinggi', data.tinggi || '');
+        formData.append('berat', data.berat || '');
+        formData.append('panggilan', data.panggilan || '');
+        formData.append('nisn', data.nisn || '');
+        formData.append('jenis_kelamin', data.jenis_kelamin || '');
+        formData.append('tempat_lahir', data.tempat_lahir || '');
+        formData.append('tanggal_lahir', data.tanggal_lahir || '');
+        formData.append('agama', data.agama || '');
+        formData.append('anak_ke', String(data.anak_ke || ''));
+        formData.append('nama_ayah', data.nama_ayah || '');
+        formData.append('nama_ibu', data.nama_ibu || '');
+        formData.append('no_hp', data.no_hp || '');
+        formData.append('pekerjaan_ayah', data.pekerjaan_ayah || '');
+        formData.append('pekerjaan_ibu', data.pekerjaan_ibu || '');
+        formData.append('alamat', data.alamat || '');
+        formData.append('desa', data.desa || '');
+        formData.append('kecamatan', data.kecamatan || '');
+        formData.append('kabupaten', data.kabupaten || '');
+        formData.append('provinsi', data.provinsi || '');
+
+        // Add file if exists
+        if (data.foto instanceof File) {
+            formData.append('foto', data.foto);
+        }
+
+        // Add method spoofing for PUT
+        formData.append('_method', 'PUT');
+
+        router.post(route('students.update', student.id), formData);
     }
 
     useEffect(() => {
@@ -132,8 +171,8 @@ export default function Edit({student, kelas} : Props) {
                                 <div className="bg-gradient-to-r from-[#2d3a8c] to-[#4f5bd5] p-6 text-white text-center relative">
                                     <div className="relative z-10 cursor-pointer" onClick={() => fileInputRef.current?.click()}>
                                         <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-white/20 backdrop-blur-sm border-4 border-white/50 flex items-center justify-center overflow-hidden">
-                                            {image ? (
-                                                <img src={image} alt="Student" className="w-full h-full object-cover" />
+                                            {image || student.foto_url ? (
+                                                <img src={image || student.foto_url} alt="Student" className="w-full h-full object-cover" />
                                             ) : (
                                                 <UserRound className="w-16 h-16 text-white" />
                                             )}

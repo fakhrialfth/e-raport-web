@@ -8,6 +8,8 @@ use App\Models\ClassRoom;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class StudentController extends Controller
 {
@@ -24,7 +26,11 @@ class StudentController extends Controller
         if ($id_kelas) {
             $students = Student::with('classRoom')
                 ->where('id_kelas', $id_kelas)
-                ->get();
+                ->get()
+                ->map(function ($student) {
+                    $student->foto_url = $student->fotoUrl;
+                    return $student;
+                });
         }
 
         return Inertia::render('Students/Index', [
@@ -148,6 +154,8 @@ class StudentController extends Controller
 
     public function edit(Student $student){
         $classRoom= ClassRoom::all();
+        // Add foto_url to student data for frontend
+        $student->foto_url = $student->fotoUrl;
         return Inertia::render('Students/Edit', [
             'student' => $student,
             'kelas'  => $classRoom,
@@ -155,7 +163,7 @@ class StudentController extends Controller
     }
     public function update(Request $request, Student $student){
         $request->validate([
-            'fhoto'          => 'nullable|string|max:255',
+            'foto'           => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // max 2MB
             'nama_siswa'     => 'required|string|max:255',
             'id_kelas'       => 'required|exists:class_rooms,id',
             'tinggi'         => 'nullable|string|max:255',
@@ -179,8 +187,25 @@ class StudentController extends Controller
             'provinsi'       => 'nullable|string|max:255',
         ]);
 
+        // Handle photo upload
+        $fotoPath = $student->foto; // Keep existing photo if no new photo uploaded
+        if ($request->hasFile('foto')) {
+            // Delete old photo if exists
+            if ($student->foto) {
+                $oldPhotoPath = storage_path('app/public/' . $student->foto);
+                if (file_exists($oldPhotoPath)) {
+                    unlink($oldPhotoPath);
+                }
+            }
+
+            // Upload new photo
+            $foto = $request->file('foto');
+            $fotoName = 'siswa_' . Str::random(10) . '_' . time() . '.' . $foto->getClientOriginalExtension();
+            $fotoPath = $foto->storeAs('photos/students', $fotoName, 'public');
+        }
+
         $student->update([
-            'fhoto'          => $request->input('fhoto'),
+            'foto'           => $fotoPath,
             'nama_siswa'     => $request->input('nama_siswa'),
             'id_kelas'       => $request->input('id_kelas'),
             'tinggi'         => $request->input('tinggi'),

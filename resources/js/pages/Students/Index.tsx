@@ -31,6 +31,8 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 interface Student {
     id: number,
+    foto?: string,
+    foto_url?: string,
     nama_siswa: string,
     id_kelas: string,
     class_room: any;
@@ -294,10 +296,18 @@ export default function Index({students, kelas, selected_kelas}: PageProps) {
                                     >
                                         <TableCell className="font-medium text-[#2d3a8c] border-r border-[#e6e9f5]">
                                             <div className="flex items-center space-x-3">
-                                                <div className="w-8 h-8 bg-[#e6e9f5] rounded-full flex items-center justify-center">
-                                                    <span className="text-sm font-bold text-[#4f5bd5]">
-                                                        {student.nama_siswa.charAt(0).toUpperCase()}
-                                                    </span>
+                                                <div className="w-10 h-10  rounded-full overflow-hidden bg-[#e6e9f5] flex items-center justify-center">
+                                                    {student.foto_url ? (
+                                                        <img
+                                                            src={student.foto_url}
+                                                            alt={student.nama_siswa}
+                                                            className="w-full h-full object-cover"
+                                                        />
+                                                    ) : (
+                                                        <span className="text-sm font-bold text-[#4f5bd5]">
+                                                            {student.nama_siswa.charAt(0).toUpperCase()}
+                                                        </span>
+                                                    )}
                                                 </div>
                                                 <span>{student.nama_siswa}</span>
                                             </div>
