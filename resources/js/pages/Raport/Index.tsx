@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from 'sonner';
-import { Download, FileText, AlertCircle } from 'lucide-react';
+import { Download, FileText, AlertCircle, Calendar, GraduationCap, Users, FileCheck } from 'lucide-react';
 
 interface Student {
     id: number;
@@ -107,129 +107,161 @@ export default function RaportIndex() {
             ]}
         >
             <Head title="Cetak Raport" />
-
-            <div className="space-y-6 p-6">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Cetak Raport</h1>
-                    <p className="text-muted-foreground">
-                        Pilih semester dan kelas untuk mencetak raport siswa
-                    </p>
+            <div className='p-6 bg-[#f5f6fa] min-h-screen'>
+                {/* Header */}
+                <div className="mb-8">
+                    <h1 className="text-3xl font-bold text-[#2d3a8c] mb-2">Cetak Raport</h1>
+                    <p className="text-[#5a5a89]">Pilih semester dan kelas untuk mencetak raport siswa</p>
                 </div>
 
-                {/* Filter Section */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Pilih Semester dan Kelas</CardTitle>
-                        <CardDescription>
-                            Pilih semester dan kelas untuk menampilkan daftar siswa
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="flex flex-col md:flex-row gap-4">
-                            <div className="flex-1">
-                                <Label htmlFor="semester">Pilih Semester</Label>
+                {/* Filters and Actions */}
+                <Card className="bg-white border-[#e6e9f5] shadow-lg rounded-lg p-6 mb-6">
+                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                        {/* Filters */}
+                        <div className="flex flex-col sm:flex-row gap-4">
+                            <div className="flex items-center space-x-3 w-60">
+                                <Label htmlFor="semester-select" className="text-base font-semibold text-[#2d3a8c] whitespace-nowrap flex items-center gap-2">
+                                    Semester
+                                </Label>
                                 <Select
                                     value={selectedSemester?.toString() || undefined}
                                     onValueChange={handleSemesterChange}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger className="w-[200px] h-11 border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]">
                                         <SelectValue placeholder="Pilih Semester" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        {semesters.map((semester) => (
-                                            <SelectItem key={semester.id} value={semester.id.toString()}>
-                                                {semester.nama_semester}
-                                            </SelectItem>
-                                        ))}
+                                        <SelectGroup>
+                                            <SelectLabel>Pilih Semester</SelectLabel>
+                                            {semesters.map((semester) => (
+                                                <SelectItem key={semester.id} value={semester.id.toString()}>
+                                                    {semester.nama_semester}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectGroup>
                                     </SelectContent>
                                 </Select>
                             </div>
 
-                            <div className="flex-1">
-                                <Label htmlFor="kelas">Pilih Kelas</Label>
+                            <div className="flex items-center space-x-3 w-60">
+                                <Label htmlFor="kelas-select" className="text-base font-semibold text-[#2d3a8c] whitespace-nowrap flex items-center gap-2">
+                                    Kelas
+                                </Label>
                                 <Select
                                     value={selectedKelas?.toString() || undefined}
                                     onValueChange={handleKelasChange}
-                                    disabled={!selectedSemester}
                                 >
-                                    <SelectTrigger>
+                                    <SelectTrigger className="w-[200px] h-11 border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]">
                                         <SelectValue placeholder="Pilih Kelas" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        {kelas.map((kelasItem) => (
-                                            <SelectItem
-                                                key={kelasItem.id}
-                                                value={kelasItem.id.toString()}
-                                            >
-                                                {kelasItem.nama_kelas} {kelasItem.sub_kelas}
-                                            </SelectItem>
-                                        ))}
+                                        <SelectGroup>
+                                            <SelectLabel>Kelas</SelectLabel>
+                                            {kelas.map((kls) => (
+                                                <SelectItem key={kls.id} value={kls.id.toString()}>
+                                                    {`${kls.nama_kelas}-${kls.sub_kelas}`}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectGroup>
                                     </SelectContent>
                                 </Select>
                             </div>
                         </div>
-                    </CardContent>
+
+                        {/* Actions */}
+                        <div className="flex flex-col sm:flex-row gap-3">
+                            {/* Reserved for future actions */}
+                        </div>
+                    </div>
                 </Card>
 
                 {/* Students Table */}
-                {selectedSemester && selectedKelas && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <FileText className="h-5 w-5" />
-                                Daftar Siswa
-                            </CardTitle>
-                            <CardDescription>
-                                Klik tombol "Cetak Raport" untuk mengunduh raport siswa
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            {students.length > 0 ? (
-                                <div className="rounded-md border">
-                                    <Table>
-                                        <TableHeader>
-                                            <TableRow>
-                                                <TableHead className="w-12">No</TableHead>
-                                                <TableHead>Nama Siswa</TableHead>
-                                                <TableHead>Aksi</TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {students.map((student, index) => (
-                                                <TableRow key={student.id}>
-                                                    <TableCell className="font-medium">
-                                                        {index + 1}
-                                                    </TableCell>
-                                                    <TableCell>{student.nama_siswa}</TableCell>
-                                                    <TableCell className="text-right">
-                                                        <Button
-                                                            variant="outline"
-                                                            size="sm"
-                                                            onClick={() => handleDownloadRaport(student.id, student.nama_siswa)}
-                                                            disabled={loading === student.id}
-                                                            className="flex items-center gap-2"
-                                                        >
-                                                            <Download className="h-4 w-4" />
-                                                            {loading === student.id ? 'Mengunduh...' : 'Cetak Raport'}
-                                                        </Button>
-                                                    </TableCell>
-                                                </TableRow>
-                                            ))}
-                                        </TableBody>
-                                    </Table>
-                                </div>
-                            ) : (
-                                <div className="flex flex-col items-center justify-center py-12 text-center">
-                                    <AlertCircle className="h-12 w-12 text-muted-foreground mb-4" />
-                                    <h3 className="text-lg font-semibold">Tidak Ada Siswa</h3>
-                                    <p className="text-muted-foreground">
-                                        Tidak ada siswa di kelas ini untuk semester yang dipilih.
-                                    </p>
-                                </div>
-                            )}
-                        </CardContent>
-                    </Card>
-                )}
+                <Card className="bg-white border-[#e6e9f5] shadow-lg rounded-lg overflow-hidden">
+                    <CardContent className="p-0">
+                        
+                        <div className='overflow-x-auto'>
+                            <Table className='table-fixed w-full'>
+                                <TableHeader className="bg-gradient-to-r from-[#2d3a8c] to-[#4f5bd5]">
+                                    <TableRow className="hover:bg-transparent">
+                                        <TableHead className='text-white font-bold border-r border-white/20 w-6 text-center'>No</TableHead>
+                                        <TableHead className='text-white font-bold border-r border-white/20 w-100'>Nama Siswa</TableHead>
+                                        <TableHead className='text-white font-bold text-center w-16 items-centers justify-center gap-2'>
+                                            Aksi
+                                        </TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {students.map((student, index) => (
+                                        <TableRow
+                                            key={student.id}
+                                            className={ (index + 1) % 2 === 0
+                                                ? `bg-gray-50 hover:bg-[#e6e9f5] transition-colors`
+                                                : `bg-white hover:bg-[#e6e9f5] transition-colors`
+                                            }
+                                        >
+                                            <TableCell className="border-r border-[#e6e9f5] font-medium text-[#2d3a8c] text-center w-16">
+                                                {index + 1}
+                                            </TableCell>
+                                            <TableCell className="border-r border-[#e6e9f5] w-80">
+                                                <div className="font-semibold text-[#2d3a8c] break-words text-sm leading-relaxed whitespace-normal">
+                                                    {student.nama_siswa}
+                                                </div>
+                                            </TableCell>
+                                            <TableCell className="text-center w-48">
+                                                <Button
+                                                    onClick={() => handleDownloadRaport(student.id, student.nama_siswa)}
+                                                    disabled={loading === student.id}
+                                                    className="bg-[#2d3a8c] hover:bg-[#4f5bd5] text-white font-medium items-center gap-2 shadow-md hover:shadow-lg transition-all duration-300"
+                                                >
+                                                    <Download className="w-4 h-4" />
+                                                    {loading === student.id ? 'Mengunduh...' : 'Cetak Raport'}
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                                {/* Empty State */}
+                                {!selectedSemester || !selectedKelas ? (
+                                    <TableRow>
+                                        <TableCell colSpan={3} className="text-center py-16">
+                                            <div className="flex flex-col items-center space-y-4">
+                                                <div className="w-16 h-16 bg-[#e6e9f5] rounded-full flex items-center justify-center">
+                                                    <FileText className="w-8 h-8 text-[#4f5bd5]" />
+                                                </div>
+                                                <div>
+                                                    <div className="text-[#2d3a8c] font-semibold text-lg mb-1">
+                                                        Pilih semester dan kelas terlebih dahulu
+                                                    </div>
+                                                    <div className="text-[#5a5a89] text-sm">
+                                                        Untuk mulai mencetak raport siswa
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                ) : students.length === 0 ? (
+                                    <TableRow>
+                                        <TableCell colSpan={3} className="text-center py-16">
+                                            <div className="flex flex-col items-center space-y-4">
+                                                <div className="w-16 h-16 bg-[#e6e9f5] rounded-full flex items-center justify-center">
+                                                    <FileText className="w-8 h-8 text-[#4f5bd5]" />
+                                                </div>
+                                                <div>
+                                                    <div className="text-[#2d3a8c] font-semibold text-lg mb-1">
+                                                        Tidak ada siswa di kelas ini
+                                                    </div>
+                                                    <div className="text-[#5a5a89] text-sm">
+                                                            Tambahkan siswa terlebih dahulu untuk mencetak raport
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                ) : null}
+                            </Table>
+                        </div>
+                    </CardContent>
+                </Card>
             </div>
         </AppLayout>
     );
