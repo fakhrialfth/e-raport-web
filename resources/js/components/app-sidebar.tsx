@@ -53,11 +53,6 @@ const mainNavItems: NavItem[] = [
         href: '/raport',
         icon: FileText,
     },
-    {
-        title: 'Preview PDF',
-        href: '/preview-pdf',
-        icon: Eye,
-    },
     // {
     //     title: 'Products',
     //     href: '/products',

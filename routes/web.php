@@ -91,9 +91,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/download-all', [RaportController::class, 'downloadAll'])->name('raport.download-all');
     });
 
-    // preview pdf
-    Route::get('/preview-pdf', [RaportController::class, 'preview'])->name('preview-pdf.index');
-
 });
 
 require __DIR__.'/settings.php';
