@@ -13,6 +13,8 @@ use App\Models\SchoolProfile;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
+use ZipArchive;
+use Illuminate\Support\Facades\File;
 
 class RaportController extends Controller
 {
@@ -265,6 +267,234 @@ class RaportController extends Controller
                 return 'Anak perlu bantuan dan stimulasi lebih lanjut dari orang tua di rumah.';
             default:
                 return 'Anak belum dinilai.';
+        }
+    }
+
+    /**
+     * Download semua raport untuk siswa dalam kelas tertentu.
+     */
+    public function downloadAll(Request $request)
+    {
+        try {
+            $semesterId = $request->get('semester_id');
+            $kelasId = $request->get('kelas_id');
+
+            \Log::info('Download All Raports started', [
+                'semester_id' => $semesterId,
+                'kelas_id' => $kelasId
+            ]);
+
+            if (!$semesterId || !$kelasId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Semester dan kelas harus dipilih terlebih dahulu.'
+                ], 400);
+            }
+
+            // Ambil semua siswa di kelas tersebut
+            $students = Student::where('id_kelas', $kelasId)
+                ->orderBy('nama_siswa', 'asc')
+                ->get();
+
+            if ($students->isEmpty()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Tidak ada siswa di kelas ini.'
+                ], 404);
+            }
+
+            // Ambil data kelas dan semester untuk filename
+            $semester = Semester::findOrFail($semesterId);
+            $kelas = ClassRoom::findOrFail($kelasId);
+
+            // Buat temporary directory untuk menyimpan PDF files
+            $tempDir = storage_path('app/temp/raports_' . time());
+            if (!File::exists($tempDir)) {
+                File::makeDirectory($tempDir, 0755, true);
+            }
+
+            $pdfFiles = [];
+            $generatedCount = 0;
+
+            // Generate PDF untuk setiap siswa
+            foreach ($students as $student) {
+                try {
+                    $pdfPath = $this->generatePdfFile($student->id, $semesterId, $kelasId, $tempDir);
+                    if ($pdfPath) {
+                        $pdfFiles[] = $pdfPath;
+                        $generatedCount++;
+                        \Log::info('PDF generated for student', ['student_id' => $student->id, 'student_name' => $student->nama_siswa]);
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Failed to generate PDF for student', [
+                        'student_id' => $student->id,
+                        'student_name' => $student->nama_siswa,
+                        'error' => $e->getMessage()
+                    ]);
+                    continue;
+                }
+            }
+
+            if (empty($pdfFiles)) {
+                // Clean up temp directory
+                File::deleteDirectory($tempDir);
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Tidak ada raport yang berhasil dibuat.'
+                ], 500);
+            }
+
+            // Buat ZIP file
+            $zipFileName = 'raport_kelas_' . str_replace(' ', '_', $kelas->nama_kelas) . '_' . str_replace(' ', '_', $kelas->sub_kelas) . '_semester_' . str_replace(' ', '_', $semester->nama_semester) . '.zip';
+            $zipPath = $tempDir . '/' . $zipFileName;
+
+            $zip = new ZipArchive();
+            if ($zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) === TRUE) {
+                foreach ($pdfFiles as $pdfFile) {
+                    $fileName = basename($pdfFile);
+                    $zip->addFile($pdfFile, $fileName);
+                }
+                $zip->close();
+            } else {
+                // Clean up temp directory
+                File::deleteDirectory($tempDir);
+
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal membuat file ZIP.'
+                ], 500);
+            }
+
+            \Log::info('ZIP file created successfully', [
+                'zip_path' => $zipPath,
+                'total_files' => count($pdfFiles),
+                'generated_count' => $generatedCount
+            ]);
+
+            // Return ZIP file for download
+            return response()->download($zipPath, $zipFileName, [
+                'Content-Type' => 'application/zip',
+                'Content-Disposition' => 'attachment; filename="' . $zipFileName . '"'
+            ])->deleteFileAfterSend(true);
+
+        } catch (\Exception $e) {
+            \Log::error('Error in downloadAll raports: ' . $e->getMessage(), [
+                'exception' => $e->getTraceAsString(),
+                'semester_id' => $request->get('semester_id'),
+                'kelas_id' => $request->get('kelas_id')
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat mengunduh semua raport: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Generate PDF file dan return path.
+     */
+    private function generatePdfFile($student_id, $semesterId, $kelasId, $tempDir)
+    {
+        try {
+            // Ambil data siswa
+            $student = Student::findOrFail($student_id);
+
+            // Ambil data kelas dan semester
+            $semester = Semester::findOrFail($semesterId);
+            $kelas = ClassRoom::with('waliKelas')->findOrFail($kelasId);
+
+            // Ambil data capaian pembelajaran dengan sub capaian
+            $capaianPembelajaran = CapaianPembelajaran::where('kelas_id', $kelasId)
+                ->where('semester_id', $semesterId)
+                ->with(['sub_capaian_pembelajaran' => function ($query) {
+                    $query->orderBy('nama_sub_capaian', 'asc');
+                }])
+                ->orderBy('nama_capaian', 'asc')
+                ->get();
+
+            // Ambil nilai siswa
+            $nilaiSiswa = NilaiSiswa::where('student_id', $student_id)
+                ->where('semester_id', $semesterId)
+                ->where('kelas_id', $kelasId)
+                ->with('subCapaian')
+                ->get();
+
+            // Group nilai berdasarkan sub capaian pembelajaran
+            $nilaiBySubCapaian = [];
+            foreach ($nilaiSiswa as $nilai) {
+                $nilaiBySubCapaian[$nilai->sub_capaian_id] = $nilai->status_capaian;
+            }
+
+            // Format data capaian pembelajaran dengan nilai
+            $capaianData = [];
+            foreach ($capaianPembelajaran as $capaian) {
+                $subCapaianData = [];
+                foreach ($capaian->sub_capaian_pembelajaran as $subCapaian) {
+                    $status = $nilaiBySubCapaian[$subCapaian->id] ?? null;
+                    $subCapaianData[] = [
+                        'nama_sub_capaian' => $subCapaian->nama_sub_capaian,
+                        'status_capaian' => $status,
+                        'keterangan' => $this->getKeteranganStatus($status)
+                    ];
+                }
+                $capaianData[] = [
+                    'nama_capaian' => $capaian->nama_capaian,
+                    'sub_capaian' => $subCapaianData
+                ];
+            }
+
+            // Ambil data kehadiran siswa
+            $kehadiran = Kehadiran::where('student_id', $student_id)
+                ->where('semester_id', $semesterId)
+                ->where('kelas_id', $kelasId)
+                ->first();
+
+            // Ambil data profil sekolah
+            $schoolProfile = SchoolProfile::first();
+
+            // Siapkan data untuk PDF
+            $data = [
+                'student' => $student,
+                'semester' => $semester,
+                'kelas' => $kelas,
+                'capaian_data' => $capaianData,
+                'kehadiran' => $kehadiran,
+                'school_profile' => $schoolProfile,
+                'tanggal_cetak' => now()->format('d F Y'),
+                'tahun_ajaran' => $this->getTahunAjaran($semester),
+            ];
+
+            // Generate PDF
+            $pdf = Pdf::loadView('raport.pdf', $data);
+            $pdf->setPaper('A4', 'portrait');
+            $pdf->setOptions([
+                'isRemoteEnabled' => true,
+                'isHtml5ParserEnabled' => true,
+                'defaultFont' => 'Times New Roman',
+                'dpi' => 96,
+                'enable_fontsubsetting' => true,
+                'fontHeightRatio' => 1.1,
+                'enable_php' => false,
+                'enable_javascript' => false,
+                'tempDir' => storage_path('app/temp'),
+            ]);
+
+            // Save PDF to temporary directory
+            $filename = 'Raport_' . str_replace(' ', '_', $student->nama_siswa) . '_' . str_replace(' ', '_', $semester->nama_semester) . '.pdf';
+            $filePath = $tempDir . '/' . $filename;
+
+            $pdf->save($filePath);
+
+            return $filePath;
+
+        } catch (\Exception $e) {
+            \Log::error('Error generating PDF file: ' . $e->getMessage(), [
+                'student_id' => $student_id,
+                'exception' => $e->getTraceAsString()
+            ]);
+            return null;
         }
     }
 

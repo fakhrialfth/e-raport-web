@@ -88,6 +88,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/', [RaportController::class, 'index'])->name('raport.index');
         Route::get('/{student_id}/download', [RaportController::class, 'download'])->name('raport.download');
         Route::get('/{student_id}/preview', [RaportController::class, 'previewPdf'])->name('raport.preview');
+        Route::get('/download-all', [RaportController::class, 'downloadAll'])->name('raport.download-all');
     });
 
     // preview pdf

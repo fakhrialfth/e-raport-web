@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from 'sonner';
-import { Download, FileText, AlertCircle, Calendar, GraduationCap, Users, FileCheck } from 'lucide-react';
+import { Download, FileText, AlertCircle, Calendar, GraduationCap, Users, FileCheck, Eye } from 'lucide-react';
 
 interface Student {
     id: number;
@@ -40,7 +40,7 @@ export default function RaportIndex() {
     const { students, semesters, kelas, semester_id, kelas_id } = usePage<PageProps>().props;
     const [selectedSemester, setSelectedSemester] = useState<number | null>(semester_id || null);
     const [selectedKelas, setSelectedKelas] = useState<number | null>(kelas_id || null);
-    const [loading, setLoading] = useState<number | null>(null);
+    const [loading, setLoading] = useState<number | 'all' | null>(null);
 
     const handleSemesterChange = (value: string) => {
         const semesterId = value ? parseInt(value) : null;
@@ -98,6 +98,84 @@ export default function RaportIndex() {
             setLoading(null);
         }
     };
+
+    const handleDownloadAllRaports = async () => {
+        if (!selectedSemester || !selectedKelas) {
+            toast.error('Pilih semester dan kelas terlebih dahulu');
+            return;
+        }
+
+        setLoading('all');
+
+        try {
+            const kelasData = kelas.find(k => k.id === selectedKelas);
+            const semesterData = semesters.find(s => s.id === selectedSemester);
+            const fileName = `raport_kelas_${kelasData?.nama_kelas}_${kelasData?.sub_kelas}_semester_${semesterData?.nama_semester}`.replace(/\s+/g, '_');
+
+            const url = `/raport/download-all?semester_id=${selectedSemester}&kelas_id=${selectedKelas}`;
+
+            // Fetch the zip file
+            const response = await fetch(url, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/zip',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                }
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                console.error('Response not OK:', response.status, errorText);
+                toast.error(`Server error: ${response.status}`);
+                return;
+            }
+
+            // Get the blob from response
+            const blob = await response.blob();
+
+            // Create download link for blob
+            const downloadUrl = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = downloadUrl;
+            link.download = `${fileName}.zip`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            // Clean up the object URL
+            window.URL.revokeObjectURL(downloadUrl);
+
+            toast.success(`Semua raport kelas ${kelasData?.nama_kelas}-${kelasData?.sub_kelas} berhasil diunduh dalam format ZIP`);
+        } catch (error) {
+            console.error('Error downloading all raports:', error);
+            toast.error('Gagal mengunduh semua raport');
+        } finally {
+            setLoading(null);
+        }
+    };
+
+    const handlePreviewRaport = async (studentId: number, studentName: string) => {
+            if (!selectedSemester || !selectedKelas) {
+                toast.error('Pilih semester dan kelas terlebih dahulu');
+                return;
+            }
+    
+            setLoading(studentId);
+    
+            try {
+                const url = `/raport/${studentId}/preview?semester_id=${selectedSemester}&kelas_id=${selectedKelas}`;
+    
+                // Open in new tab for preview
+                window.open(url, '_blank');
+    
+                toast.success(`Preview raport ${studentName} berhasil dibuka`);
+            } catch (error) {
+                console.error('Error opening raport preview:', error);
+                toast.error('Gagal membuka preview raport');
+            } finally {
+                setLoading(null);
+            }
+        };
 
     return (
         <AppLayout
@@ -170,7 +248,16 @@ export default function RaportIndex() {
 
                         {/* Actions */}
                         <div className="flex flex-col sm:flex-row gap-3">
-                            {/* Reserved for future actions */}
+                            {selectedSemester && selectedKelas && students.length > 0 && (
+                                <Button
+                                    onClick={() => handleDownloadAllRaports()}
+                                    disabled={loading === 'all'}
+                                    className="px-8 py-3 bg-[#2d3a8c] hover:bg-[#4f5bd5] text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-2"
+                                >
+                                    <Download className="w-4 h-4" />
+                                    {loading === 'all' ? 'Mengunduh...' : 'Cetak Semua Raport'}
+                                </Button>
+                            )}
                         </div>
                     </div>
                 </Card>
@@ -183,8 +270,8 @@ export default function RaportIndex() {
                             <Table className='table-fixed w-full'>
                                 <TableHeader className="bg-gradient-to-r from-[#2d3a8c] to-[#4f5bd5]">
                                     <TableRow className="hover:bg-transparent">
-                                        <TableHead className='text-white font-bold border-r border-white/20 w-6 text-center'>No</TableHead>
-                                        <TableHead className='text-white font-bold border-r border-white/20 w-100'>Nama Siswa</TableHead>
+                                        <TableHead className='text-white font-bold border-r border-white/20 w-4 text-center'>No</TableHead>
+                                        <TableHead className='text-white font-bold border-r border-white/20 w-60'>Nama Siswa</TableHead>
                                         <TableHead className='text-white font-bold text-center w-16 items-centers justify-center gap-2'>
                                             Aksi
                                         </TableHead>
@@ -208,14 +295,26 @@ export default function RaportIndex() {
                                                 </div>
                                             </TableCell>
                                             <TableCell className="text-center w-48">
-                                                <Button
-                                                    onClick={() => handleDownloadRaport(student.id, student.nama_siswa)}
-                                                    disabled={loading === student.id}
-                                                    className="bg-[#2d3a8c] hover:bg-[#4f5bd5] text-white font-medium items-center gap-2 shadow-md hover:shadow-lg transition-all duration-300"
-                                                >
-                                                    <Download className="w-4 h-4" />
-                                                    {loading === student.id ? 'Mengunduh...' : 'Cetak Raport'}
-                                                </Button>
+                                                <div className='flex gap-2 justify-center'>
+                                                     <Button
+                                                        onClick={() => handleDownloadRaport(student.id, student.nama_siswa)}
+                                                        disabled={loading === student.id}
+                                                        className="bg-[#2d3a8c] hover:bg-[#4f5bd5] text-white font-medium items-center gap-2 shadow-md hover:shadow-lg transition-all duration-300"
+                                                    >
+                                                        <Download className="w-4 h-4" />
+                                                        {loading === student.id ? 'Mengunduh...' : 'Cetak Raport'}
+                                                    </Button>
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        onClick={() => handlePreviewRaport(student.id, student.nama_siswa)}
+                                                        disabled={loading === student.id}
+                                                        className="flex items-center gap-2"
+                                                    >
+                                                        <Eye className="h-4 w-4" />
+                                                        {loading === student.id ? 'Loading...' : 'Preview'}
+                                                    </Button>
+                                                </div>
                                             </TableCell>
                                         </TableRow>
                                     ))}
@@ -251,7 +350,7 @@ export default function RaportIndex() {
                                                         Tidak ada siswa di kelas ini
                                                     </div>
                                                     <div className="text-[#5a5a89] text-sm">
-                                                            Tambahkan siswa terlebih dahulu untuk mencetak raport
+                                                        Tambahkan siswa terlebih dahulu untuk mencetak raport
                                                     </div>
                                                 </div>
                                             </div>
