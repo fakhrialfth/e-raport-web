@@ -109,17 +109,13 @@ export default function Index() {
                                             >
                                                 <TableCell>
                                                     <div className="flex items-center gap-3">
-                                                        <div className="w-10 h-10 rounded-lg bg-[#e6e9f5] flex items-center justify-center">
-                                                            <Presentation className="w-5 h-5 text-[#4f5bd5]" />
-                                                        </div>
-                                                        <div>
-                                                            <p className="font-semibold text-[#2d3a8c]">{data.nama_kelas}</p>
-                                                            <p className="text-xs text-[#5a5a89]">Kelas {data.nama_kelas}</p>
+                                                        <div className='text-center'>
+                                                            <p className="font-semibold text-[#2d3a8c] text-center">{data.nama_kelas}</p>
                                                         </div>
                                                     </div>
                                                 </TableCell>
                                                 <TableCell>
-                                                    <div className="inline-flex items-center gap-2 bg-[#4f5bd5]/10 text-[#4f5bd5] px-3 py-1 rounded-full text-sm font-medium">
+                                                    <div className="inline-flex items-center gap-2 text-[#4f5bd5] px-3 py-1 text-sm font-medium">
                                                         {data.sub_kelas || '-'}
                                                     </div>
                                                 </TableCell>
