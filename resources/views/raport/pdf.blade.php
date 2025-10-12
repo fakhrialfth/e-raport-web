@@ -595,7 +595,8 @@
                 <div class="page-break"></div>
             @endif
 
-             <!-- Header Kops Surat -->
+             <!-- Header Kops Surat - hanya tampil dari index 1 ke atas -->
+            @if($index > 0)
             <div class="header-kops">
                 <div class="judul-header">DINAS PENDIDIKAN KABUPATEN SUKABUMI</div>
                 <div class="judul-header-tk">{{ $school_profile->nama_sekolah ?? '' }}</div>
@@ -603,6 +604,7 @@
                 <div class="sub-judul">Kabupaten {{ $school_profile->kabupaten ?? 'Sukabumi' }} {{ $school_profile->provinsi ?? 'Jawa Barat' }}</div>
                 <div class="email">Email : {{ $school_profile->email ?? 'tkirsyadulathfal@gmail.com' }}</div>
             </div>
+            @endif
             
             <div style="border: 1px solid #000;">
                 <!-- Pola Dekoratif untuk Halaman Capaian {{ $index + 1 }} -->
