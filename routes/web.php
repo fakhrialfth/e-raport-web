@@ -11,6 +11,7 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RaportController;
 use App\Http\Controllers\DebugController;
+use App\Http\Controllers\FotoKegiatanSiswaController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -72,6 +73,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/store', [NilaiSiswaController::class, 'storeOrUpdate'])->name('nilai.store');
         Route::post('/bulk-store', [NilaiSiswaController::class, 'bulkStore'])->name('nilai.bulk-store');
         Route::delete('/{id}', [NilaiSiswaController::class, 'destroy'])->name('nilai.destroy');
+    });
+
+    // foto kegiatan siswa management
+    Route::prefix('foto-kegiatan-siswa')->group(function () {
+        Route::post('/upload', [FotoKegiatanSiswaController::class, 'store'])->name('foto-kegiatan-siswa.upload');
+        Route::get('/{siswa_id}/{nama_capaian_id}', [FotoKegiatanSiswaController::class, 'show'])->name('foto-kegiatan-siswa.show');
+        Route::delete('/{id}', [FotoKegiatanSiswaController::class, 'destroy'])->name('foto-kegiatan-siswa.destroy');
+        Route::post('/bulk-delete', [FotoKegiatanSiswaController::class, 'bulkDelete'])->name('foto-kegiatan-siswa.bulk-delete');
     });
 
     // attendance management

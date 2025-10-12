@@ -38,6 +38,14 @@ class Student extends Model
     }
 
     /**
+     * Get the photos for the student.
+     */
+    public function fotoKegiatanSiswas()
+    {
+        return $this->hasMany(FotoKegiatanSiswa::class, 'siswa_id');
+    }
+
+    /**
      * Get the full URL for the student's photo.
      */
     protected function fotoUrl(): Attribute

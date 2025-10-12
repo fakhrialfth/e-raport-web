@@ -8,6 +8,7 @@ use App\Models\SubCapaianPembelajaran;
 use App\Models\CapaianPembelajaran;
 use App\Models\Semester;
 use App\Models\ClassRoom;
+use App\Models\FotoKegiatanSiswa;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -68,11 +69,26 @@ class NilaiSiswaController extends Controller
                 ->where('semester_id', $semesterId)
                 ->where('kelas_id', $kelasId)
                 ->get();
+
+            // Ambil foto kegiatan siswa jika sudah ada
+            $fotoKegiatan = FotoKegiatanSiswa::whereIn('siswa_id', $students->pluck('id'))
+                ->whereIn('nama_capaian_id', $capaians->pluck('id'))
+                ->get()
+                ->map(function ($foto) {
+                    return [
+                        'id' => $foto->id,
+                        'siswa_id' => $foto->siswa_id,
+                        'nama_capaian_id' => $foto->nama_capaian_id,
+                        'path' => $foto->path,
+                        'foto_url' => $foto->fotoUrl,
+                    ];
+                });
         } else {
             $students = [];
             $subCapaians = [];
             $nilaiSiswa = [];
             $groupedCapaians = [];
+            $fotoKegiatan = [];
         }
 
         return Inertia::render('Nilai/Index', [
@@ -80,6 +96,7 @@ class NilaiSiswaController extends Controller
             'sub_capaians' => $subCapaians,
             'grouped_capaians' => $groupedCapaians ?? [],
             'nilai_siswa' => $nilaiSiswa,
+            'foto_kegiatan' => $fotoKegiatan,
             'kelas_id' => $kelasId ? (int)$kelasId : null,
             'semester_id' => $semesterId ? (int)$semesterId : null,
             'semesters' => $semesters,

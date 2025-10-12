@@ -42,4 +42,12 @@ class CapaianPembelajaran extends Model
     {
         return $this->hasMany(SubCapaianPembelajaran::class, 'capaian_id', 'id');
     }
+
+    /**
+     * Get the photos for the capaian pembelajaran.
+     */
+    public function fotoKegiatanSiswas()
+    {
+        return $this->hasMany(FotoKegiatanSiswa::class, 'nama_capaian_id');
+    }
 }

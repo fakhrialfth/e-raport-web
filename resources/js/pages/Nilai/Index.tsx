@@ -16,7 +16,7 @@ import {
     TableRow,
 } from "@/components/ui/table"
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Calendar, GraduationCap, Users, FileCheck, AlertCircle, BookOpen, CheckCircle, UserCheck, Home, BookOpenCheck } from 'lucide-react';
+import { Calendar, GraduationCap, Users, FileCheck, AlertCircle, BookOpen, CheckCircle, UserCheck, Home, BookOpenCheck, Camera, Image, Upload, X, Plus } from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -71,6 +71,14 @@ interface GroupedCapaian {
     sub_capaians: SubCapaian[];
 }
 
+interface FotoKegiatan {
+    id: number;
+    siswa_id: number;
+    nama_capaian_id: number;
+    path: string;
+    foto_url?: string;
+}
+
 interface PageProps {
     flash: {
         message?: string;
@@ -81,18 +89,22 @@ interface PageProps {
     sub_capaians: SubCapaian[];
     grouped_capaians: GroupedCapaian[];
     nilai_siswa: NilaiSiswa[];
+    foto_kegiatan: FotoKegiatan[];
     kelas_id?: number;
     semester_id?: number;
     semesters: Semester[];
     kelas: Kelas[];
     }
 
-export default function Index({ students, sub_capaians, grouped_capaians, nilai_siswa, kelas_id, semester_id, semesters, kelas }: PageProps) {
+export default function Index({ students, sub_capaians, grouped_capaians, nilai_siswa, foto_kegiatan, kelas_id, semester_id, semesters, kelas }: PageProps) {
     const { flash } = usePage().props as any;
     const [selectedSemester, setSelectedSemester] = useState<string>(semester_id ? String(semester_id) : '');
     const [selectedKelas, setSelectedKelas] = useState<string>(kelas_id ? String(kelas_id) : '');
     const [saving, setSaving] = useState(false);
     const [nilaiState, setNilaiState] = useState<Map<string, 'tercapai' | 'perlu_ditingkatkan_guru' | 'perlu_ditingkatkan_orangtua'>>(new Map());
+    const [photoState, setPhotoState] = useState<Map<string, File[]>>(new Map());
+    const [existingPhotos, setExistingPhotos] = useState<Map<string, FotoKegiatan[]>>(new Map());
+    const [uploadingPhotos, setUploadingPhotos] = useState<Set<string>>(new Set());
 
     // Initialize nilai state from existing data
     useEffect(() => {
@@ -103,6 +115,19 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
         });
         setNilaiState(map);
     }, [nilai_siswa]);
+
+    // Initialize existing photos
+    useEffect(() => {
+        const photosMap = new Map<string, FotoKegiatan[]>();
+        foto_kegiatan.forEach(foto => {
+            const key = `${foto.siswa_id}-${foto.nama_capaian_id}`;
+            if (!photosMap.has(key)) {
+                photosMap.set(key, []);
+            }
+            photosMap.get(key)!.push(foto);
+        });
+        setExistingPhotos(photosMap);
+    }, [foto_kegiatan]);
 
     useEffect(() => {
         if (flash.message) {
@@ -155,6 +180,150 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
     const isCheckboxChecked = (studentId: number, subCapaianId: number, status: 'tercapai' | 'perlu_ditingkatkan_guru' | 'perlu_ditingkatkan_orangtua') => {
         const key = `${studentId}-${subCapaianId}`;
         return nilaiState.get(key) === status;
+    };
+
+    // Photo management functions
+    const handlePhotoSelect = (studentId: number, capaianId: number, files: FileList | null) => {
+        if (!files) return;
+
+        const key = `${studentId}-${capaianId}`;
+        const currentPhotos = photoState.get(key) || [];
+        const newPhotos = Array.from(files).slice(0, 3 - currentPhotos.length); // Max 3 photos
+
+        if (newPhotos.length === 0) {
+            toast.error('Maksimal 3 foto per capaian pembelajaran');
+            return;
+        }
+
+        // Validate files
+        const validFiles = newPhotos.filter(file => {
+            const isValidType = ['image/jpeg', 'image/png', 'image/jpg'].includes(file.type);
+            const isValidSize = file.size <= 2 * 1024 * 1024; // 2MB
+
+            if (!isValidType) {
+                toast.error(`File ${file.name} harus berformat JPEG, PNG, atau JPG`);
+                return false;
+            }
+
+            if (!isValidSize) {
+                toast.error(`File ${file.name} maksimal 2MB`);
+                return false;
+            }
+
+            return true;
+        });
+
+        setPhotoState(prev => {
+            const newMap = new Map(prev);
+            newMap.set(key, [...currentPhotos, ...validFiles]);
+            return newMap;
+        });
+    };
+
+    const handleRemovePhoto = (studentId: number, capaianId: number, index: number) => {
+        const key = `${studentId}-${capaianId}`;
+        setPhotoState(prev => {
+            const newMap = new Map(prev);
+            const photos = newMap.get(key) || [];
+            const newPhotos = photos.filter((_, i) => i !== index);
+            if (newPhotos.length === 0) {
+                newMap.delete(key);
+            } else {
+                newMap.set(key, newPhotos);
+            }
+            return newMap;
+        });
+    };
+
+    const handleDeleteExistingPhoto = async (photoId: number, studentId: number, capaianId: number) => {
+        try {
+            const response = await fetch(`/foto-kegiatan-siswa/${photoId}`, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                    'Accept': 'application/json',
+                }
+            });
+
+            if (response.ok) {
+                const key = `${studentId}-${capaianId}`;
+                setExistingPhotos(prev => {
+                    const newMap = new Map(prev);
+                    const photos = newMap.get(key) || [];
+                    const newPhotos = photos.filter(p => p.id !== photoId);
+                    if (newPhotos.length === 0) {
+                        newMap.delete(key);
+                    } else {
+                        newMap.set(key, newPhotos);
+                    }
+                    return newMap;
+                });
+                toast.success('Foto berhasil dihapus');
+            } else {
+                toast.error('Gagal menghapus foto');
+            }
+        } catch (error) {
+            toast.error('Terjadi kesalahan saat menghapus foto');
+        }
+    };
+
+    const handleUploadPhotos = async (studentId: number, capaianId: number) => {
+        const key = `${studentId}-${capaianId}`;
+        const photos = photoState.get(key) || [];
+
+        if (photos.length === 0) return;
+
+        setUploadingPhotos(prev => new Set(prev).add(key));
+
+        try {
+            const formData = new FormData();
+            photos.forEach(photo => {
+                formData.append('photos[]', photo);
+            });
+            formData.append('siswa_id', studentId.toString());
+            formData.append('nama_capaian_id', capaianId.toString());
+
+            const response = await fetch('/foto-kegiatan-siswa/upload', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                    'Accept': 'application/json',
+                },
+                body: formData
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+
+                // Update existing photos
+                setExistingPhotos(prev => {
+                    const newMap = new Map(prev);
+                    const currentPhotos = newMap.get(key) || [];
+                    newMap.set(key, [...currentPhotos, ...result.photos]);
+                    return newMap;
+                });
+
+                // Clear uploaded photos from state
+                setPhotoState(prev => {
+                    const newMap = new Map(prev);
+                    newMap.delete(key);
+                    return newMap;
+                });
+
+                toast.success('Foto berhasil diupload');
+            } else {
+                const error = await response.json();
+                toast.error(error.message || 'Gagal upload foto');
+            }
+        } catch (error) {
+            toast.error('Terjadi kesalahan saat upload foto');
+        } finally {
+            setUploadingPhotos(prev => {
+                const newSet = new Set(prev);
+                newSet.delete(key);
+                return newSet;
+            });
+        }
     };
 
     const handleSaveNilai = async () => {
@@ -367,8 +536,11 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
                                         <TableHead className='text-white font-bold border-r border-white/20 items-center gap-2'>
                                             Perlu ditingkatkan Guru
                                         </TableHead>
-                                        <TableHead className='text-white font-bold flex items-center gap-2'>
+                                        <TableHead className='text-white font-bold border-r border-white/20 items-center gap-2'>
                                             Perlu ditingkatkan Orang Tua
+                                        </TableHead>
+                                        <TableHead className='text-white font-bold flex items-center gap-2'>
+                                            Foto Kegiatan
                                         </TableHead>
                                     </TableRow>
                                 </TableHeader>
@@ -515,6 +687,118 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
                                                         })}
                                                     </div>
                                                 </TableCell>
+
+                                                {/* Foto Kegiatan Column */}
+                                                <TableCell className="align-top">
+                                                    <div className="space-y-2 p-2">
+                                                        <div className="flex items-center gap-2 mb-2">
+                                                            <Camera className="w-4 h-4 text-[#4f5bd5]" />
+                                                            <span className="text-sm font-semibold text-[#2d3a8c]">Foto Kegiatan</span>
+                                                        </div>
+
+                                                        {/* Existing photos */}
+                                                        {(() => {
+                                                            const key = `${student.id}-${capaian.id}`;
+                                                            const photos = existingPhotos.get(key) || [];
+                                                            return photos.map((photo, photoIndex) => (
+                                                                <div key={photo.id} className="relative group">
+                                                                    <img
+                                                                        src={photo.foto_url}
+                                                                        alt={`Foto kegiatan ${photoIndex + 1}`}
+                                                                        className="w-16 h-16 object-cover rounded-lg border border-[#e6e9f5]"
+                                                                    />
+                                                                    <button
+                                                                        onClick={() => handleDeleteExistingPhoto(photo.id, student.id, capaian.id)}
+                                                                        className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                                                                        title="Hapus foto"
+                                                                    >
+                                                                        <X className="w-3 h-3" />
+                                                                    </button>
+                                                                </div>
+                                                            ));
+                                                        })()}
+
+                                                        {/* New photos to upload */}
+                                                        {(() => {
+                                                            const key = `${student.id}-${capaian.id}`;
+                                                            const newPhotos = photoState.get(key) || [];
+                                                            return newPhotos.map((photo, photoIndex) => (
+                                                                <div key={photoIndex} className="relative group">
+                                                                    <img
+                                                                        src={URL.createObjectURL(photo)}
+                                                                        alt={`Foto baru ${photoIndex + 1}`}
+                                                                        className="w-16 h-16 object-cover rounded-lg border border-blue-300"
+                                                                    />
+                                                                    <button
+                                                                        onClick={() => handleRemovePhoto(student.id, capaian.id, photoIndex)}
+                                                                        className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                                                                        title="Hapus foto"
+                                                                    >
+                                                                        <X className="w-3 h-3" />
+                                                                    </button>
+                                                                </div>
+                                                            ));
+                                                        })()}
+
+                                                        {/* Upload button */}
+                                                        {(() => {
+                                                            const key = `${student.id}-${capaian.id}`;
+                                                            const currentPhotos = (existingPhotos.get(key) || []).length;
+                                                            const newPhotos = photoState.get(key) || [];
+                                                            const canUploadMore = currentPhotos + newPhotos.length < 3;
+
+                                                            return (
+                                                                <div className="flex gap-2">
+                                                                    {canUploadMore && (
+                                                                        <div className="relative">
+                                                                            <input
+                                                                                type="file"
+                                                                                multiple
+                                                                                accept="image/jpeg,image/png,image/jpg"
+                                                                                onChange={(e) => handlePhotoSelect(student.id, capaian.id, e.target.files)}
+                                                                                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                                                                                disabled={uploadingPhotos.has(key)}
+                                                                            />
+                                                                            <Button
+                                                                                size="sm"
+                                                                                variant="outline"
+                                                                                className="bg-[#f5f6fa] border-[#e6e9f5] hover:bg-[#4f5bd5] hover:text-white transition-colors"
+                                                                                disabled={uploadingPhotos.has(key)}
+                                                                            >
+                                                                                <Plus className="w-4 h-4" />
+                                                                            </Button>
+                                                                        </div>
+                                                                    )}
+
+                                                                    {newPhotos.length > 0 && (
+                                                                        <Button
+                                                                            size="sm"
+                                                                            onClick={() => handleUploadPhotos(student.id, capaian.id)}
+                                                                            disabled={uploadingPhotos.has(key)}
+                                                                            className="bg-[#2d3a8c] hover:bg-[#4f5bd5] text-white"
+                                                                        >
+                                                                            {uploadingPhotos.has(key) ? (
+                                                                                <div className="w-4 h-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                                                                            ) : (
+                                                                                <Upload className="w-4 h-4" />
+                                                                            )}
+                                                                        </Button>
+                                                                    )}
+                                                                </div>
+                                                            );
+                                                        })()}
+
+                                                        {/* Photo count */}
+                                                        <div className="text-xs text-gray-500">
+                                                            {(() => {
+                                                                const key = `${student.id}-${capaian.id}`;
+                                                                const currentPhotos = (existingPhotos.get(key) || []).length;
+                                                                const newPhotos = photoState.get(key) || [];
+                                                                return `${currentPhotos + newPhotos.length}/3 foto`;
+                                                            })()}
+                                                        </div>
+                                                    </div>
+                                                </TableCell>
                                             </TableRow>
                                             
                                         ));
@@ -522,7 +806,7 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
 
                                     {!selectedSemester || !selectedKelas ? (
                                                 <TableRow>
-                                                    <TableCell colSpan={6} className="text-center py-16">
+                                                    <TableCell colSpan={7} className="text-center py-16">
                                                         <div className="flex flex-col items-center space-y-4">
                                                             <div className="w-16 h-16 bg-[#e6e9f5] rounded-full flex items-center justify-center">
                                                                 <BookOpenCheck className="w-8 h-8 text-[#4f5bd5]" />
@@ -540,7 +824,7 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
                                                 </TableRow>
                                             ) : students.length === 0 ? (
                                                 <TableRow>
-                                                    <TableCell colSpan={6} className="text-center py-16">
+                                                    <TableCell colSpan={7} className="text-center py-16">
                                                         <div className="flex flex-col items-center space-y-4">
                                                             <div className="w-16 h-16 bg-[#e6e9f5] rounded-full flex items-center justify-center">
                                                                 <BookOpenCheck className="w-8 h-8 text-[#4f5bd5]" />
@@ -558,7 +842,7 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
                                                 </TableRow>
                                             ) : sub_capaians.length === 0 ? (
                                                  <TableRow>
-                                                    <TableCell colSpan={6} className="text-center py-16">
+                                                    <TableCell colSpan={7} className="text-center py-16">
                                                         <div className="flex flex-col items-center space-y-4">
                                                             <div className="w-16 h-16 bg-[#e6e9f5] rounded-full flex items-center justify-center">
                                                                 <BookOpenCheck className="w-8 h-8 text-[#4f5bd5]" />
