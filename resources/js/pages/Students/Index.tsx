@@ -4,7 +4,8 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/h
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { Megaphone, Upload, FileText, AlertTriangle, Info } from 'lucide-react';
+import { Megaphone, Upload, FileText, AlertTriangle, Info, Plus, GraduationCap, Users } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     Table,
     TableBody,
@@ -154,161 +155,224 @@ export default function Index({students, kelas, selected_kelas}: PageProps) {
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Identitas siswa" />
-            <div className='flex items-center m-4 space-x-6'>
-                <div className='flex items-center space-x-2'>
-                    <Label>Pilih Kelas</Label>
-                    <Select
-                        value={selected_kelas || ""}
-                        onValueChange={(value) => {
-                            router.get(route("students.index"), { id_kelas: value });
-                        }}
-                    >
-                        <SelectTrigger className="w-[140px]">
-                            <SelectValue placeholder="Pilih Kelas" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectGroup>
-                                <SelectLabel>Pilih Kelas</SelectLabel>
-                                {kelas.map((data) => (
-                                    <SelectItem key={data.id} value={String(data.id)}>
-                                        {`${data.nama_kelas}-${data.sub_kelas}`}
-                                    </SelectItem>
+            <Head title="Identitas Siswa" />
+            <div className='p-6 bg-[#f5f6fa] min-h-screen'>
+                {/* Header */}
+                <div className="mb-8">
+                    <h1 className="text-3xl font-bold text-[#2d3a8c] mb-2">Identitas Siswa</h1>
+                    <p className="text-[#5a5a89]">Kelola data siswa dan informasi identitas sekolah</p>
+                </div>
+
+                {/* Filters and Actions */}
+                <Card className="bg-white border-[#e6e9f5] shadow-lg rounded-lg p-6 mb-6">
+                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                        {/* Filters */}
+                        <div className="flex flex-col sm:flex-row gap-4">
+                            <div className="flex items-center space-x-3 w-60">
+                                <Label htmlFor="class-select" className="text-base font-semibold text-[#2d3a8c] whitespace-nowrap flex items-center gap-2">
+                                    Kelas
+                                </Label>
+                                <Select
+                                    value={selected_kelas || ""}
+                                    onValueChange={(value) => {
+                                        router.get(route("students.index"), { id_kelas: value });
+                                    }}
+                                >
+                                    <SelectTrigger className="w-[200px] h-11 border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]">
+                                        <SelectValue placeholder="Pilih Kelas" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectGroup>
+                                            <SelectLabel>Pilih Kelas</SelectLabel>
+                                            {kelas.map((data) => (
+                                                <SelectItem key={data.id} value={String(data.id)}>
+                                                    {`${data.nama_kelas}-${data.sub_kelas}`}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectGroup>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
+
+                        {/* Actions */}
+                        <div className="flex flex-col sm:flex-row gap-3">
+                            <form onSubmit={handleSubmit} className='flex items-center space-x-2'>
+                                <div className="flex items-center space-x-2">
+                                    <Input
+                                        id="students-file"
+                                        type="file"
+                                        accept='.xlsx,.xls,.csv'
+                                        onChange={(e) =>
+                                            setData("file", e.target.files ? e.target.files[0] : null)
+                                        }
+                                        className="h-11 border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]"
+                                    />
+                                    <Button
+                                        type="submit"
+                                        disabled={processing || !data.file}
+                                        className="bg-[#2d3a8c] hover:bg-[#4f5bd5] h-11 px-6 font-semibold flex items-center gap-2"
+                                    >
+                                        <Upload className="w-4 h-4" />
+                                        {processing ? 'Processing...' : 'Import Excel'}
+                                    </Button>
+                                    <HoverCard>
+                                        <HoverCardTrigger asChild>
+                                            <AlertTriangle className="h-5 w-5 text-orange-500 cursor-pointer" />
+                                        </HoverCardTrigger>
+                                        <HoverCardContent className="w-96" align="end">
+                                            <div className="space-y-3">
+                                                <div className="flex items-center space-x-2">
+                                                    <Info className="h-4 w-4 text-blue-500" />
+                                                    <h4 className="text-sm font-semibold">Format File Excel yang Diperlukan</h4>
+                                                </div>
+
+                                                <div>
+                                                    <p className="font-semibold text-sm mb-2 text-red-600">Kolom yang wajib diisi:</p>
+                                                    <ul className="list-disc list-inside space-y-1 text-xs">
+                                                        <li><strong>nama_siswa</strong> - Nama lengkap siswa</li>
+                                                        <li><strong>id_kelas</strong> - ID kelas harus ada di database (dapat dilihat dari tabel menu data kelas)</li>
+                                                        <li><strong>nisn</strong> - Nomor Induk Siswa Nasional</li>
+                                                        <li><strong>tempat_lahir</strong> - Tempat lahir</li>
+                                                        <li><strong>tanggal_lahir</strong> - Tanggal lahir (format: DD/MM/YYYY atau DD-MM-YYYY)</li>
+                                                    </ul>
+                                                </div>
+
+                                                <div>
+                                                    <p className="font-semibold text-sm mb-2 text-gray-600">Kolom opsional:</p>
+                                                    <ul className="list-disc list-inside space-y-1 text-xs">
+                                                        <li><strong>tinggi</strong> - Tinggi badan</li>
+                                                        <li><strong>berat</strong> - Berat badan</li>
+                                                        <li><strong>panggilan</strong> - Nama panggilan</li>
+                                                        <li><strong>jenis_kelamin</strong> - (Laki-laki/Perempuan)</li>
+                                                        <li><strong>agama</strong> - Agama</li>
+                                                        <li><strong>anak_ke</strong> - Anak ke berapa</li>
+                                                        <li><strong>nama_ayah</strong> - Nama ayah</li>
+                                                        <li><strong>nama_ibu</strong> - Nama ibu</li>
+                                                        <li><strong>alamat</strong> - Alamat</li>
+                                                    </ul>
+                                                </div>
+
+                                                <div className="pt-2 border-t">
+                                                    <p className="text-xs text-gray-500">
+                                                        <strong>Catatan:</strong> Pastikan semua kolom wajib diisi dan tidak ada baris kosong. Format file yang diterima: .xlsx, .xls, .csv
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </HoverCardContent>
+                                    </HoverCard>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </Card>
+
+                {/* Students Table */}
+                <Card className="bg-white border-[#e6e9f5] shadow-lg rounded-lg overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <Table>
+                            <TableHeader className="bg-gradient-to-r from-[#2d3a8c] to-[#4f5bd5]">
+                                <TableRow className="hover:bg-transparent">
+                                    <TableHead className='text-white font-bold border-r border-white/20'>Nama</TableHead>
+                                    <TableHead className='text-white font-bold border-r border-white/20'>Kelas</TableHead>
+                                    <TableHead className='text-white font-bold border-r border-white/20'>Fase</TableHead>
+                                    <TableHead className='text-white font-bold border-r border-white/20'>Panggilan</TableHead>
+                                    <TableHead className='text-white font-bold border-r border-white/20'>NISN</TableHead>
+                                    <TableHead className='text-white font-bold border-r border-white/20'>Jenis Kelamin</TableHead>
+                                    <TableHead className='text-white font-bold border-r border-white/20'>Tempat Tanggal Lahir</TableHead>
+                                    <TableHead className='text-white font-bold text-center'>Aksi</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {students.map((student, index) => (
+                                    <TableRow
+                                        key={student.id}
+                                        className={ (index + 1) % 2 === 0
+                                            ? `bg-gray-50 hover:bg-[#e6e9f5] transition-colors`
+                                            : `bg-white hover:bg-[#e6e9f5] transition-colors`
+                                        }
+                                    >
+                                        <TableCell className="font-medium text-[#2d3a8c] border-r border-[#e6e9f5]">
+                                            <div className="flex items-center space-x-3">
+                                                <div className="w-8 h-8 bg-[#e6e9f5] rounded-full flex items-center justify-center">
+                                                    <span className="text-sm font-bold text-[#4f5bd5]">
+                                                        {student.nama_siswa.charAt(0).toUpperCase()}
+                                                    </span>
+                                                </div>
+                                                <span>{student.nama_siswa}</span>
+                                            </div>
+                                        </TableCell>
+                                        <TableCell className="border-r border-[#e6e9f5]">
+                                            <div className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-[#e6e9f5] text-[#2d3a8c]">
+                                                {`${student.class_room.nama_kelas}-${student.class_room.sub_kelas}`}
+                                            </div>
+                                        </TableCell>
+                                        <TableCell className="border-r border-[#e6e9f5]">
+                                            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                A
+                                            </span>
+                                        </TableCell>
+                                        <TableCell className="border-r border-[#e6e9f5]">{student.panggilan}</TableCell>
+                                        <TableCell className="border-r border-[#e6e9f5] text-sm">{student.nisn}</TableCell>
+                                        <TableCell className="border-r border-[#e6e9f5]">
+                                            <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${
+                                                student.jenis_kelamin === 'Laki-laki'
+                                                    ? 'bg-blue-100 text-blue-800'
+                                                    : 'bg-pink-100 text-pink-800'
+                                            }`}>
+                                                {student.jenis_kelamin}
+                                            </span>
+                                        </TableCell>
+                                        <TableCell className="border-r border-[#e6e9f5] text-sm">
+                                            {`${student.tempat_lahir}, ${student.tanggal_lahir}`}
+                                        </TableCell>
+                                        <TableCell className="text-center">
+                                            <div className="flex items-center justify-center space-x-2">
+                                                <Link href={route('students.edit', student.id)}>
+                                                    <Button
+                                                        size="sm"
+                                                        className="bg-[#2d3a8c] hover:bg-[#4f5bd5] font-medium"
+                                                    >
+                                                        Edit
+                                                    </Button>
+                                                </Link>
+                                                <Button
+                                                    size="sm"
+                                                    variant="destructive"
+                                                    disabled={processing}
+                                                    onClick={() => handleDelete(student.id, student.nama_siswa)}
+                                                    className="bg-red-500 hover:bg-red-600 font-medium"
+                                                >
+                                                    Hapus
+                                                </Button>
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
                                 ))}
-                            </SelectGroup>
-                        </SelectContent>
-                    </Select>
-                </div>
-                <div className="">
-                    <form onSubmit={handleSubmit} className='flex space-x-2 items-center'>
-                        <Label htmlFor="picture">Input Data Siswa</Label>
-                        <div className="flex items-center space-x-2">
-                            <Input
-                                id="students-file"
-                                type="file"
-                                accept='.xlsx,.xls,.csv'
-                                onChange={(e) =>
-                                    setData("file", e.target.files ? e.target.files[0] : null)
-                                }
-                            />
-                            <Button type="submit" disabled={processing || !data.file}>
-                                {processing ? (
-                                    <>
-                                        Processing...
-                                    </>
-                                ) : (
-                                    <>
-                                        Upload
-                                    </>
-                                )}
-                            </Button>
-                            <HoverCard>
-                                <HoverCardTrigger asChild>
-                                    <AlertTriangle className="h-4 w-4 text-orange-500" />
-                                </HoverCardTrigger>
-                                <HoverCardContent className="w-96" align="end">
-                                    <div className="space-y-3">
-                                        <div className="flex items-center space-x-2">
-                                            <Info className="h-4 w-4 text-blue-500" />
-                                            <h4 className="text-sm font-semibold">Format File Excel yang Diperlukan</h4>
-                                        </div>
-
-                                        <div>
-                                            <p className="font-semibold text-sm mb-2 text-red-600">Kolom yang wajib diisi:</p>
-                                            <ul className="list-disc list-inside space-y-1 text-xs">
-                                                <li><strong>nama_siswa</strong> - Nama lengkap siswa</li>
-                                                <li><strong>id_kelas</strong> - ID kelas harus ada di database (dapat dilihat dari tabel menu data kelas)</li>
-                                                <li><strong>nisn</strong> - Nomor Induk Siswa Nasional</li>
-                                                <li><strong>tempat_lahir</strong> - Tempat lahir</li>
-                                                <li><strong>tanggal_lahir</strong> - Tanggal lahir (format: DD/MM/YYYY atau DD-MM-YYYY)</li>
-                                            </ul>
-                                        </div>
-
-                                        <div>
-                                            <p className="font-semibold text-sm mb-2 text-gray-600">Kolom opsional:</p>
-                                            <ul className="list-disc list-inside space-y-1 text-xs">
-                                                <li><strong>tinggi</strong> - Tinggi badan</li>
-                                                <li><strong>berat</strong> - Berat badan</li>
-                                                <li><strong>panggilan</strong> - Nama panggilan</li>
-                                                <li><strong>jenis_kelamin</strong> - (Laki-laki/Perempuan)</li>
-                                                <li><strong>agama</strong> - Agama</li>
-                                                <li><strong>anak_ke</strong> - Anak ke berapa</li>
-                                                <li><strong>nama_ayah</strong> - Nama ayah</li>
-                                                <li><strong>nama_ibu</strong> - Nama ibu</li>
-                                                <li><strong>alamat</strong> - Alamat</li>
-                                            </ul>
-                                        </div>
-
-                                        <div className="pt-2 border-t">
-                                            <p className="text-xs text-gray-500">
-                                                <strong>Catatan:</strong> Pastikan semua kolom wajib diisi dan tidak ada baris kosong. Format file yang diterima: .xlsx, .xls, .csv
-                                            </p>
-                                        </div>
-                                    </div>
-                                </HoverCardContent>
-                            </HoverCard>
-                        </div>
-                    </form>
-                    {data.file && (
-                        <div className="mt-2 text-sm text-gray-600 flex items-center">
-                            <FileText className="w-4 h-4 mr-1" />
-                            {data.file.name} ({(data.file.size / 1024 / 1024).toFixed(2)} MB)
-                        </div>
-                    )}
-                </div>
+                                {students.length === 0 && (
+                                        <TableRow>
+                                            <TableCell colSpan={9} className="text-center py-16">
+                                                <div className="flex flex-col items-center space-y-4">
+                                                    <div className="w-16 h-16 bg-[#e6e9f5] rounded-full flex items-center justify-center">
+                                                        <Users className="w-8 h-8 text-[#4f5bd5]" />
+                                                    </div>
+                                                    <div>
+                                                        <div className="text-[#2d3a8c] font-semibold text-lg mb-1">
+                                                            Belum ada data siswa
+                                                        </div>
+                                                        <div className="text-[#5a5a89] text-sm">
+                                                            Pilih kelas terlebih dahulu untuk melihat data atau import siswa baru
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </Card>
             </div>
-            
-            <div className='m-4'>
-                <Table>
-                    <TableCaption>Daftar siswa</TableCaption>
-                    <TableHeader>
-                        <TableRow className='bg-gray-300 hover:bg-gray-300'>
-                            <TableHead className='font-bold'>Nama </TableHead>
-                            <TableHead className='font-bold'>Kelas</TableHead>
-                            <TableHead className='font-bold'>Fase</TableHead>
-                            {/* <TableHead className='font-bold'>Tinggi</TableHead> */}
-                            {/* <TableHead className='font-bold'>Berat</TableHead> */}
-                            <TableHead className='font-bold'>Panggilan</TableHead>
-                            <TableHead className='font-bold'>NISN</TableHead>
-                            <TableHead className='font-bold'>Jenis Kelamin</TableHead>
-                            <TableHead className='font-bold'>Tempat Tangal Lahir</TableHead>
-                            {/* <TableHead className='font-bold'>Agama</TableHead> */}
-                            {/* <TableHead className='font-bold'>Anak Ke</TableHead> */}
-                            {/* <TableHead className='font-bold'>Nama Ayah</TableHead> */}
-                            {/* <TableHead className='font-bold'>Nama Ibu</TableHead> */}
-                            {/* <TableHead className='font-bold'>Alamat</TableHead> */}
-                            <TableHead className="font-bold text-center">Action</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {students.map((student, index) => (
-                            <TableRow className={ (index + 1) % 2 === 0 ? `bg-gray-100 hover:bg-gray-200` : `bg-white hover:bg-gray-200` }key={student.id}>
-                                <TableCell>{student.nama_siswa}</TableCell>
-                                <TableCell className=''>{`${student.class_room.nama_kelas}-${student.class_room.sub_kelas}`}</TableCell>
-                                <TableCell className=''>A</TableCell>
-                                {/* <TableCell>{student.tinggi}</TableCell> */}
-                                {/* <TableCell>{student.berat}</TableCell> */}
-                                <TableCell>{student.panggilan}</TableCell>
-                                <TableCell>{student.nisn}</TableCell>
-                                <TableCell>{student.jenis_kelamin}</TableCell>
-                                <TableCell>{`${student.tempat_lahir}, ${student.tanggal_lahir}`}</TableCell>
-                                {/* <TableCell>{student.agama}</TableCell> */}
-                                {/* <TableCell>{student.anak_ke}</TableCell> */}
-                                {/* <TableCell>{student.nama_ayah}</TableCell> */}
-                                {/* <TableCell>{student.nama_ibu}</TableCell> */}
-                                {/* <TableCell>{student.alamat}</TableCell> */}
-                                <TableCell className="text-center space-x-2">
-                                    <Link href={route('students.edit', student.id)}><Button className="bg-blue-600 hover:bg-blue-700">Edit</Button></Link>
-                                    <Button disabled={processing} onClick={() => handleDelete(student.id, student.nama_siswa)} className="bg-red-500 hover:bg-red-700">Hapus</Button>
-                                </TableCell>
-                            </TableRow>
-                        ))}
-                        
-                    </TableBody>
-                </Table>
-
-            </div>
-
         </AppLayout>
     );
 }
