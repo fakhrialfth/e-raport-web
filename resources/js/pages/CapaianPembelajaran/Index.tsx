@@ -17,6 +17,9 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table"
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { BookOpen, Plus, Upload, Edit, Trash2, List, ClipboardList } from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -115,181 +118,225 @@ export default function Index({ capaianPembelajaran, semesters, kelas, selected_
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Capaian Pembelajaran" />
-
-            <div className='flex items-center space-x-6 m-4'>
-                <div className='flex items-center space-x-4'>
-                    <div className='flex items-center space-x-2'>
-                        <Label>Pilih Semester</Label>
-                        <Select
-                            value={selected_semester || undefined}
-                            onValueChange={(value) => {
-                                router.get(route("capaian-pembelajaran.index"), { semester_id: value, kelas_id: selected_kelas });
-                            }}
-                        >
-                            <SelectTrigger className="w-[200px]">
-                                <SelectValue placeholder="Pilih Semester" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectGroup>
-                                    <SelectLabel>Pilih Semester</SelectLabel>
-                                    {semesters.map((semester) => (
-                                        <SelectItem key={semester.id} value={String(semester.id)}>
-                                            {semester.nama_semester}
-                                        </SelectItem>
-                                    ))}
-                                </SelectGroup>
-                            </SelectContent>
-                        </Select>
-                    </div>
-
-                    {selected_semester && (
-                        <div className='flex items-center space-x-2'>
-                            <Label>Pilih Kelas</Label>
-                            <Select
-                                value={selected_kelas || undefined}
-                                onValueChange={(value) => {
-                                    const kelasId = value === "all" ? null : value;
-                                    router.get(route("capaian-pembelajaran.index"), { semester_id: selected_semester, kelas_id: kelasId });
-                                }}
-                            >
-                                <SelectTrigger className="w-[200px]">
-                                    <SelectValue placeholder="Semua Kelas" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectGroup>
-                                        <SelectLabel>Kelas</SelectLabel>
-                                        <SelectItem value="all">Semua Kelas</SelectItem>
-                                        {kelas.map((kls) => (
-                                            <SelectItem key={kls.id} value={String(kls.id)}>
-                                                {`${kls.nama_kelas}-${kls.sub_kelas}`}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectGroup>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                    )}
+            <div className='p-6 bg-[#f5f6fa] min-h-screen'>
+                {/* Header */}
+                <div className="mb-8">
+                    <h1 className="text-3xl font-bold text-[#2d3a8c] mb-2">Capaian Pembelajaran</h1>
+                    <p className="text-[#5a5a89]">Kelola capaian pembelajaran dan sub capaian untuk kurikulum</p>
                 </div>
 
-                {selected_semester && (
-                    <div className="flex space-x-2">
-                        <div className="">
-                            <Link href={route('capaian-pembelajaran.create', { semester_id: selected_semester, kelas_id: selected_kelas === "all" ? null : selected_kelas })}>
-                                <Button>Buat Capaian Pembelajaran</Button>
-                            </Link>
+                {/* Filters and Actions */}
+                <Card className="bg-white border-[#e6e9f5] shadow-lg rounded-lg p-6 mb-6">
+                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                        {/* Filters */}
+                        <div className="flex flex-col sm:flex-row gap-4">
+                            <div className="flex items-center space-x-3 w-60">
+                                <Label htmlFor="semester-select" className="text-base font-semibold text-[#2d3a8c] whitespace-nowrap flex items-center gap-2">
+                                    Semester
+                                </Label>
+                                <Select
+                                    value={selected_semester || undefined}
+                                    onValueChange={(value) => {
+                                        router.get(route("capaian-pembelajaran.index"), { semester_id: value, kelas_id: selected_kelas });
+                                    }}
+                                >
+                                    <SelectTrigger className="w-[200px] h-11 border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]">
+                                        <SelectValue placeholder="Pilih Semester" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectGroup>
+                                            <SelectLabel>Pilih Semester</SelectLabel>
+                                            {semesters.map((semester) => (
+                                                <SelectItem key={semester.id} value={String(semester.id)}>
+                                                    {semester.nama_semester}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectGroup>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            <div className="flex items-center space-x-3 w-60">
+                                <Label htmlFor="kelas-select" className="text-base font-semibold text-[#2d3a8c] whitespace-nowrap flex items-center gap-2">
+                                    Kelas
+                                </Label>
+                                <Select
+                                    value={selected_kelas || undefined}
+                                    onValueChange={(value) => {
+                                        const kelasId = value === "all" ? null : value;
+                                        router.get(route("capaian-pembelajaran.index"), { semester_id: selected_semester, kelas_id: kelasId });
+                                    }}
+                                >
+                                    <SelectTrigger className="w-[200px] h-11 border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]">
+                                        <SelectValue placeholder="Semua Kelas" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectGroup>
+                                            <SelectLabel>Kelas</SelectLabel>
+                                            <SelectItem value="all">Semua Kelas</SelectItem>
+                                            {kelas.map((kls) => (
+                                                <SelectItem key={kls.id} value={String(kls.id)}>
+                                                    {`${kls.nama_kelas}-${kls.sub_kelas}`}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectGroup>
+                                    </SelectContent>
+                                </Select>
+                            </div>
                         </div>
-                        <div className="">
-                            <form onSubmit={handleImportSubmit} className='flex space-x-2 items-center'>
-                                <Label htmlFor="import-file">Import Excel</Label>
-                                <Input
-                                    id="import-file"
-                                    type="file"
-                                    accept='.xlsx,.xls,.csv'
-                                    onChange={(e) =>
-                                        setData("file", e.target.files ? e.target.files[0] : null)
-                                    }
-                                />
-                                <Button type="submit" disabled={processing} variant="outline">
-                                    {processing ? 'Mengimport...' : 'Upload'}
+
+                        {/* Actions */}
+                        <div className="flex flex-col sm:flex-row gap-3">
+                            <Link href={route('capaian-pembelajaran.create', { semester_id: selected_semester, kelas_id: selected_kelas === "all" ? null : selected_kelas })}>
+                                <Button className="bg-[#2d3a8c] hover:bg-[#4f5bd5] h-11 px-6 font-semibold flex items-center gap-2">
+                                    <Plus className="w-4 h-4" />
+                                    Buat Capaian
                                 </Button>
+                            </Link>
+
+                            <form onSubmit={handleImportSubmit} className='flex items-center space-x-2'>
+                                <div className="flex items-center space-x-2">
+                                    <Input
+                                        id="import-file"
+                                        type="file"
+                                        accept='.xlsx,.xls,.csv'
+                                        onChange={(e) =>
+                                            setData("file", e.target.files ? e.target.files[0] : null)
+                                        }
+                                        className="h-11 border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]"
+                                    />
+                                    <Button
+                                        type="submit"
+                                        disabled={processing}
+                                        variant="outline"
+                                        className="h-11 border-[#e6e9f5] text-[#2d3a8c] hover:bg-[#e6e9f5] font-semibold flex items-center gap-2"
+                                    >
+                                        <Upload className="w-4 h-4" />
+                                        {processing ? 'Mengimport...' : 'Import Excel'}
+                                    </Button>
+                                </div>
                             </form>
                         </div>
                     </div>
-                )}
-            </div>
+                </Card>
 
-            <div className='m-4'>
-                <Table>
-                    <TableCaption>Daftar Capaian Pembelajaran</TableCaption>
-                    <TableHeader>
-                        <TableRow className='bg-gray-300 hover:bg-gray-300'>
-                            <TableHead className='font-bold w-16'>No</TableHead>
-                            <TableHead className='font-bold w-20'>Capaian Pembelajaran</TableHead>
-                            <TableHead className='font-bold w-20'>Kelas</TableHead>
-                            <TableHead className='font-bold min-w-64'>Sub Capaian Pembelajaran</TableHead>
-                            <TableHead className="font-bold text-center w-20">Action</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {capaianPembelajaran.map((cp, index) => (
-                            <TableRow className={ (index + 1) % 2 === 0 ? `bg-gray-100 hover:bg-gray-200` : `bg-white hover:bg-gray-200` } key={cp.id}>
-                                <TableCell className="align-top pt-4">{index + 1}</TableCell>
-                                <TableCell className="align-top pt-4">
-                                    <div className="font-medium text-gray-900">{cp.nama_capaian}</div>
-                                </TableCell>
-                                <TableCell className="align-top pt-4">
-                                    <div className="text-sm">
-                                        {cp.class_room ? (
-                                            <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                                {cp.class_room.nama_kelas}-{cp.class_room.sub_kelas}
-                                            </span>
-                                        ) : (
-                                            <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                                                Umum
-                                            </span>
-                                        )}
-                                    </div>
-                                </TableCell>
-                                <TableCell>
-                                    {cp.sub_capaian_pembelajaran && cp.sub_capaian_pembelajaran.length > 0 ? (
-                                        <div className="space-y-1 max-h-32 overflow-y-auto">
-                                            {cp.sub_capaian_pembelajaran.map((sub, subIndex) => (
-                                                <div key={sub.id} className="flex space-x-2">
-                                                    <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-1 rounded-full">
-                                                        {subIndex + 1}
-                                                    </span>
-                                                    <span className="text-sm text-gray-700 whitespace-normal leading-relaxed">
-                                                        {sub.nama_sub_capaian}
-                                                    </span>
+                {/* Table */}
+                <Card className="bg-white border-[#e6e9f5] shadow-lg rounded-lg overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <Table className='table-fixed w-full'>
+                            <TableHeader className="bg-gradient-to-r from-[#2d3a8c] to-[#4f5bd5]">
+                                <TableRow className="hover:bg-transparent">
+                                    <TableHead className='text-white font-bold border-r border-white/20 w-6 text-center'>No</TableHead>
+                                    <TableHead className='text-white font-bold border-r border-white/20 w-36'>Capaian Pembelajaran</TableHead>
+                                    <TableHead className='text-white font-bold border-r border-white/20 w-6 text-center'>Kelas</TableHead>
+                                    <TableHead className='text-white font-bold border-r border-white/20 w-96'>Sub Capaian Pembelajaran</TableHead>
+                                    <TableHead className='text-white font-bold text-center w-12'>Aksi</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {capaianPembelajaran.map((cp, index) => (
+                                    <TableRow
+                                        key={cp.id}
+                                        className={ (index + 1) % 2 === 0
+                                            ? `bg-gray-50 hover:bg-[#e6e9f5] transition-colors`
+                                            : `bg-white hover:bg-[#e6e9f5] transition-colors`
+                                        }
+                                    >
+                                        <TableCell className="border-r border-[#e6e9f5] font-medium text-[#2d3a8c] text-center w-6">
+                                            {index + 1}
+                                        </TableCell>
+                                        <TableCell className="border-r border-[#e6e9f5] align-top pt-4 w-36">
+                                            <div className="font-semibold text-[#2d3a8c] flex items-start gap-2">
+                                                <span className="break-words leading-normal whitespace-normal">{cp.nama_capaian}</span>
+                                            </div>
+                                        </TableCell>
+                                        <TableCell className="border-r border-[#e6e9f5] align-top pt-4 w-6">
+                                            <div className="text-sm text-center">
+                                                {cp.class_room ? (
+                                                    <Badge variant="secondary" className="bg-[#e6e9f5] text-[#2d3a8c] hover:bg-[#d4d8f0]">
+                                                        {cp.class_room.nama_kelas}-{cp.class_room.sub_kelas}
+                                                    </Badge>
+                                                ) : (
+                                                    <Badge variant="outline" className="border-[#e6e9f5] text-[#5a5a89]">
+                                                        <BookOpen className="w-3 h-3 mr-1" />
+                                                        Umum
+                                                    </Badge>
+                                                )}
+                                            </div>
+                                        </TableCell>
+                                        <TableCell className="border-r border-[#e6e9f5] w-96">
+                                            {cp.sub_capaian_pembelajaran && cp.sub_capaian_pembelajaran.length > 0 ? (
+                                                <div className="space-y-2 max-h-40 overflow-y-auto pr-2">
+                                                    {cp.sub_capaian_pembelajaran.map((sub, subIndex) => (
+                                                        <div key={sub.id} className="flex items-start space-x-2 group">
+                                                            <span className="inline-flex items-center justify-center w-6 h-6 text-xs font-bold text-white bg-[#4f5bd5] rounded-full flex-shrink-0 mt-0.5">
+                                                                {subIndex + 1}
+                                                            </span>
+                                                            <span className="text-sm text-gray-700 leading-relaxed flex-1 group-hover:text-[#2d3a8c] transition-colors break-words whitespace-normal ">
+                                                                {sub.nama_sub_capaian}
+                                                            </span>
+                                                        </div>
+                                                    ))}
+                                                    {cp.sub_capaian_pembelajaran.length > 3 && (
+                                                        <div className="text-xs text-[#5a5a89] pt-2 border-t border-[#e6e9f5] flex items-center gap-1">
+                                                            <List className="w-3 h-3" />
+                                                            Total {cp.sub_capaian_pembelajaran.length} sub capaian
+                                                        </div>
+                                                    )}
                                                 </div>
-                                            ))}
-                                            {cp.sub_capaian_pembelajaran.length > 3 && (
-                                                <div className="text-xs text-gray-500 italic pt-1 border-t">
-                                                    Total {cp.sub_capaian_pembelajaran.length} sub capaian
+                                            ) : (
+                                                <div className="flex items-center justify-center h-16">
+                                                    <div className="text-center">
+                                                        <List className="w-8 h-8 text-[#e6e9f5] mx-auto mb-1" />
+                                                        <span className="text-[#5a5a89] text-sm">Belum ada sub capaian</span>
+                                                    </div>
                                                 </div>
                                             )}
-                                        </div>
-                                    ) : (
-                                        <div className="flex items-center justify-center h-12">
-                                            <span className="text-gray-400 text-sm italic">Belum ada sub capaian</span>
-                                        </div>
-                                    )}
-                                </TableCell>
-                                <TableCell className="text-center space-x-2 align-top pt-4">
-                                    <div className="flex flex-col space-y-2">
-                                        <Link href={route('capaian-pembelajaran.edit', cp.id)}>
-                                            <Button size="sm" className="bg-blue-600 hover:bg-blue-700 w-full">
-                                                Edit
-                                            </Button>
-                                        </Link>
-                                        <Button
-                                            onClick={() => handleDelete(cp.id, cp.nama_capaian)}
-                                            size="sm"
-                                            className="bg-red-500 hover:bg-red-700 w-full"
-                                        >
-                                            Hapus
-                                        </Button>
-                                    </div>
-                                </TableCell>
-                            </TableRow>
-                        ))}
-                        {capaianPembelajaran.length === 0 && (
-                            <TableRow>
-                                <TableCell colSpan={5} className="text-center py-12">
-                                    <div className="flex flex-col items-center space-y-2">
-                                        <div className="text-gray-400 text-lg">📋</div>
-                                        <div className="text-gray-600 font-medium">
-                                            Belum ada data capaian pembelajaran untuk filter yang dipilih
-                                        </div>
-                                        <div className="text-gray-400 text-sm">
-                                            Pilih semester terlebih dahulu untuk melihat data
-                                        </div>
-                                    </div>
-                                </TableCell>
-                            </TableRow>
-                        )}
-                    </TableBody>
-                 </Table>
+                                        </TableCell>
+                                        <TableCell className="text-center align-top pt-4 w-12">
+                                            <div className="flex flex-col gap-2">
+                                                <Link href={route('capaian-pembelajaran.edit', cp.id)}>
+                                                    <Button size="sm" className="bg-[#2d3a8c] hover:bg-[#4f5bd5] w-full font-medium">
+                                                        <Edit className="w-3 h-3 mr-1" />
+                                                        Edit
+                                                    </Button>
+                                                </Link>
+                                                <Button
+                                                    onClick={() => handleDelete(cp.id, cp.nama_capaian)}
+                                                    size="sm"
+                                                    variant="destructive"
+                                                    className="bg-red-500 hover:bg-red-600 w-full font-medium"
+                                                >
+                                                    <Trash2 className="w-3 h-3 mr-1" />
+                                                    Hapus
+                                                </Button>
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                                {capaianPembelajaran.length === 0 && (
+                                    <TableRow>
+                                        <TableCell colSpan={5} className="text-center py-16">
+                                            <div className="flex flex-col items-center space-y-4">
+                                                <div className="w-16 h-16 bg-[#e6e9f5] rounded-full flex items-center justify-center">
+                                                    <ClipboardList className="w-8 h-8 text-[#4f5bd5]" />
+                                                </div>
+                                                <div>
+                                                    <div className="text-[#2d3a8c] font-semibold text-lg mb-1">
+                                                        Belum ada data capaian pembelajaran
+                                                    </div>
+                                                    <div className="text-[#5a5a89] text-sm">
+                                                        Pilih semester terlebih dahulu untuk melihat data atau buat capaian pembelajaran baru
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </Card>
             </div>
         </AppLayout>
     );

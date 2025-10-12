@@ -7,7 +7,8 @@ import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { router } from '@inertiajs/react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Calendar, GraduationCap, Target, Plus, Trash2, BookOpen, Save, List } from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -94,103 +95,214 @@ export default function Create({ semesters, kelas, selected_semester, selected_k
         }
     }, [flash, errors]);
 
-    return (
+  return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Buat Capaian Pembelajaran" />
+            <div className='p-6 bg-[#f5f6fa] min-h-screen'>
+                {/* Header */}
+                <div className="mb-8">
+                    <h1 className="text-3xl font-bold text-[#2d3a8c] mb-2">Buat Capaian Pembelajaran</h1>
+                    <p className="text-[#5a5a89]">Tambahkan capaian pembelajaran dan sub capaian untuk kurikulum</p>
+                </div>
 
-            <div className='w-8/12 p-4'>
-                <form onSubmit={handleSubmit} className='space-y-4'>
-                    <div className='gap-1.5'>
-                        <Label htmlFor="semester_id" required>Semester</Label>
-                        <Select
-                            value={data.semester_id}
-                            onValueChange={(value) => setData('semester_id', value)}
-                        >
-                            <SelectTrigger>
-                                <SelectValue placeholder="Pilih Semester" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectGroup>
-                                    <SelectLabel>Semester</SelectLabel>
-                                    {semesters.map((semester) => (
-                                        <SelectItem key={semester.id} value={String(semester.id)}>
-                                            {semester.nama_semester}
-                                        </SelectItem>
-                                    ))}
-                                </SelectGroup>
-                            </SelectContent>
-                        </Select>
-                    </div>
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    {/* Preview Card */}
+                    {/* <div className="lg:col-span-1">
+                        <Card className="bg-white border-[#e6e9f5] shadow-lg overflow-hidden">
+                            <CardHeader className="bg-gradient-to-r from-[#2d3a8c] to-[#4f5bd5] text-white">
+                                <CardTitle className="flex items-center gap-2">
+                                    <BookOpen className="w-5 h-5" />
+                                    Preview
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent className="p-6 space-y-4">
+                                <div className="space-y-3">
+                                    <div className="flex items-center gap-3 text-sm text-[#5a5a89]">
+                                        <Calendar className="w-4 h-4 text-[#4f5bd5]" />
+                                        <span>Semester: {semesters.find(s => s.id === Number(data.semester_id))?.nama_semester || 'Belum dipilih'}</span>
+                                    </div>
 
-                    <div className='gap-1.5'>
-                        <Label htmlFor="kelas_id">Kelas</Label>
-                        <Select
-                            value={data.kelas_id}
-                            onValueChange={(value) => setData('kelas_id', value)}
-                        >
-                            <SelectTrigger>
-                                <SelectValue placeholder="Pilih Kelas (Opsional)" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectGroup>
-                                    <SelectLabel>Kelas</SelectLabel>
-                                    {kelas.map((kls) => (
-                                        <SelectItem key={kls.id} value={String(kls.id)}>
-                                            {`${kls.nama_kelas}-${kls.sub_kelas}`}
-                                        </SelectItem>
-                                    ))}
-                                </SelectGroup>
-                            </SelectContent>
-                        </Select>
-                    </div>
+                                    <div className="flex items-center gap-3 text-sm text-[#5a5a89]">
+                                        <GraduationCap className="w-4 h-4 text-[#4f5bd5]" />
+                                        <span>Kelas: {data.kelas_id ?
+                                            kelas.find(k => k.id === Number(data.kelas_id)) ?
+                                                `${kelas.find(k => k.id === Number(data.kelas_id))?.nama_kelas}-${kelas.find(k => k.id === Number(data.kelas_id))?.sub_kelas}` :
+                                                'Belum dipilih' :
+                                            'Umum'}</span>
+                                    </div>
 
-                    <div className='gap-1.5'>
-                        <Label htmlFor="nama_capaian" required>Nama Capaian Pembelajaran</Label>
-                        <Input
-                            placeholder="Masukkan nama capaian pembelajaran"
-                            value={data.nama_capaian}
-                            onChange={(e) => setData('nama_capaian', e.target.value)}
-                        />
-                    </div>
-
-                    <div className='gap-1.5'>
-                        <Label>Sub Capaian Pembelajaran</Label>
-                        <div className='space-y-2'>
-                            {subCapaianInputs.map((subCapaian, index) => (
-                                <div key={index} className='flex items-center space-x-2'>
-                                    <Input
-                                        placeholder={`Masukkan sub capaian pembelajaran ${index + 1}`}
-                                        value={subCapaian}
-                                        onChange={(e) => updateSubCapaianInput(index, e.target.value)}
-                                    />
-                                    {subCapaianInputs.length > 1 && (
-                                        <Button
-                                            type="button"
-                                            onClick={() => removeSubCapaianInput(index)}
-                                            variant="destructive"
-                                            size="sm"
-                                        >
-                                            Hapus
-                                        </Button>
+                                    {data.nama_capaian && (
+                                        <div className="p-4 bg-[#e6e9f5] rounded-lg">
+                                            <div className="flex items-start gap-2">
+                                                <Target className="w-4 h-4 text-[#4f5bd5] mt-0.5 flex-shrink-0" />
+                                                <div>
+                                                    <h4 className="font-semibold text-[#2d3a8c] mb-2">{data.nama_capaian}</h4>
+                                                    {subCapaianInputs.filter(sub => sub.trim()).length > 0 && (
+                                                        <div className="space-y-1">
+                                                            <p className="text-xs text-[#5a5a89] mb-2">Sub Capaian:</p>
+                                                            {subCapaianInputs.filter(sub => sub.trim()).map((sub, index) => (
+                                                                <div key={index} className="flex items-center gap-2">
+                                                                    <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-[#4f5bd5] rounded-full">
+                                                                        {index + 1}
+                                                                    </span>
+                                                                    <span className="text-xs text-gray-700">{sub}</span>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
                                     )}
-                                </div>
-                            ))}
-                            <Button
-                                type="button"
-                                onClick={addSubCapaianInput}
-                                variant="outline"
-                                size="sm"
-                                className="mt-2"
-                            >
-                                + Tambah Sub Capaian
-                            </Button>
-                        </div>
-                    </div>
 
-                    <Button disabled={processing} type="submit" className='w-full mt-7'>
-                        {processing ? 'Menyimpan...' : 'Simpan Capaian Pembelajaran'}
-                    </Button>
-                </form>
+                                    <div className="pt-2">
+                                        <div className="flex items-center gap-2 text-sm text-[#5a5a89]">
+                                            <List className="w-4 h-4 text-[#4f5bd5]" />
+                                            <span>Total Sub Capaian: {subCapaianInputs.filter(sub => sub.trim()).length}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </div> */}
+
+                    {/* Form */}
+                    <div className="lg:col-span-2">
+                        <Card className="bg-white border-[#e6e9f5] shadow-lg">
+                            <CardContent className="p-6">
+                                <form onSubmit={handleSubmit} className="space-y-6">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div className="space-y-2">
+                                            <Label htmlFor="semester_id" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
+                                                Semester *
+                                            </Label>
+                                            <Select
+                                                value={data.semester_id}
+                                                onValueChange={(value) => setData('semester_id', value)}
+                                            >
+                                                <SelectTrigger className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]">
+                                                    <SelectValue placeholder="Pilih Semester" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectGroup>
+                                                        <SelectLabel>Semester</SelectLabel>
+                                                        {semesters.map((semester) => (
+                                                            <SelectItem key={semester.id} value={String(semester.id)}>
+                                                                {semester.nama_semester}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectGroup>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+
+                                        <div className="space-y-2">
+                                            <Label htmlFor="kelas_id" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
+                                                Kelas *
+                                            </Label>
+                                            <Select
+                                                value={data.kelas_id}
+                                                onValueChange={(value) => setData('kelas_id', value)}
+                                            >
+                                                <SelectTrigger className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]">
+                                                    <SelectValue placeholder="Pilih Kelas atau biarkan kosong untuk umum" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectGroup>
+                                                        <SelectLabel>Kelas</SelectLabel>
+                                                        {kelas.map((kls) => (
+                                                            <SelectItem key={kls.id} value={String(kls.id)}>
+                                                                {`${kls.nama_kelas}-${kls.sub_kelas}`}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectGroup>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <Label htmlFor="nama_capaian" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
+                                            Nama Capaian Pembelajaran *
+                                        </Label>
+                                        <Input
+                                            placeholder="Masukkan nama capaian pembelajaran"
+                                            value={data.nama_capaian}
+                                            onChange={(e) => setData('nama_capaian', e.target.value)}
+                                            className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]"
+                                        />
+                                    </div>
+
+                                    <div className="space-y-4">
+                                        <div className="flex items-center justify-between">
+                                            <Label className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
+                                                Sub Capaian Pembelajaran
+                                            </Label>
+                                            <span className="text-sm text-[#5a5a89]">
+                                                {subCapaianInputs.filter(sub => sub.trim()).length} sub capaian
+                                            </span>
+                                        </div>
+
+                                        <div className='space-y-3 p-4 bg-[#f5f6fa] rounded-lg'>
+                                            {subCapaianInputs.map((subCapaian, index) => (
+                                                <div key={index} className='flex items-center gap-3 group'>
+                                                    <div className="flex items-center justify-center w-6 h-6 text-xs font-bold text-white bg-[#4f5bd5] rounded-full flex-shrink-0">
+                                                        {index + 1}
+                                                    </div>
+                                                    <Input
+                                                        placeholder={`Masukkan sub capaian pembelajaran ${index + 1}`}
+                                                        value={subCapaian}
+                                                        onChange={(e) => updateSubCapaianInput(index, e.target.value)}
+                                                        className="flex-1 h-11 border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]"
+                                                    />
+                                                    {subCapaianInputs.length > 1 && (
+                                                        <Button
+                                                            type="button"
+                                                            onClick={() => removeSubCapaianInput(index)}
+                                                            variant="destructive"
+                                                            size="sm"
+                                                            className="opacity-0 group-hover:opacity-100 transition-opacity"
+                                                        >
+                                                            <Trash2 className="w-4 h-4" />
+                                                        </Button>
+                                                    )}
+                                                </div>
+                                            ))}
+
+                                            <Button
+                                                type="button"
+                                                onClick={addSubCapaianInput}
+                                                variant="outline"
+                                                className="w-full h-11 border-[#e6e9f5] text-[#2d3a8c] hover:bg-[#e6e9f5] font-semibold flex items-center gap-2"
+                                            >
+                                                <Plus className="w-4 h-4" />
+                                                Tambah Sub Capaian
+                                            </Button>
+                                        </div>
+                                    </div>
+
+                                    <div className="pt-6 flex justify-end gap-3">
+                                        <Link href={route("capaian-pembelajaran.index")}>
+                                            <Button
+                                                variant="outline"
+                                                className="px-6 py-3 border-[#e6e9f5] text-[#2d3a8c] hover:bg-[#e6e9f5] font-semibold"
+                                            >
+                                                Batal
+                                            </Button>
+                                        </Link>
+                                        <Button
+                                            disabled={processing}
+                                            type="submit"
+                                            className="px-8 py-3 bg-[#2d3a8c] hover:bg-[#4f5bd5] text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-2"
+                                        >
+                                            {processing ? 'Menyimpan...' : 'Simpan Capaian Pembelajaran'}
+                                        </Button>
+                                    </div>
+                                </form>
+                            </CardContent>
+                        </Card>
+                    </div>
+                </div>
             </div>
         </AppLayout>
     );
