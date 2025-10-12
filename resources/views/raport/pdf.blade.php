@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rapor {{ $student->nama_siswa ?? 'Siswa' }} - {{ $semester->nama_semester ?? 'Semester' }}</title>
 <style>
-    body { font-family: "Times New Roman", serif; margin: 40px; line-height: 1.6; }
+    body { font-family: "Times New Roman", serif; margin: 40px; line-height: 1.6; position: relative; }
     h1, h2, h3, h4, h5, h6 { text-align: center; margin: 5px 0; }
     .center { text-align: center; }
     .bold { font-weight: bold; }
@@ -90,6 +90,44 @@
 
 <!-- ================= PAGE 1 ================= -->
 <div>
+    <!-- Pola Dekoratif Halaman 1 -->
+    <!-- Lingkaran besar -->
+    <div style="position: absolute; top: -20px; left: -20px; width: 80px; height: 80px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; top: 50px; right: -30px; width: 100px; height: 100px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+    <div style="position: absolute; bottom: 100px; left: -40px; width: 70px; height: 70px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; bottom: -30px; right: 50px; width: 90px; height: 90px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+
+    <!-- Setengah lingkaran -->
+    <div style="position: absolute; top: 200px; left: -15px; width: 60px; height: 120px; background-color: #f9c5d1; border-radius: 60px 60px 0 0; z-index: -1; opacity: 0.4;"></div>
+    <div style="position: absolute; top: 150px; right: -20px; width: 80px; height: 160px; background-color: #a7d8f0; border-radius: 0 0 40px 40px; z-index: -1; opacity: 0.4;"></div>
+
+    <!-- Lingkaran kecil tambahan -->
+    <div style="position: absolute; top: 120px; left: 10px; width: 40px; height: 40px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
+    <div style="position: absolute; top: 280px; right: 20px; width: 35px; height: 35px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; bottom: 200px; right: -10px; width: 45px; height: 45px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+    <div style="position: absolute; bottom: 60px; left: 15px; width: 38px; height: 38px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+
+    <!-- Oval/Elips -->
+    <div style="position: absolute; top: 80px; left: 5px; width: 30px; height: 50px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+    <div style="position: absolute; bottom: 130px; right: 5px; width: 25px; height: 45px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+
+    <!-- Gelombang air di bagian bawah -->
+    <div style="position: absolute; bottom: -15px; left: 0; width: 100%; height: 40px; z-index: -1; opacity: 0.4;">
+        <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 20px; background-color: #a7d8f0; border-radius: 50% 50% 0 0;"></div>
+        <div style="position: absolute; bottom: 5px; left: 0; width: 100%; height: 15px; background-color: #f9c5d1; border-radius: 50% 50% 0 0; opacity: 0.7;"></div>
+        <div style="position: absolute; bottom: 10px; left: 0; width: 100%; height: 10px; background-color: #fde6a2; border-radius: 50% 50% 0 0; opacity: 0.5;"></div>
+    </div>
+
+    <!-- Gelombang air di bagian atas -->
+    <div style="position: absolute; top: -15px; left: 0; width: 100%; height: 30px; z-index: -1; opacity: 0.3;">
+        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 15px; background-color: #d9c7f1; border-radius: 0 0 50% 50%;"></div>
+        <div style="position: absolute; top: 8px; left: 0; width: 100%; height: 12px; background-color: #a7d8f0; border-radius: 0 0 50% 50%; opacity: 0.7;"></div>
+    </div>
+
+    <!-- Bentuk segitiga (menggunakan border trick) -->
+    <div style="position: absolute; top: 350px; left: -10px; width: 0; height: 0; border-left: 20px solid transparent; border-right: 20px solid transparent; border-bottom: 35px solid #fde6a2; opacity: 0.4; z-index: -1;"></div>
+    <div style="position: absolute; top: 380px; right: -15px; width: 0; height: 0; border-left: 18px solid transparent; border-right: 18px solid transparent; border-bottom: 30px solid #d9c7f1; opacity: 0.4; z-index: -1;"></div>
+
     <h2>PETUNJUK PENGGUNAAN</h2>
     <ol>
         <li>Raport PAUD yang selanjutnya disebut buku Laporan Penilaian Perkembangan Anak (LPPA) Kurikulum Merdeka PAUD dipergunakan selama anak didik mengikuti seluruh program pembelajaran di sekolah <b>NAMATK</b>;</li>
@@ -106,6 +144,50 @@
 
 <!-- ================= PAGE 2 ================= -->
 <div>
+    <!-- Pola Dekoratif Halaman 2 -->
+    <!-- Lingkaran besar -->
+    <div style="position: absolute; top: -25px; right: -25px; width: 85px; height: 85px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; top: 80px; left: -35px; width: 110px; height: 110px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+    <div style="position: absolute; bottom: 150px; right: -45px; width: 75px; height: 75px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; bottom: -25px; left: 40px; width: 95px; height: 95px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+
+    <!-- Setengah lingkaran -->
+    <div style="position: absolute; top: 250px; right: -15px; width: 65px; height: 130px; background-color: #d9c7f1; border-radius: 0 0 32px 32px; z-index: -1; opacity: 0.4;"></div>
+    <div style="position: absolute; top: 180px; left: -20px; width: 85px; height: 170px; background-color: #fde6a2; border-radius: 42px 42px 0 0; z-index: -1; opacity: 0.4;"></div>
+
+    <!-- Lingkaran kecil tambahan -->
+    <div style="position: absolute; top: 30px; left: 15px; width: 42px; height: 42px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
+    <div style="position: absolute; top: 200px; right: 25px; width: 36px; height: 36px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; bottom: 80px; left: 8px; width: 40px; height: 40px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+    <div style="position: absolute; bottom: 200px; right: 12px; width: 38px; height: 38px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+
+    <!-- Bentuk lonjong/hati -->
+    <div style="position: absolute; top: 140px; left: 12px; width: 28px; height: 35px; background-color: #f9c5d1; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); z-index: -1; opacity: 0.5;"></div>
+    <div style="position: absolute; top: 320px; right: 8px; width: 25px; height: 30px; background-color: #a7d8f0; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); z-index: -1; opacity: 0.6;"></div>
+
+    <!-- Bintang (menggunakan transform) -->
+    <div style="position: absolute; top: 60px; right: 50px; width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-bottom: 25px solid #fde6a2; opacity: 0.6; z-index: -1; transform: rotate(35deg);"></div>
+    <div style="position: absolute; top: 67px; right: 50px; width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-bottom: 25px solid #fde6a2; opacity: 0.6; z-index: -1; transform: rotate(-35deg);"></div>
+    <div style="position: absolute; top: 75px; right: 40px; width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 18px solid #fde6a2; opacity: 0.6; z-index: -1; transform: rotate(35deg);"></div>
+
+    <!-- Gelombang air di samping kiri -->
+    <div style="position: absolute; top: 0; left: -20px; width: 40px; height: 100%; z-index: -1; opacity: 0.3;">
+        <div style="position: absolute; top: 50px; left: 0; width: 30px; height: 60px; background-color: #a7d8f0; border-radius: 0 30px 30px 0;"></div>
+        <div style="position: absolute; top: 120px; left: 0; width: 25px; height: 50px; background-color: #f9c5d1; border-radius: 0 25px 25px 0; opacity: 0.7;"></div>
+        <div style="position: absolute; top: 180px; left: 0; width: 35px; height: 70px; background-color: #d9c7f1; border-radius: 0 35px 35px 0; opacity: 0.5;"></div>
+    </div>
+
+    <!-- Gelombang air di samping kanan -->
+    <div style="position: absolute; top: 0; right: -20px; width: 40px; height: 100%; z-index: -1; opacity: 0.3;">
+        <div style="position: absolute; top: 80px; right: 0; width: 30px; height: 55px; background-color: #fde6a2; border-radius: 30px 0 0 30px;"></div>
+        <div style="position: absolute; top: 150px; right: 0; width: 25px; height: 45px; background-color: #a7d8f0; border-radius: 25px 0 0 25px; opacity: 0.7;"></div>
+        <div style="position: absolute; top: 210px; right: 0; width: 32px; height: 65px; background-color: #f9c5d1; border-radius: 32px 0 0 32px; opacity: 0.5;"></div>
+    </div>
+
+    <!-- Bentuk diamond -->
+    <div style="position: absolute; top: 280px; left: 20px; width: 30px; height: 30px; background-color: #d9c7f1; transform: rotate(45deg); opacity: 0.5; z-index: -1;"></div>
+    <div style="position: absolute; bottom: 120px; right: 25px; width: 25px; height: 25px; background-color: #fde6a2; transform: rotate(45deg); opacity: 0.6; z-index: -1;"></div>
+
     <h2>KETERANGAN NILAI KUALITATIF</h2>
     <ol>
         <li>
@@ -129,6 +211,59 @@
 
 <!-- ================= PAGE 3 ================= -->
 <div>
+    <!-- Pola Dekoratif Halaman 3 -->
+    <!-- Lingkaran besar -->
+    <div style="position: absolute; top: -30px; left: 20px; width: 90px; height: 90px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+    <div style="position: absolute; top: 60px; right: -40px; width: 105px; height: 105px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; bottom: 200px; left: -50px; width: 80px; height: 80px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+    <div style="position: absolute; bottom: -20px; right: -20px; width: 100px; height: 100px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+
+    <!-- Setengah lingkaran -->
+    <div style="position: absolute; top: 180px; left: -25px; width: 70px; height: 140px; background-color: #a7d8f0; border-radius: 35px 35px 0 0; z-index: -1; opacity: 0.4;"></div>
+    <div style="position: absolute; top: 120px; right: -30px; width: 90px; height: 180px; background-color: #f9c5d1; border-radius: 0 0 45px 45px; z-index: -1; opacity: 0.4;"></div>
+
+    <!-- Lingkaran kecil tambahan -->
+    <div style="position: absolute; top: 40px; left: 50px; width: 45px; height: 45px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
+    <div style="position: absolute; top: 150px; left: 30px; width: 38px; height: 38px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; bottom: 120px; right: 40px; width: 42px; height: 42px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+    <div style="position: absolute; bottom: 80px; left: 25px; width: 36px; height: 36px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; top: 250px; right: 50px; width: 40px; height: 40px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+
+    <!-- Bentuk bulan sabit -->
+    <div style="position: absolute; top: 80px; right: 60px; width: 40px; height: 40px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; top: 75px; right: 55px; width: 35px; height: 35px; background-color: white; border-radius: 50%; z-index: -1;"></div>
+
+    <!-- Bentuk awan -->
+    <div style="position: absolute; bottom: 160px; left: 40px; z-index: -1; opacity: 0.4;">
+        <div style="position: absolute; bottom: 0; left: 0; width: 35px; height: 25px; background-color: #a7d8f0; border-radius: 25px 25px 0 0;"></div>
+        <div style="position: absolute; bottom: 5px; left: 15px; width: 30px; height: 20px; background-color: #a7d8f0; border-radius: 20px 20px 0 0;"></div>
+        <div style="position: absolute; bottom: 3px; left: 30px; width: 25px; height: 22px; background-color: #a7d8f0; border-radius: 22px 22px 0 0;"></div>
+    </div>
+
+    <!-- Gelombang air di bagian atas -->
+    <div style="position: absolute; top: -10px; left: 0; width: 100%; height: 35px; z-index: -1; opacity: 0.3;">
+        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 18px; background-color: #f9c5d1; border-radius: 0 0 50% 50%;"></div>
+        <div style="position: absolute; top: 10px; left: 0; width: 100%; height: 15px; background-color: #d9c7f1; border-radius: 0 0 50% 50%; opacity: 0.7;"></div>
+        <div style="position: absolute; top: 18px; left: 0; width: 100%; height: 12px; background-color: #fde6a2; border-radius: 0 0 50% 50%; opacity: 0.5;"></div>
+    </div>
+
+    <!-- Gelombang air di bagian bawah -->
+    <div style="position: absolute; bottom: -10px; left: 0; width: 100%; height: 30px; z-index: -1; opacity: 0.3;">
+        <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 15px; background-color: #a7d8f0; border-radius: 50% 50% 0 0;"></div>
+        <div style="position: absolute; bottom: 8px; left: 0; width: 100%; height: 12px; background-color: #f9c5d1; border-radius: 50% 50% 0 0; opacity: 0.7;"></div>
+    </div>
+
+    <!-- Bentuk hexagon (sederhana) -->
+    <div style="position: absolute; top: 300px; left: 15px; width: 30px; height: 20px; background-color: #d9c7f1; z-index: -1; opacity: 0.5;"></div>
+    <div style="position: absolute; top: 295px; left: 5px; width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-bottom: 10px solid #d9c7f1; opacity: 0.5; z-index: -1;"></div>
+    <div style="position: absolute; top: 315px; left: 5px; width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 10px solid #d9c7f1; opacity: 0.5; z-index: -1;"></div>
+
+    <!-- Bintang-bintang kecil -->
+    <div style="position: absolute; top: 60px; left: 120px; width: 3px; height: 3px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.8;"></div>
+    <div style="position: absolute; top: 90px; right: 100px; width: 4px; height: 4px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
+    <div style="position: absolute; top: 200px; left: 80px; width: 3px; height: 3px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.8;"></div>
+    <div style="position: absolute; bottom: 100px; right: 80px; width: 4px; height: 4px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
+
     {{-- <img src="{{ public_path('images/garuda.png') }}" alt="Garuda" class="garuda"> --}}
     <h2>LAPORAN</h2>
     <h3>PENILAIAN PERKEMBANGAN ANAK DIDIK</h3>
@@ -164,6 +299,77 @@
 
 <!-- ================= PAGE 4 ================= -->
 <div>
+    <!-- Pola Dekoratif Halaman 4 -->
+    <!-- Lingkaran besar -->
+    <div style="position: absolute; top: -20px; right: 30px; width: 95px; height: 95px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+    <div style="position: absolute; top: 100px; left: -25px; width: 85px; height: 85px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; bottom: 250px; right: -35px; width: 70px; height: 70px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+    <div style="position: absolute; bottom: -30px; left: -30px; width: 80px; height: 80px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+
+    <!-- Setengah lingkaran -->
+    <div style="position: absolute; top: 200px; right: -20px; width: 75px; height: 150px; background-color: #fde6a2; border-radius: 0 0 37px 37px; z-index: -1; opacity: 0.4;"></div>
+    <div style="position: absolute; top: 150px; left: -30px; width: 80px; height: 160px; background-color: #d9c7f1; border-radius: 40px 40px 0 0; z-index: -1; opacity: 0.4;"></div>
+
+    <!-- Lingkaran kecil tambahan -->
+    <div style="position: absolute; top: 60px; right: 100px; width: 38px; height: 38px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
+    <div style="position: absolute; top: 180px; right: 60px; width: 42px; height: 42px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; bottom: 180px; left: 50px; width: 36px; height: 36px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+    <div style="position: absolute; bottom: 100px; right: 80px; width: 40px; height: 40px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; top: 280px; left: 70px; width: 35px; height: 35px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+
+    <!-- Bentuk bunga -->
+    <div style="position: absolute; top: 40px; left: 40px; z-index: -1; opacity: 0.5;">
+        <div style="position: absolute; top: 8px; left: 0; width: 15px; height: 15px; background-color: #f9c5d1; border-radius: 50%;"></div>
+        <div style="position: absolute; top: 0; left: 8px; width: 15px; height: 15px; background-color: #f9c5d1; border-radius: 50%;"></div>
+        <div style="position: absolute; top: 8px; left: 16px; width: 15px; height: 15px; background-color: #f9c5d1; border-radius: 50%;"></div>
+        <div style="position: absolute; top: 16px; left: 8px; width: 15px; height: 15px; background-color: #f9c5d1; border-radius: 50%;"></div>
+        <div style="position: absolute; top: 10px; left: 10px; width: 10px; height: 10px; background-color: #fde6a2; border-radius: 50%;"></div>
+    </div>
+
+    <!-- Bentuk spiral -->
+    <div style="position: absolute; bottom: 120px; right: 40px; z-index: -1; opacity: 0.4;">
+        <div style="position: absolute; bottom: 0; right: 0; width: 25px; height: 25px; background-color: #a7d8f0; border-radius: 50%;"></div>
+        <div style="position: absolute; bottom: 5px; right: 5px; width: 18px; height: 18px; background-color: white; border-radius: 50%;"></div>
+        <div style="position: absolute; bottom: 8px; right: 8px; width: 12px; height: 12px; background-color: #d9c7f1; border-radius: 50%;"></div>
+        <div style="position: absolute; bottom: 10px; right: 10px; width: 8px; height: 8px; background-color: white; border-radius: 50%;"></div>
+        <div style="position: absolute; bottom: 11px; right: 11px; width: 5px; height: 5px; background-color: #fde6a2; border-radius: 50%;"></div>
+    </div>
+
+    <!-- Gelombang air vertikal di kiri -->
+    <div style="position: absolute; top: 0; left: -15px; width: 30px; height: 100%; z-index: -1; opacity: 0.3;">
+        <div style="position: absolute; top: 40px; left: 0; width: 25px; height: 50px; background-color: #f9c5d1; border-radius: 0 25px 25px 0;"></div>
+        <div style="position: absolute; top: 100px; left: 0; width: 20px; height: 40px; background-color: #a7d8f0; border-radius: 0 20px 20px 0; opacity: 0.7;"></div>
+        <div style="position: absolute; top: 150px; left: 0; width: 28px; height: 60px; background-color: #d9c7f1; border-radius: 0 28px 28px 0; opacity: 0.5;"></div>
+        <div style="position: absolute; top: 220px; left: 0; width: 22px; height: 45px; background-color: #fde6a2; border-radius: 0 22px 22px 0; opacity: 0.6;"></div>
+    </div>
+
+    <!-- Gelombang air vertikal di kanan -->
+    <div style="position: absolute; top: 0; right: -15px; width: 30px; height: 100%; z-index: -1; opacity: 0.3;">
+        <div style="position: absolute; top: 60px; right: 0; width: 25px; height: 45px; background-color: #d9c7f1; border-radius: 25px 0 0 25px;"></div>
+        <div style="position: absolute; top: 120px; right: 0; width: 20px; height: 35px; background-color: #fde6a2; border-radius: 20px 0 0 20px; opacity: 0.7;"></div>
+        <div style="position: absolute; top: 170px; right: 0; width: 28px; height: 55px; background-color: #f9c5d1; border-radius: 28px 0 0 28px; opacity: 0.5;"></div>
+        <div style="position: absolute; top: 240px; right: 0; width: 23px; height: 40px; background-color: #a7d8f0; border-radius: 23px 0 0 23px; opacity: 0.6;"></div>
+    </div>
+
+    <!-- Bentuk cross/X -->
+    <div style="position: absolute; top: 320px; left: 30px; z-index: -1; opacity: 0.5;">
+        <div style="position: absolute; top: 0; left: 0; width: 25px; height: 3px; background-color: #fde6a2; transform: rotate(45deg);"></div>
+        <div style="position: absolute; top: 0; left: 0; width: 25px; height: 3px; background-color: #fde6a2; transform: rotate(-45deg);"></div>
+    </div>
+
+    <!-- Bentuk plus/+ -->
+    <div style="position: absolute; bottom: 60px; left: 100px; z-index: -1; opacity: 0.6;">
+        <div style="position: absolute; top: 10px; left: 0; width: 20px; height: 3px; background-color: #a7d8f0;"></div>
+        <div style="position: absolute; top: 0; left: 10px; width: 3px; height: 25px; background-color: #a7d8f0;"></div>
+    </div>
+
+    <!-- Titik-titik pola -->
+    <div style="position: absolute; top: 25px; left: 150px; width: 4px; height: 4px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
+    <div style="position: absolute; top: 35px; left: 160px; width: 3px; height: 3px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; top: 30px; left: 170px; width: 4px; height: 4px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
+    <div style="position: absolute; top: 40px; left: 180px; width: 3px; height: 3px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; top: 20px; left: 185px; width: 4px; height: 4px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
+
     <h3 class="center">KETERANGAN DIRI ANAK DIDIK</h3>
     <table>
         <tr><td>1</td><td>Nama Anak Didik</td><td>: {{ $student->nama_siswa ?? 'NAMA SISWA' }}</td></tr>
@@ -237,6 +443,78 @@
 
 <!-- ================= PAGE 5 ================= -->
 <div>
+    <!-- Pola Dekoratif Halaman 5 -->
+    <!-- Lingkaran besar -->
+    <div style="position: absolute; top: -25px; left: 10px; width: 88px; height: 88px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; top: 70px; right: -20px; width: 102px; height: 102px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+    <div style="position: absolute; bottom: 180px; left: -35px; width: 78px; height: 78px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; bottom: -25px; right: 60px; width: 92px; height: 92px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+
+    <!-- Setengah lingkaran -->
+    <div style="position: absolute; top: 220px; left: -20px; width: 68px; height: 136px; background-color: #f9c5d1; border-radius: 34px 34px 0 0; z-index: -1; opacity: 0.4;"></div>
+    <div style="position: absolute; top: 160px; right: -25px; width: 82px; height: 164px; background-color: #a7d8f0; border-radius: 0 0 41px 41px; z-index: -1; opacity: 0.4;"></div>
+
+    <!-- Lingkaran kecil tambahan -->
+    <div style="position: absolute; top: 30px; left: 80px; width: 40px; height: 40px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
+    <div style="position: absolute; top: 120px; right: 90px; width: 36px; height: 36px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; bottom: 140px; left: 60px; width: 38px; height: 38px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+    <div style="position: absolute; bottom: 80px; right: 70px; width: 42px; height: 42px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; top: 200px; left: 120px; width: 35px; height: 35px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+
+    <!-- Bentuk matahari -->
+    <div style="position: absolute; top: 50px; right: 150px; z-index: -1; opacity: 0.6;">
+        <div style="position: absolute; top: 15px; left: 15px; width: 20px; height: 20px; background-color: #fde6a2; border-radius: 50%;"></div>
+        <!-- Sinar matahari -->
+        <div style="position: absolute; top: 5px; left: 23px; width: 4px; height: 10px; background-color: #fde6a2;"></div>
+        <div style="position: absolute; top: 23px; left: 5px; width: 10px; height: 4px; background-color: #fde6a2;"></div>
+        <div style="position: absolute; top: 23px; left: 35px; width: 10px; height: 4px; background-color: #fde6a2;"></div>
+        <div style="position: absolute; top: 35px; left: 23px; width: 4px; height: 10px; background-color: #fde6a2;"></div>
+        <div style="position: absolute; top: 10px; left: 10px; width: 8px; height: 3px; background-color: #fde6a2; transform: rotate(45deg);"></div>
+        <div style="position: absolute; top: 10px; left: 32px; width: 8px; height: 3px; background-color: #fde6a2; transform: rotate(-45deg);"></div>
+        <div style="position: absolute; top: 32px; left: 10px; width: 8px; height: 3px; background-color: #fde6a2; transform: rotate(-45deg);"></div>
+        <div style="position: absolute; top: 32px; left: 32px; width: 8px; height: 3px; background-color: #fde6a2; transform: rotate(45deg);"></div>
+    </div>
+
+    <!-- Bentuk pohon -->
+    <div style="position: absolute; bottom: 100px; left: 30px; z-index: -1; opacity: 0.5;">
+        <div style="position: absolute; bottom: 0; left: 22px; width: 6px; height: 25px; background-color: #a7d8f0;"></div>
+        <div style="position: absolute; bottom: 20px; left: 15px; width: 20px; height: 20px; background-color: #a7d8f0; border-radius: 50%;"></div>
+        <div style="position: absolute; bottom: 30px; left: 10px; width: 30px; height: 30px; background-color: #a7d8f0; border-radius: 50%;"></div>
+        <div style="position: absolute; bottom: 35px; left: 5px; width: 40px; height: 40px; background-color: #a7d8f0; border-radius: 50%;"></div>
+    </div>
+
+    <!-- Gelombang air di atas dan bawah -->
+    <div style="position: absolute; top: -5px; left: 0; width: 100%; height: 25px; z-index: -1; opacity: 0.3;">
+        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 12px; background-color: #f9c5d1; border-radius: 0 0 50% 50%;"></div>
+        <div style="position: absolute; top: 8px; left: 0; width: 100%; height: 10px; background-color: #d9c7f1; border-radius: 0 0 50% 50%; opacity: 0.7;"></div>
+        <div style="position: absolute; top: 15px; left: 0; width: 100%; height: 8px; background-color: #fde6a2; border-radius: 0 0 50% 50%; opacity: 0.5;"></div>
+    </div>
+
+    <div style="position: absolute; bottom: -5px; left: 0; width: 100%; height: 25px; z-index: -1; opacity: 0.3;">
+        <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 12px; background-color: #a7d8f0; border-radius: 50% 50% 0 0;"></div>
+        <div style="position: absolute; bottom: 8px; left: 0; width: 100%; height: 10px; background-color: #f9c5d1; border-radius: 50% 50% 0 0; opacity: 0.7;"></div>
+        <div style="position: absolute; bottom: 15px; left: 0; width: 100%; height: 8px; background-color: #d9c7f1; border-radius: 50% 50% 0 0; opacity: 0.5;"></div>
+    </div>
+
+    <!-- Bentuk hati -->
+    <div style="position: absolute; top: 250px; right: 120px; z-index: -1; opacity: 0.5;">
+        <div style="position: absolute; top: 10px; left: 5px; width: 15px; height: 20px; background-color: #f9c5d1; border-radius: 50% 50% 0 0; transform: rotate(-45deg); transform-origin: 0 100%;"></div>
+        <div style="position: absolute; top: 10px; right: 5px; width: 15px; height: 20px; background-color: #f9c5d1; border-radius: 50% 50% 0 0; transform: rotate(45deg); transform-origin: 100% 100%;"></div>
+    </div>
+
+    <!-- Bentuk bintang -->
+    <div style="position: absolute; bottom: 150px; right: 50px; z-index: -1; opacity: 0.6;">
+        <div style="position: absolute; top: 0; left: 15px; width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 18px solid #fde6a2; transform: rotate(35deg);"></div>
+        <div style="position: absolute; top: 0; left: 15px; width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 18px solid #fde6a2; transform: rotate(-35deg);"></div>
+        <div style="position: absolute; top: 5px; left: 15px; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 12px solid #fde6a2; transform: rotate(35deg);"></div>
+    </div>
+
+    <!-- Titik-titik pola melengkung -->
+    <div style="position: absolute; top: 80px; left: 200px; width: 3px; height: 3px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
+    <div style="position: absolute; top: 90px; left: 205px; width: 3px; height: 3px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; top: 95px; left: 215px; width: 3px; height: 3px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
+    <div style="position: absolute; top: 90px; left: 225px; width: 3px; height: 3px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; top: 80px; left: 235px; width: 3px; height: 3px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
 
     <table style="border-collapse: collapse; width: 100%; margin-bottom: 20px;">
         <tr>
@@ -277,6 +555,163 @@
             @endif
 
             <div style="border: 1px solid #000;">
+                <!-- Pola Dekoratif untuk Halaman Capaian {{ $index + 1 }} -->
+                @if($index == 1)
+                    <!-- Pola untuk halaman capaian kedua -->
+                    <div style="position: absolute; top: -20px; left: -15px; width: 75px; height: 75px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+                    <div style="position: absolute; top: 40px; right: -25px; width: 90px; height: 90px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+                    <div style="position: absolute; bottom: 120px; left: -30px; width: 65px; height: 65px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+                    <div style="position: absolute; bottom: -20px; right: 40px; width: 85px; height: 85px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+
+                    <!-- Setengah lingkaran -->
+                    <div style="position: absolute; top: 180px; left: -18px; width: 55px; height: 110px; background-color: #d9c7f1; border-radius: 0 0 27px 27px; z-index: -1; opacity: 0.4;"></div>
+                    <div style="position: absolute; top: 130px; right: -22px; width: 70px; height: 140px; background-color: #fde6a2; border-radius: 35px 35px 0 0; z-index: -1; opacity: 0.4;"></div>
+
+                    <!-- Lingkaran kecil -->
+                    <div style="position: absolute; top: 25px; left: 40px; width: 35px; height: 35px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
+                    <div style="position: absolute; top: 160px; left: 60px; width: 32px; height: 32px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+                    <div style="position: absolute; bottom: 140px; right: 50px; width: 36px; height: 36px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+                    <div style="position: absolute; bottom: 60px; left: 70px; width: 34px; height: 34px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+
+                    <!-- Gelombang air horizontal -->
+                    <div style="position: absolute; top: -10px; left: 0; width: 100%; height: 25px; z-index: -1; opacity: 0.3;">
+                        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 12px; background-color: #f9c5d1; border-radius: 0 0 50% 50%;"></div>
+                        <div style="position: absolute; top: 8px; left: 0; width: 100%; height: 10px; background-color: #d9c7f1; border-radius: 0 0 50% 50%; opacity: 0.7;"></div>
+                        <div style="position: absolute; top: 15px; left: 0; width: 100%; height: 8px; background-color: #a7d8f0; border-radius: 0 0 50% 50%; opacity: 0.5;"></div>
+                    </div>
+
+                    <div style="position: absolute; bottom: -10px; left: 0; width: 100%; height: 25px; z-index: -1; opacity: 0.3;">
+                        <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 12px; background-color: #fde6a2; border-radius: 50% 50% 0 0;"></div>
+                        <div style="position: absolute; bottom: 8px; left: 0; width: 100%; height: 10px; background-color: #f9c5d1; border-radius: 50% 50% 0 0; opacity: 0.7;"></div>
+                    </div>
+
+                    <!-- Bentuk bintang -->
+                    <div style="position: absolute; top: 80px; right: 80px; z-index: -1; opacity: 0.6;">
+                        <div style="position: absolute; top: 0; left: 12px; width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-bottom: 20px solid #d9c7f1; transform: rotate(35deg);"></div>
+                        <div style="position: absolute; top: 0; left: 12px; width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-bottom: 20px solid #d9c7f1; transform: rotate(-35deg);"></div>
+                        <div style="position: absolute; top: 5px; left: 12px; width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 14px solid #d9c7f1; transform: rotate(35deg);"></div>
+                    </div>
+
+                    <!-- Bentuk hati -->
+                    <div style="position: absolute; bottom: 100px; left: 120px; z-index: -1; opacity: 0.5;">
+                        <div style="position: absolute; top: 8px; left: 4px; width: 12px; height: 16px; background-color: #a7d8f0; border-radius: 50% 50% 0 0; transform: rotate(-45deg); transform-origin: 0 100%;"></div>
+                        <div style="position: absolute; top: 8px; right: 4px; width: 12px; height: 16px; background-color: #a7d8f0; border-radius: 50% 50% 0 0; transform: rotate(45deg); transform-origin: 100% 100%;"></div>
+                    </div>
+
+                @elseif($index == 2)
+                    <!-- Pola untuk halaman capaian ketiga -->
+                    <div style="position: absolute; top: -25px; right: -20px; width: 80px; height: 80px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+                    <div style="position: absolute; top: 60px; left: -30px; width: 95px; height: 95px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+                    <div style="position: absolute; bottom: 140px; right: -35px; width: 70px; height: 70px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+                    <div style="position: absolute; bottom: -25px; left: 35px; width: 85px; height: 85px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+
+                    <!-- Setengah lingkaran -->
+                    <div style="position: absolute; top: 170px; right: -20px; width: 60px; height: 120px; background-color: #a7d8f0; border-radius: 0 0 30px 30px; z-index: -1; opacity: 0.4;"></div>
+                    <div style="position: absolute; top: 120px; left: -25px; width: 75px; height: 150px; background-color: #f9c5d1; border-radius: 37px 37px 0 0; z-index: -1; opacity: 0.4;"></div>
+
+                    <!-- Lingkaran kecil -->
+                    <div style="position: absolute; top: 35px; right: 60px; width: 38px; height: 38px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
+                    <div style="position: absolute; top: 140px; right: 40px; width: 34px; height: 34px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+                    <div style="position: absolute; bottom: 120px; left: 45px; width: 36px; height: 36px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+                    <div style="position: absolute; bottom: 70px; right: 55px; width: 32px; height: 32px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+
+                    <!-- Gelombang air vertikal -->
+                    <div style="position: absolute; top: 0; left: -18px; width: 32px; height: 100%; z-index: -1; opacity: 0.3;">
+                        <div style="position: absolute; top: 50px; left: 0; width: 25px; height: 50px; background-color: #fde6a2; border-radius: 0 25px 25px 0;"></div>
+                        <div style="position: absolute; top: 110px; left: 0; width: 20px; height: 40px; background-color: #a7d8f0; border-radius: 0 20px 20px 0; opacity: 0.7;"></div>
+                        <div style="position: absolute; top: 160px; left: 0; width: 28px; height: 55px; background-color: #d9c7f1; border-radius: 0 28px 28px 0; opacity: 0.5;"></div>
+                        <div style="position: absolute; top: 220px; left: 0; width: 22px; height: 45px; background-color: #f9c5d1; border-radius: 0 22px 22px 0; opacity: 0.6;"></div>
+                    </div>
+
+                    <div style="position: absolute; top: 0; right: -18px; width: 32px; height: 100%; z-index: -1; opacity: 0.3;">
+                        <div style="position: absolute; top: 60px; right: 0; width: 25px; height: 45px; background-color: #d9c7f1; border-radius: 25px 0 0 25px;"></div>
+                        <div style="position: absolute; top: 120px; right: 0; width: 20px; height: 35px; background-color: #fde6a2; border-radius: 20px 0 0 20px; opacity: 0.7;"></div>
+                        <div style="position: absolute; top: 170px; right: 0; width: 28px; height: 50px; background-color: #f9c5d1; border-radius: 28px 0 0 28px; opacity: 0.5;"></div>
+                        <div style="position: absolute; top: 230px; right: 0; width: 23px; height: 40px; background-color: #a7d8f0; border-radius: 23px 0 0 23px; opacity: 0.6;"></div>
+                    </div>
+
+                    <!-- Bentuk matahari kecil -->
+                    <div style="position: absolute; top: 90px; left: 100px; z-index: -1; opacity: 0.5;">
+                        <div style="position: absolute; top: 10px; left: 10px; width: 15px; height: 15px; background-color: #fde6a2; border-radius: 50%;"></div>
+                        <div style="position: absolute; top: 3px; left: 17px; width: 3px; height: 7px; background-color: #fde6a2;"></div>
+                        <div style="position: absolute; top: 17px; left: 17px; width: 7px; height: 3px; background-color: #fde6a2;"></div>
+                        <div style="position: absolute; top: 17px; left: 10px; width: 7px; height: 3px; background-color: #fde6a2;"></div>
+                        <div style="position: absolute; top: 24px; left: 17px; width: 3px; height: 7px; background-color: #fde6a2;"></div>
+                    </div>
+
+                    <!-- Bentuk diamond -->
+                    <div style="position: absolute; bottom: 80px; left: 130px; width: 25px; height: 25px; background-color: #d9c7f1; transform: rotate(45deg); opacity: 0.5; z-index: -1;"></div>
+
+                    <!-- Titik-titik dekoratif -->
+                    <div style="position: absolute; top: 200px; left: 150px; width: 3px; height: 3px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
+                    <div style="position: absolute; top: 205px; left: 158px; width: 3px; height: 3px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+                    <div style="position: absolute; top: 200px; left: 166px; width: 3px; height: 3px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
+
+                @elseif($index == 3)
+                    <!-- Pola untuk halaman capaian keempat -->
+                    <div style="position: absolute; top: -20px; left: 25px; width: 85px; height: 85px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+                    <div style="position: absolute; top: 80px; right: -35px; width: 100px; height: 100px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+                    <div style="position: absolute; bottom: 160px; left: -40px; width: 75px; height: 75px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+                    <div style="position: absolute; bottom: -20px; right: -25px; width: 80px; height: 80px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+
+                    <!-- Setengah lingkaran -->
+                    <div style="position: absolute; top: 190px; left: -22px; width: 65px; height: 130px; background-color: #fde6a2; border-radius: 32px 32px 0 0; z-index: -1; opacity: 0.4;"></div>
+                    <div style="position: absolute; top: 140px; right: -28px; width: 75px; height: 150px; background-color: #d9c7f1; border-radius: 0 0 37px 37px; z-index: -1; opacity: 0.4;"></div>
+
+                    <!-- Lingkaran kecil -->
+                    <div style="position: absolute; top: 45px; left: 80px; width: 40px; height: 40px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
+                    <div style="position: absolute; top: 170px; left: 55px; width: 36px; height: 36px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+                    <div style="position: absolute; bottom: 130px; right: 65px; width: 38px; height: 38px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+                    <div style="position: absolute; bottom: 75px; left: 85px; width: 35px; height: 35px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+                    <div style="position: absolute; top: 220px; right: 90px; width: 32px; height: 32px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+
+                    <!-- Gelombang air horizontal -->
+                    <div style="position: absolute; top: -12px; left: 0; width: 100%; height: 30px; z-index: -1; opacity: 0.3;">
+                        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 15px; background-color: #d9c7f1; border-radius: 0 0 50% 50%;"></div>
+                        <div style="position: absolute; top: 10px; left: 0; width: 100%; height: 12px; background-color: #a7d8f0; border-radius: 0 0 50% 50%; opacity: 0.7;"></div>
+                        <div style="position: absolute; top: 20px; left: 0; width: 100%; height: 8px; background-color: #fde6a2; border-radius: 0 0 50% 50%; opacity: 0.5;"></div>
+                    </div>
+
+                    <div style="position: absolute; bottom: -12px; left: 0; width: 100%; height: 30px; z-index: -1; opacity: 0.3;">
+                        <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 15px; background-color: #f9c5d1; border-radius: 50% 50% 0 0;"></div>
+                        <div style="position: absolute; bottom: 10px; left: 0; width: 100%; height: 12px; background-color: #d9c7f1; border-radius: 50% 50% 0 0; opacity: 0.7;"></div>
+                        <div style="position: absolute; bottom: 20px; left: 0; width: 100%; height: 8px; background-color: #a7d8f0; border-radius: 50% 50% 0 0; opacity: 0.5;"></div>
+                    </div>
+
+                    <!-- Bentuk pohon kecil -->
+                    <div style="position: absolute; top: 70px; right: 120px; z-index: -1; opacity: 0.5;">
+                        <div style="position: absolute; top: 15px; left: 12px; width: 4px; height: 18px; background-color: #a7d8f0;"></div>
+                        <div style="position: absolute; top: 8px; left: 6px; width: 16px; height: 16px; background-color: #a7d8f0; border-radius: 50%;"></div>
+                        <div style="position: absolute; top: 3px; left: 2px; width: 24px; height: 24px; background-color: #a7d8f0; border-radius: 50%;"></div>
+                    </div>
+
+                    <!-- Bentuk bunga kecil -->
+                    <div style="position: absolute; bottom: 110px; right: 140px; z-index: -1; opacity: 0.5;">
+                        <div style="position: absolute; top: 6px; left: 0; width: 12px; height: 12px; background-color: #f9c5d1; border-radius: 50%;"></div>
+                        <div style="position: absolute; top: 0; left: 6px; width: 12px; height: 12px; background-color: #f9c5d1; border-radius: 50%;"></div>
+                        <div style="position: absolute; top: 6px; left: 12px; width: 12px; height: 12px; background-color: #f9c5d1; border-radius: 50%;"></div>
+                        <div style="position: absolute; top: 12px; left: 6px; width: 12px; height: 12px; background-color: #f9c5d1; border-radius: 50%;"></div>
+                        <div style="position: absolute; top: 8px; left: 8px; width: 8px; height: 8px; background-color: #fde6a2; border-radius: 50%;"></div>
+                    </div>
+
+                    <!-- Bentuk cross/X -->
+                    <div style="position: absolute; top: 250px; left: 40px; z-index: -1; opacity: 0.5;">
+                        <div style="position: absolute; top: 0; left: 0; width: 20px; height: 2px; background-color: #fde6a2; transform: rotate(45deg);"></div>
+                        <div style="position: absolute; top: 0; left: 0; width: 20px; height: 2px; background-color: #fde6a2; transform: rotate(-45deg);"></div>
+                    </div>
+
+                    <!-- Bentuk plus/+ -->
+                    <div style="position: absolute; bottom: 50px; left: 110px; z-index: -1; opacity: 0.6;">
+                        <div style="position: absolute; top: 8px; left: 0; width: 16px; height: 2px; background-color: #d9c7f1;"></div>
+                        <div style="position: absolute; top: 0; left: 8px; width: 2px; height: 20px; background-color: #d9c7f1;"></div>
+                    </div>
+
+                    <!-- Bulu-buru kecil -->
+                    <div style="position: absolute; top: 180px; right: 160px; width: 2px; height: 12px; background-color: #fde6a2; transform: rotate(25deg); opacity: 0.7; z-index: -1;"></div>
+                    <div style="position: absolute; top: 185px; right: 168px; width: 2px; height: 10px; background-color: #f9c5d1; transform: rotate(40deg); opacity: 0.6; z-index: -1;"></div>
+                    <div style="position: absolute; top: 178px; right: 176px; width: 2px; height: 14px; background-color: #a7d8f0; transform: rotate(10deg); opacity: 0.7; z-index: -1;"></div>
+
+                @endif
                 @php
                     $color_class = 'section-title-green';
                     if($index == 1) $color_class = 'section-title-red';
@@ -412,6 +847,83 @@
 
 <!-- ================= PAGE 6 ================= -->
 <div>
+    <!-- Pola Dekoratif Halaman 6 -->
+    <!-- Lingkaran besar -->
+    <div style="position: absolute; top: -20px; right: -20px; width: 86px; height: 86px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+    <div style="position: absolute; top: 90px; left: -30px; width: 96px; height: 96px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; bottom: 220px; right: -40px; width: 74px; height: 74px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+    <div style="position: absolute; bottom: -20px; left: 50px; width: 84px; height: 84px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+
+    <!-- Setengah lingkaran -->
+    <div style="position: absolute; top: 240px; right: -18px; width: 72px; height: 144px; background-color: #d9c7f1; border-radius: 0 0 36px 36px; z-index: -1; opacity: 0.4;"></div>
+    <div style="position: absolute; top: 170px; left: -22px; width: 78px; height: 156px; background-color: #fde6a2; border-radius: 39px 39px 0 0; z-index: -1; opacity: 0.4;"></div>
+
+    <!-- Lingkaran kecil tambahan -->
+    <div style="position: absolute; top: 40px; left: 50px; width: 44px; height: 44px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
+    <div style="position: absolute; top: 150px; left: 80px; width: 38px; height: 38px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; bottom: 160px; right: 70px; width: 42px; height: 42px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+    <div style="position: absolute; bottom: 80px; left: 90px; width: 36px; height: 36px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
+    <div style="position: absolute; top: 280px; right: 100px; width: 40px; height: 40px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
+
+    <!-- Bentuk kupu-kupu -->
+    <div style="position: absolute; top: 60px; right: 120px; z-index: -1; opacity: 0.5;">
+        <!-- Badan -->
+        <div style="position: absolute; top: 15px; left: 20px; width: 4px; height: 20px; background-color: #f9c5d1; border-radius: 50%;"></div>
+        <!-- Sayap kiri -->
+        <div style="position: absolute; top: 10px; left: 10px; width: 15px; height: 12px; background-color: #f9c5d1; border-radius: 50% 10% 50% 10%; transform: rotate(-20deg);"></div>
+        <div style="position: absolute; top: 22px; left: 8px; width: 18px; height: 15px; background-color: #f9c5d1; border-radius: 10% 50% 10% 50%; transform: rotate(-20deg);"></div>
+        <!-- Sayap kanan -->
+        <div style="position: absolute; top: 10px; right: 10px; width: 15px; height: 12px; background-color: #f9c5d1; border-radius: 10% 50% 10% 50%; transform: rotate(20deg);"></div>
+        <div style="position: absolute; top: 22px; right: 8px; width: 18px; height: 15px; background-color: #f9c5d1; border-radius: 50% 10% 50% 10%; transform: rotate(20deg);"></div>
+    </div>
+
+    <!-- Bentuk rumah -->
+    <div style="position: absolute; bottom: 120px; right: 40px; z-index: -1; opacity: 0.6;">
+        <div style="position: absolute; bottom: 0; left: 10px; width: 30px; height: 25px; background-color: #a7d8f0;"></div>
+        <div style="position: absolute; bottom: 25px; left: 5px; width: 0; height: 0; border-left: 20px solid transparent; border-right: 20px solid transparent; border-bottom: 18px solid #d9c7f1;"></div>
+        <div style="position: absolute; bottom: 8px; left: 18px; width: 14px; height: 14px; background-color: #fde6a2;"></div>
+        <div style="position: absolute; bottom: 15px; left: 35px; width: 8px; height: 12px; background-color: #f9c5d1;"></div>
+    </div>
+
+    <!-- Gelombang air di samping -->
+    <div style="position: absolute; top: 0; left: -15px; width: 35px; height: 100%; z-index: -1; opacity: 0.3;">
+        <div style="position: absolute; top: 60px; left: 0; width: 28px; height: 45px; background-color: #fde6a2; border-radius: 0 28px 28px 0;"></div>
+        <div style="position: absolute; top: 120px; left: 0; width: 22px; height: 38px; background-color: #a7d8f0; border-radius: 0 22px 22px 0; opacity: 0.7;"></div>
+        <div style="position: absolute; top: 170px; left: 0; width: 32px; height: 52px; background-color: #d9c7f1; border-radius: 0 32px 32px 0; opacity: 0.5;"></div>
+        <div style="position: absolute; top: 240px; left: 0; width: 25px; height: 42px; background-color: #f9c5d1; border-radius: 0 25px 25px 0; opacity: 0.6;"></div>
+    </div>
+
+    <!-- Gelombang air horizontal di atas dan bawah -->
+    <div style="position: absolute; top: -8px; left: 0; width: 100%; height: 30px; z-index: -1; opacity: 0.3;">
+        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 15px; background-color: #d9c7f1; border-radius: 0 0 50% 50%;"></div>
+        <div style="position: absolute; top: 10px; left: 0; width: 100%; height: 12px; background-color: #a7d8f0; border-radius: 0 0 50% 50%; opacity: 0.7;"></div>
+        <div style="position: absolute; top: 18px; left: 0; width: 100%; height: 10px; background-color: #fde6a2; border-radius: 0 0 50% 50%; opacity: 0.5;"></div>
+    </div>
+
+    <div style="position: absolute; bottom: -8px; left: 0; width: 100%; height: 30px; z-index: -1; opacity: 0.3;">
+        <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 15px; background-color: #f9c5d1; border-radius: 50% 50% 0 0;"></div>
+        <div style="position: absolute; bottom: 10px; left: 0; width: 100%; height: 12px; background-color: #d9c7f1; border-radius: 50% 50% 0 0; opacity: 0.7;"></div>
+        <div style="position: absolute; bottom: 18px; left: 0; width: 100%; height: 10px; background-color: #a7d8f0; border-radius: 50% 50% 0 0; opacity: 0.5;"></div>
+    </div>
+
+    <!-- Bentuk pelangi -->
+    <div style="position: absolute; top: 100px; right: 60px; z-index: -1; opacity: 0.6;">
+        <div style="position: absolute; top: 0; left: 0; width: 50px; height: 25px; background-color: #f9c5d1; border-radius: 50px 50px 0 0; border: 2px solid #f9c5d1;"></div>
+        <div style="position: absolute; top: 3px; left: 3px; width: 44px; height: 20px; background-color: transparent; border-radius: 50px 50px 0 0; border: 2px solid #fde6a2;"></div>
+        <div style="position: absolute; top: 6px; left: 6px; width: 38px; height: 15px; background-color: transparent; border-radius: 50px 50px 0 0; border: 2px solid #a7d8f0;"></div>
+        <div style="position: absolute; top: 9px; left: 9px; width: 32px; height: 10px; background-color: transparent; border-radius: 50px 50px 0 0; border: 2px solid #d9c7f1;"></div>
+    </div>
+
+    <!-- Bentuk bulu-buru kecil -->
+    <div style="position: absolute; top: 200px; left: 150px; width: 2px; height: 15px; background-color: #fde6a2; transform: rotate(30deg); opacity: 0.7; z-index: -1;"></div>
+    <div style="position: absolute; top: 205px; left: 160px; width: 2px; height: 12px; background-color: #f9c5d1; transform: rotate(45deg); opacity: 0.6; z-index: -1;"></div>
+    <div style="position: absolute; top: 198px; left: 170px; width: 2px; height: 18px; background-color: #a7d8f0; transform: rotate(15deg); opacity: 0.7; z-index: -1;"></div>
+    <div style="position: absolute; top: 210px; left: 180px; width: 2px; height: 10px; background-color: #d9c7f1; transform: rotate(60deg); opacity: 0.6; z-index: -1;"></div>
+
+    <!-- Bentuk diamond -->
+    <div style="position: absolute; bottom: 200px; left: 140px; width: 28px; height: 28px; background-color: #fde6a2; transform: rotate(45deg); opacity: 0.5; z-index: -1;"></div>
+    <div style="position: absolute; top: 300px; right: 140px; width: 22px; height: 22px; background-color: #a7d8f0; transform: rotate(45deg); opacity: 0.6; z-index: -1;"></div>
+
     <h3 class="center">Catatan Perkembangan</h3>
     <!-- Buatkan table disini untuk mengisi catatan secara manual dengan kolom nya di isi titik-titik -->
      <table class="table-bordered" style="width:100%; border: 1px solid #000; margin-bottom: 20px;">
