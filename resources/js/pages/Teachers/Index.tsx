@@ -176,13 +176,6 @@ export default function Index() {
                                                 >
                                                     <TableCell>
                                                         <div className="flex items-center gap-3">
-                                                            <div className="w-10 h-10 rounded-full bg-[#e6e9f5] flex items-center justify-center">
-                                                                {teacher.fhoto ? (
-                                                                    <img src={teacher.fhoto} alt={teacher.nama_guru} className="w-full h-full object-cover rounded-full" />
-                                                                ) : (
-                                                                    <UserRound className="w-5 h-5 text-[#4f5bd5]" />
-                                                                )}
-                                                            </div>
                                                             <div className="flex-1">
                                                                 <p className="font-semibold text-[#2d3a8c]">{teacher.nama_guru}</p>
                                                                 <div className="flex items-center gap-2">
