@@ -28,6 +28,38 @@
         padding: 6px;
     }
 
+    .section-title-green {
+        background-color: #27ae60;
+        color: white;
+        text-align: center;
+        font-weight: bold;
+        padding: 6px;
+    }
+
+    .section-title-red {
+        background-color: #e74c3c;
+        color: white;
+        text-align: center;
+        font-weight: bold;
+        padding: 6px;
+    }
+
+    .section-title-blue {
+        background-color: #2c3e50;
+        color: white;
+        text-align: center;
+        font-weight: bold;
+        padding: 6px;
+    }
+
+    .section-title-yellow {
+        background-color: #f39c12;
+        color: white;
+        text-align: center;
+        font-weight: bold;
+        padding: 6px;
+    }
+
     .photo-grid {
         text-align: center;
         margin-top: 10px;
@@ -245,7 +277,13 @@
             @endif
 
             <div style="border: 1px solid #000;">
-                <div class="section-title">{{ $capaian['nama_capaian'] }}</div>
+                @php
+                    $color_class = 'section-title-green';
+                    if($index == 1) $color_class = 'section-title-red';
+                    elseif($index == 2) $color_class = 'section-title-blue';
+                    elseif($index == 3) $color_class = 'section-title-yellow';
+                @endphp
+                <div class="{{ $color_class }}">{{ $capaian['nama_capaian'] }}</div>
 
                 @if(!empty($capaian['sub_capaian']))
                 <div style='padding: 15px;'>
@@ -309,7 +347,7 @@
                 </div>
 
                     <!-- Foto Kegiatan untuk capaian ini -->
-                    <div class="section-title">Foto Kegiatan - {{ $capaian['nama_capaian'] }}</div>
+                    <div class="{{ $color_class }}">Foto Kegiatan - {{ $capaian['nama_capaian'] }}</div>
                     <div class="photo-grid" style="padding: 15px; margin: 15px 0; min-height: 200px;">
                         @php
                             $capaianId = collect($capaian_data)->firstWhere('nama_capaian', $capaian['nama_capaian']);
