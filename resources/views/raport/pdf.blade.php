@@ -5,27 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rapor {{ $student->nama_siswa ?? 'Siswa' }} - {{ $semester->nama_semester ?? 'Semester' }}</title>
 <style>
-    body { font-family: "Times New Roman", serif; margin: 40px; line-height: 1.6; position: relative; }
-    h1, h2, h3, h4, h5, h6 { text-align: center; margin: 5px 0; }
+    body { font-family: "Times New Roman", serif; margin: 20px; line-height: 1.5; position: relative; }
+    h1, h2, h3, h4, h5, h6 { text-align: center; margin: 3px 0; }
     .center { text-align: center; }
     .bold { font-weight: bold; }
     .underline { text-decoration: underline; }
     .page-break { page-break-after: always; }
 
-    table { width: 100%; border-collapse: collapse; margin: 10px 0; }
-    td { padding: 4px 6px; vertical-align: top; }
+    table { width: 100%; border-collapse: collapse; margin: 5px 0; }
+    td { padding: 3px 5px; vertical-align: top; }
 
     .garuda { width: 100px; display: block; margin: 0 auto; }
-    .title { text-align: center; font-weight: bold; font-size: 18px; margin-top: 10px; }
-    .sub-title { text-align: center; font-size: 16px; margin-bottom: 15px; }
-    .signature { margin-top: 60px; text-align: center; }
+    .title { text-align: center; font-weight: bold; font-size: 16px; margin-top: 5px; }
+    .sub-title { text-align: center; font-size: 14px; margin-bottom: 10px; }
+    .signature { margin-top: 40px; text-align: center; }
 
     .section-title {
         background-color: #e74c3c;
         color: white;
         text-align: center;
         font-weight: bold;
-        padding: 6px;
+        padding: 4px;
     }
 
     .section-title-green {
@@ -33,7 +33,7 @@
         color: white;
         text-align: center;
         font-weight: bold;
-        padding: 6px;
+        padding: 4px;
     }
 
     .section-title-red {
@@ -41,7 +41,7 @@
         color: white;
         text-align: center;
         font-weight: bold;
-        padding: 6px;
+        padding: 4px;
     }
 
     .section-title-blue {
@@ -49,7 +49,7 @@
         color: white;
         text-align: center;
         font-weight: bold;
-        padding: 6px;
+        padding: 4px;
     }
 
     .section-title-yellow {
@@ -57,12 +57,12 @@
         color: white;
         text-align: center;
         font-weight: bold;
-        padding: 6px;
+        padding: 4px;
     }
 
     .photo-grid {
         text-align: center;
-        margin-top: 10px;
+        margin-top: 5px;
     }
     .photo-item {
         display: inline-block;
@@ -77,12 +77,44 @@
 
     .attendance-table td {
         border: 1px solid #333;
-        padding: 4px 8px;
+        padding: 2px 4px;
     }
 
     ol li {
-        margin-bottom: 10px;
+        margin-bottom: 8px;
         text-align: justify;
+    }
+
+    .header-kops {
+        text-align: center;
+        border-bottom: 2px solid #333;
+        padding-bottom: 5px;
+        margin-bottom: 15px;
+        z-index: 1;
+    }
+
+    .header-kops .judul-header {
+        font-weight: normal;
+        margin: 1px 0;
+        font-size: 10px;
+    }
+
+    .header-kops .judul-header-tk {
+        font-weight: bold;
+        font-size: 20px;
+    }
+
+    .header-kops .sub-judul {
+        font-weight: bold;
+        margin: 1px 0;
+        font-size: 10px;
+    }
+
+    .header-kops .email {
+        font-weight: bold;
+        font-style: italic;
+        font-size: 8px;
+        margin-top: 2px;
     }
 </style>
 </head>
@@ -272,7 +304,7 @@
     <table>
         <tr><td>Nama Sekolah</td><td>: <b>{{ $school_profile->nama_sekolah ?? 'TK IRSYADUL ATHFAL' }}</b></td></tr>
         <tr><td>NPSN</td><td>: <b>{{ $school_profile->npsn ?? '12345678' }}</b></td></tr>
-        <tr><td>Alamat Sekolah</td><td>: {{ $school_profile->alamat ?? 'Jalan Raya Parakansalak' }}</td></tr>
+        <tr><td>Alamat Sekolah</td><td>: {{ $school_profile->alamat_sekolah ?? '' }}</td></tr>
         <tr><td>Desa / Kelurahan</td><td>: {{ $school_profile->desa ?? 'Bojong Asih' }}</td></tr>
         <tr><td>Kecamatan</td><td>: {{ $school_profile->kecamatan ?? 'Parakansalak' }}</td></tr>
         <tr><td>Kode Pos</td><td>: {{ $school_profile->kode_pos ?? '43355' }}</td></tr>
@@ -407,7 +439,7 @@
         <tr><td></td><td>Provinsi</td><td>: {{ $student->provinsi ?? 'N/A' }}</td></tr>
     </table>
 
-    <table style="width: 100%; margin-top: 40px;">
+    <table style="width: 100%; margin-top: 25px;">
         <tr>
             <td style="width: 40%; text-align: center; vertical-align: bottom;">
                 <!-- tampilkan foto siswa disini -->
@@ -443,6 +475,15 @@
 
 <!-- ================= PAGE 5 ================= -->
 <div>
+    <!-- Header Kops Surat -->
+    <div class="header-kops">
+        <div class="judul-header">DINAS PENDIDIKAN KABUPATEN SUKABUMI</div>
+        <div class="judul-header-tk">{{ $school_profile->nama_sekolah ?? '' }}</div>
+        <div class="sub-judul">{{ $school_profile->alamat_sekolah ?? '' }} {{ $school_profile->desa ?? 'Bojong Asih' }} {{ $school_profile->kecamatan ?? 'Parakansalak' }}</div>
+        <div class="sub-judul">Kabupaten {{ $school_profile->kabupaten ?? 'Sukabumi' }} {{ $school_profile->provinsi ?? 'Jawa Barat' }}</div>
+        <div class="email">Email : {{ $school_profile->email ?? 'tkirsyadulathfal@gmail.com' }}</div>
+    </div>
+
     <!-- Pola Dekoratif Halaman 5 -->
     <!-- Lingkaran besar -->
     <div style="position: absolute; top: -25px; left: 10px; width: 88px; height: 88px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
@@ -516,35 +557,35 @@
     <div style="position: absolute; top: 90px; left: 225px; width: 3px; height: 3px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
     <div style="position: absolute; top: 80px; left: 235px; width: 3px; height: 3px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
 
-    <table style="border-collapse: collapse; width: 100%; margin-bottom: 20px;">
+    <table style="border-collapse: collapse; width: 100%; margin-bottom: 10px;">
         <tr>
-            <th colspan="4" style="border: 1px solid #000; padding: 10px; background-color: #f0f0f0; text-align: center;">
+            <th colspan="4" style="border: 1px solid #000; padding: 4px; background-color: #f0f0f0; text-align: center;">
                 <h3 class="center" style="margin: 0;">Laporan Perkembangan Anak Didik</h3>
             </th>
         </tr>
         <tr>
-            <td style="border: 1px solid #000; padding: 8px;">Nama Sekolah</td>
-            <td style="border: 1px solid #000; padding: 8px;">{{ $school_profile->nama_sekolah ?? 'TK IRSYADUL ATHFAL' }}</td>
-            <td style="border: 1px solid #000; padding: 8px;">Kelas</td>
-            <td style="border: 1px solid #000; padding: 8px;">{{ $kelas->nama_kelas ?? 'N/A' }}</td>
+            <td style="border: 1px solid #000; padding: 3px;">Nama Sekolah</td>
+            <td style="border: 1px solid #000; padding: 3px;">{{ $school_profile->nama_sekolah ?? 'TK IRSYADUL ATHFAL' }}</td>
+            <td style="border: 1px solid #000; padding: 3px;">Kelas</td>
+            <td style="border: 1px solid #000; padding: 3px;">{{ $kelas->nama_kelas ?? 'N/A' }}</td>
         </tr>
         <tr>
-            <td style="border: 1px solid #000; padding: 8px;">Nama Siswa</td>
-            <td style="border: 1px solid #000; padding: 8px;">{{ $student->nama_siswa ?? 'NAMA SISWA' }}</td>
-            <td style="border: 1px solid #000; padding: 8px;">Fase</td>
-            <td style="border: 1px solid #000; padding: 8px;">Fondasi</td>
+            <td style="border: 1px solid #000; padding: 3px;">Nama Siswa</td>
+            <td style="border: 1px solid #000; padding: 3px;">{{ $student->nama_siswa ?? 'NAMA SISWA' }}</td>
+            <td style="border: 1px solid #000; padding: 3px;">Fase</td>
+            <td style="border: 1px solid #000; padding: 3px;">Fondasi</td>
         </tr>
         <tr>
-            <td style="border: 1px solid #000; padding: 8px;">Semester / TA</td>
-            <td style="border: 1px solid #000; padding: 8px;">{{ $semester->nama_semester ?? 'N/A' }} / {{ $tahun_ajaran ?? '2024/2025' }}</td>
-            <td style="border: 1px solid #000; padding: 8px;">Tinggi Badan</td>
-            <td style="border: 1px solid #000; padding: 8px;">{{ $student->tinggi ?? 'N/A' }} cm</td>
+            <td style="border: 1px solid #000; padding: 3px;">Semester / TA</td>
+            <td style="border: 1px solid #000; padding: 3px;">{{ $semester->nama_semester ?? 'N/A' }} / {{ $tahun_ajaran ?? '2024/2025' }}</td>
+            <td style="border: 1px solid #000; padding: 3px;">Tinggi Badan</td>
+            <td style="border: 1px solid #000; padding: 3px;">{{ $student->tinggi ?? 'N/A' }} cm</td>
         </tr>
         <tr>
-            <td style="border: 1px solid #000; padding: 8px;">Guru Kelas</td>
-            <td style="border: 1px solid #000; padding: 8px;">{{ $kelas->waliKelas->nama_guru ?? 'N/A' }}</td>
-            <td style="border: 1px solid #000; padding: 8px;">Berat Badan</td>
-            <td style="border: 1px solid #000; padding: 8px;">{{ $student->berat ?? 'N/A' }} kg</td>
+            <td style="border: 1px solid #000; padding: 3px;">Guru Kelas</td>
+            <td style="border: 1px solid #000; padding: 3px;">{{ $kelas->waliKelas->nama_guru ?? 'N/A' }}</td>
+            <td style="border: 1px solid #000; padding: 3px;">Berat Badan</td>
+            <td style="border: 1px solid #000; padding: 3px;">{{ $student->berat ?? 'N/A' }} kg</td>
         </tr>
     </table>
 
@@ -554,6 +595,15 @@
                 <div class="page-break"></div>
             @endif
 
+             <!-- Header Kops Surat -->
+            <div class="header-kops">
+                <div class="judul-header">DINAS PENDIDIKAN KABUPATEN SUKABUMI</div>
+                <div class="judul-header-tk">{{ $school_profile->nama_sekolah ?? '' }}</div>
+                <div class="sub-judul">{{ $school_profile->alamat_sekolah ?? '' }} {{ $school_profile->desa ?? 'Bojong Asih' }} {{ $school_profile->kecamatan ?? 'Parakansalak' }}</div>
+                <div class="sub-judul">Kabupaten {{ $school_profile->kabupaten ?? 'Sukabumi' }} {{ $school_profile->provinsi ?? 'Jawa Barat' }}</div>
+                <div class="email">Email : {{ $school_profile->email ?? 'tkirsyadulathfal@gmail.com' }}</div>
+            </div>
+            
             <div style="border: 1px solid #000;">
                 <!-- Pola Dekoratif untuk Halaman Capaian {{ $index + 1 }} -->
                 @if($index == 1)
@@ -721,7 +771,7 @@
                 <div class="{{ $color_class }}">{{ $capaian['nama_capaian'] }}</div>
 
                 @if(!empty($capaian['sub_capaian']))
-                <div style='padding: 15px;'>
+                <div style='padding: 10px;'>
                     <!-- Paragraf 1: Capaian yang sudah tercapai -->
                     <span style="text-align: justify;">
                         &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Alhamdulillah di semester ini <span>{{ $student->nama_siswa ?? 'NAMA SISWA' }}</span> sudah mampu,<span>
@@ -783,7 +833,7 @@
 
                     <!-- Foto Kegiatan untuk capaian ini -->
                     <div class="{{ $color_class }}">Foto Kegiatan - {{ $capaian['nama_capaian'] }}</div>
-                    <div class="photo-grid" style="padding: 15px; margin: 15px 0; min-height: 200px;">
+                    <div class="photo-grid" style="padding: 10px; margin: 10px 0; min-height: 180px;">
                         @php
                             $capaianId = collect($capaian_data)->firstWhere('nama_capaian', $capaian['nama_capaian']);
                             $currentCapaianId = \App\Models\CapaianPembelajaran::where('nama_capaian', $capaian['nama_capaian'])
@@ -796,7 +846,7 @@
                             <table style="width: 100%; border-collapse: collapse;">
                                 <tr>
                                     @foreach($foto_kegiatan[$currentCapaianId] as $foto)
-                                        <td style="text-align: center; width: 33%; padding: 10px; vertical-align: top;">
+                                        <td style="text-align: center; width: 33%; padding: 6px; vertical-align: top;">
                                             @if(file_exists(public_path('storage/' . $foto->path)))
                                                 @php
                                                     $imageData = base64_encode(file_get_contents(public_path('storage/' . $foto->path)));
@@ -822,7 +872,7 @@
                                 </tr>
                             </table>
                         @else
-                            <div style="text-align: center; color: #666; font-style: italic; padding: 40px;">
+                            <div style="text-align: center; color: #666; font-style: italic; padding: 25px;">
                                 <div style="width: 120px; height: 120px; border: 2px dashed #ccc; margin: 0 auto 10px auto; background-color: #f9f9f9; line-height: 120px; color: #999; font-size: 12px; text-align: center;">
                                     Belum Ada Foto
                                 </div>
@@ -847,6 +897,15 @@
 
 <!-- ================= PAGE 6 ================= -->
 <div>
+    <!-- Header Kops Surat -->
+    <div class="header-kops">
+        <div class="judul-header">DINAS PENDIDIKAN KABUPATEN SUKABUMI</div>
+        <div class="judul-header-tk">{{ $school_profile->nama_sekolah ?? '' }}</div>
+        <div class="sub-judul">{{ $school_profile->alamat_sekolah ?? '' }} {{ $school_profile->desa ?? 'Bojong Asih' }} {{ $school_profile->kecamatan ?? 'Parakansalak' }}</div>
+        <div class="sub-judul">Kabupaten {{ $school_profile->kabupaten ?? 'Sukabumi' }} {{ $school_profile->provinsi ?? 'Jawa Barat' }}</div>
+        <div class="email">Email : {{ $school_profile->email ?? 'tkirsyadulathfal@gmail.com' }}</div>
+    </div>
+
     <!-- Pola Dekoratif Halaman 6 -->
     <!-- Lingkaran besar -->
     <div style="position: absolute; top: -20px; right: -20px; width: 86px; height: 86px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
@@ -926,7 +985,7 @@
 
     <h3 class="center">Catatan Perkembangan</h3>
     <!-- Buatkan table disini untuk mengisi catatan secara manual dengan kolom nya di isi titik-titik -->
-     <table class="table-bordered" style="width:100%; border: 1px solid #000; margin-bottom: 20px;">
+     <table class="table-bordered" style="width:100%; border: 1px solid #000; margin-bottom: 10px;">
           <thead>
               <tr>
                   <th style="background:#6cc66c;">Catatan</th>
@@ -934,7 +993,11 @@
           </thead>
           <tbody>
               <tr>
-                  <td style="height: 100px; vertical-align: top;">...</td>
+                  <td style="height: 80px; vertical-align: top;">
+                    ............................................................................................................................................................................
+                    ............................................................................................................................................................................
+                    ............................................................................................................................................................................
+                  </td>
               </tr>
           </tbody>
     </table>
@@ -952,29 +1015,29 @@
         Kepala {{ $school_profile->nama_sekolah ?? 'TK IRSYADUL ATHFAL' }} <br><b><u>{{ $school_profile->nama_kepala_sekolah ?? 'Siti Djulaiha, S.Pd' }}</u></b> -->
     </p>
 
-    <table style="width:100%; margin-top: 20px;">
+    <table style="width:100%; margin-top: 15px;">
         <tr>
             <td style="width:50%; text-align: center;">
                 <p>Mengetahui,</br><span>Orang Tua / Wali</span></p>
-                <p style="margin-top: 60px;">
+                <p style="margin-top: 50px;">
                     ............................................
                 </p>
             </td>
             <td style="width:50%; text-align: center;">
                 </br>
                 <p>Guru Kelas</p>
-                <p style="margin-top: 60px;">{{ $kelas->waliKelas->nama_guru ?? 'NAMA GURU' }}</p>
+                <p style="margin-top: 50px;">{{ $kelas->waliKelas->nama_guru ?? 'NAMA GURU' }}</p>
             </td>
         </tr>
     </table>
 
-    <div style="text-align: center; margin-top: 50px;">
+    <div style="text-align: center; margin-top: 30px;">
         <p>
             Mengetahui </br>
             <span>Kepala {{ $school_profile->nama_sekolah ?? '' }}</sapn>
         </p>
         
-        <h4 style="margin-top: 60px;">{{ $school_profile->nama_kepala_sekolah ?? 'Siti Djulaiha, S.Pd' }}</h4>
+        <h4 style="margin-top: 50px;">{{ $school_profile->nama_kepala_sekolah ?? 'Siti Djulaiha, S.Pd' }}</h4>
     </div>
     
 </div>
