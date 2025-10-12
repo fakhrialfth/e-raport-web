@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
@@ -16,7 +16,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table"
-import { UserMinus, UserPlus, Calendar, Users } from 'lucide-react';
+import { Calendar } from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -258,38 +258,34 @@ export default function AttendanceIndex({ students, kehadirans, kelas_id, semest
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Data Kehadiran" />
-
-            <div className="space-y-6 p-6">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-                        Data Kehadiran
-                    </h1>
-                    <p className="text-muted-foreground">
-                        Input data kehadiran siswa per kelas dan semester
-                    </p>
+            <div className='p-6 bg-[#f5f6fa] min-h-screen'>
+                {/* Header */}
+                <div className="mb-8">
+                    <h1 className="text-3xl font-bold text-[#2d3a8c] mb-2">Data Kehadiran</h1>
+                    <p className="text-[#5a5a89]">Input data kehadiran siswa per kelas dan semester</p>
                 </div>
 
-                {/* Filter Section */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Pilih Semester dan Kelas</CardTitle>
-                        <CardDescription>
-                            Pilih semester dan kelas untuk menginput data kehadiran siswa
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="flex flex-col md:flex-row gap-4">
-                            <div className="flex-1">
-                                <Label htmlFor="semester">Pilih Semester</Label>
-                                <Select value={selectedSemester} onValueChange={handleSemesterChange}>
-                                    <SelectTrigger>
+                {/* Filters and Actions */}
+                <Card className="bg-white border-[#e6e9f5] shadow-lg rounded-lg p-6 mb-6">
+                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                        {/* Filters */}
+                        <div className="flex flex-col sm:flex-row gap-4">
+                            <div className="flex items-center space-x-3 w-60">
+                                <Label htmlFor="semester-select" className="text-base font-semibold text-[#2d3a8c] whitespace-nowrap flex items-center gap-2">
+                                    Semester
+                                </Label>
+                                <Select
+                                    value={selectedSemester || undefined}
+                                    onValueChange={handleSemesterChange}
+                                >
+                                    <SelectTrigger className="w-[200px] h-11 border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]">
                                         <SelectValue placeholder="Pilih Semester" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectGroup>
-                                            <SelectLabel>Semester</SelectLabel>
+                                            <SelectLabel>Pilih Semester</SelectLabel>
                                             {semesters.map((semester) => (
-                                                <SelectItem key={semester.id} value={semester.id.toString()}>
+                                                <SelectItem key={semester.id} value={String(semester.id)}>
                                                     {semester.nama_semester}
                                                 </SelectItem>
                                             ))}
@@ -298,18 +294,23 @@ export default function AttendanceIndex({ students, kehadirans, kelas_id, semest
                                 </Select>
                             </div>
 
-                            <div className="flex-1">
-                                <Label htmlFor="kelas">Pilih Kelas</Label>
-                                <Select value={selectedKelas} onValueChange={handleKelasChange} disabled={!selectedSemester}>
-                                    <SelectTrigger>
+                            <div className="flex items-center space-x-3 w-60">
+                                <Label htmlFor="kelas-select" className="text-base font-semibold text-[#2d3a8c] whitespace-nowrap flex items-center gap-2">
+                                    Kelas
+                                </Label>
+                                <Select
+                                    value={selectedKelas || undefined}
+                                    onValueChange={handleKelasChange}
+                                >
+                                    <SelectTrigger className="w-[200px] h-11 border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]">
                                         <SelectValue placeholder="Pilih Kelas" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectGroup>
                                             <SelectLabel>Kelas</SelectLabel>
-                                            {kelas.map((kelasItem) => (
-                                                <SelectItem key={kelasItem.id} value={kelasItem.id.toString()}>
-                                                    {kelasItem.nama_kelas} {kelasItem.sub_kelas}
+                                            {kelas.map((kls) => (
+                                                <SelectItem key={kls.id} value={String(kls.id)}>
+                                                    {`${kls.nama_kelas}-${kls.sub_kelas}`}
                                                 </SelectItem>
                                             ))}
                                         </SelectGroup>
@@ -317,32 +318,41 @@ export default function AttendanceIndex({ students, kehadirans, kelas_id, semest
                                 </Select>
                             </div>
                         </div>
-                    </CardContent>
+
+                        {/* Actions */}
+                        <div className="flex flex-col sm:flex-row gap-3">
+                            {selectedSemester && selectedKelas && students.length > 0 && (
+                                <Button
+                                    onClick={handleSaveAll}
+                                    disabled={saving}
+                                    className="px-8 py-3 bg-[#2d3a8c] hover:bg-[#4f5bd5] text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-2"
+                                >
+                                    {saving ? 'Menyimpan...' : 'Simpan Semua Data'}
+                                </Button>
+                            )}
+                        </div>
+                    </div>
                 </Card>
 
                 {/* Attendance Table */}
-                {selectedSemester && selectedKelas && students.length > 0 && (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Users className="h-5 w-5" />
-                                Data Kehadiran Siswa
-                            </CardTitle>
-                            <CardDescription>
-                                Input data kehadiran untuk setiap siswa
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="rounded-md border">
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead className="w-12">No</TableHead>
-                                            <TableHead>Nama Siswa</TableHead>
-                                            <TableHead className="text-center">Sakit</TableHead>
-                                            <TableHead className="text-center">Izin</TableHead>
-                                            <TableHead className="text-center">Tanpa Keterangan</TableHead>
-                                            <TableHead className="text-center">Aksi</TableHead>
+                    <Card className="bg-white border-[#e6e9f5] shadow-lg rounded-lg overflow-hidden">
+                        <CardContent className="p-0">
+                            <div className='overflow-x-auto'>
+                                <Table className='table-fixed w-full'>
+                                    <TableHeader className="bg-gradient-to-r from-[#2d3a8c] to-[#4f5bd5]">
+                                        <TableRow className="hover:bg-transparent">
+                                            <TableHead className='text-white font-bold border-r border-white/20 w-16 text-center'>No</TableHead>
+                                            <TableHead className='text-white font-bold border-r border-white/20 w-64'>Nama Siswa</TableHead>
+                                            <TableHead className='text-white font-bold border-r border-white/20 w-32 text-center'>
+                                                Sakit
+                                            </TableHead>
+                                            <TableHead className='text-white font-bold border-r border-white/20 w-32 text-center'>
+                                                Izin
+                                            </TableHead>
+                                            <TableHead className='text-white font-bold border-r border-white/20 w-40 text-center'>
+                                                Tanpa Keterangan
+                                            </TableHead>
+                                            <TableHead className='text-white font-bold text-center w-32'>Aksi</TableHead>
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
@@ -351,58 +361,67 @@ export default function AttendanceIndex({ students, kehadirans, kelas_id, semest
                                             const kehadiran = kehadiranState.get(key) || { sakit: 0, izin: 0, tanpa_keterangan: 0 };
 
                                             return (
-                                                <TableRow key={student.id}>
-                                                    <TableCell className="font-medium">
+                                                <TableRow
+                                                    key={student.id}
+                                                    className={ (index + 1) % 2 === 0
+                                                        ? `bg-gray-50 transition-colors`
+                                                        : `bg-white transition-colors`
+                                                    }
+                                                >
+                                                    <TableCell className="border-r border-[#e6e9f5] font-medium text-[#2d3a8c] text-center w-16">
                                                         {index + 1}
                                                     </TableCell>
-                                                    <TableCell>{student.nama_siswa}</TableCell>
+                                                    <TableCell className="border-r border-[#e6e9f5] w-64">
+                                                        <div className="font-semibold text-[#2d3a8c] break-words text-sm leading-relaxed whitespace-normal">
+                                                            {student.nama_siswa}
+                                                        </div>
+                                                    </TableCell>
 
                                                     {/* Sakit Column */}
-                                                    <TableCell className="text-center">
+                                                    <TableCell className="border-r border-[#e6e9f5] text-center w-32">
                                                         <div className="flex items-center justify-center gap-1">
                                                             <Input
                                                                 type="number"
                                                                 min="0"
                                                                 value={kehadiran.sakit}
                                                                 onChange={(e) => handleInputChange(student.id, 'sakit', e.target.value)}
-                                                                className="w-16 text-center"
+                                                                className="w-20 text-center border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]"
                                                             />
                                                         </div>
                                                     </TableCell>
 
                                                     {/* Izin Column */}
-                                                    <TableCell className="text-center">
+                                                    <TableCell className="border-r border-[#e6e9f5] text-center w-32">
                                                         <div className="flex items-center justify-center gap-1">
                                                             <Input
                                                                 type="number"
                                                                 min="0"
                                                                 value={kehadiran.izin}
                                                                 onChange={(e) => handleInputChange(student.id, 'izin', e.target.value)}
-                                                                className="w-16 text-center"
+                                                                className="w-20 text-center border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]"
                                                             />
                                                         </div>
                                                     </TableCell>
 
                                                     {/* Tanpa Keterangan Column */}
-                                                    <TableCell className="text-center">
+                                                    <TableCell className="border-r border-[#e6e9f5] text-center w-40">
                                                         <div className="flex items-center justify-center gap-1">
                                                             <Input
                                                                 type="number"
                                                                 min="0"
                                                                 value={kehadiran.tanpa_keterangan}
                                                                 onChange={(e) => handleInputChange(student.id, 'tanpa_keterangan', e.target.value)}
-                                                                className="w-16 text-center"
+                                                                className="w-20 text-center border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]"
                                                             />
                                                         </div>
                                                     </TableCell>
 
                                                     {/* Action Column */}
-                                                    <TableCell className="text-center">
+                                                    <TableCell className="text-center w-32">
                                                         <Button
-                                                            variant="outline"
-                                                            size="sm"
                                                             onClick={() => handleSaveIndividual(student.id)}
-                                                            className="flex items-center gap-2"
+                                                            size="sm"
+                                                            className="bg-[#2d3a8c] hover:bg-[#4f5bd5] text-white font-medium items-center gap-2 shadow-md hover:shadow-lg transition-all duration-300"
                                                         >
                                                             Simpan
                                                         </Button>
@@ -410,37 +429,49 @@ export default function AttendanceIndex({ students, kehadirans, kelas_id, semest
                                                 </TableRow>
                                             );
                                         })}
+                                        {/* Empty States */}
+                                            {!selectedSemester || !selectedKelas ? (
+                                                <TableRow>
+                                                    <TableCell colSpan={6} className="text-center py-16">
+                                                        <div className="flex flex-col items-center space-y-4">
+                                                            <div className="w-16 h-16 bg-[#e6e9f5] rounded-full flex items-center justify-center">
+                                                                <Calendar className="w-8 h-8 text-[#4f5bd5]" />
+                                                            </div>
+                                                            <div>
+                                                                <div className="text-[#2d3a8c] font-semibold text-lg mb-1">
+                                                                    Pilih semester dan kelas terlebih dahulu
+                                                                </div>
+                                                                <div className="text-[#5a5a89] text-sm">
+                                                                    Untuk mulai input data kehadiran siswa
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </TableCell>
+                                                </TableRow>
+                                            ) : students.length === 0 ? (
+                                                <TableRow>
+                                                    <TableCell colSpan={6} className="text-center py-16">
+                                                        <div className="flex flex-col items-center space-y-4">
+                                                            <div className="w-16 h-16 bg-[#e6e9f5] rounded-full flex items-center justify-center">
+                                                                <Calendar className="w-8 h-8 text-[#4f5bd5]" />
+                                                            </div>
+                                                            <div>
+                                                                <div className="text-[#2d3a8c] font-semibold text-lg mb-1">
+                                                                     Tidak ada siswa di kelas ini
+                                                                </div>
+                                                                <div className="text-[#5a5a89] text-sm">
+                                                                    Tambahkan siswa terlebih dahulu untuk mulai input kehadiran
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </TableCell>
+                                                </TableRow>
+                                            ) : null}
                                     </TableBody>
                                 </Table>
                             </div>
-
-                            {/* Save All Button */}
-                            <div className="mt-6 flex justify-center">
-                                <Button
-                                    onClick={handleSaveAll}
-                                    disabled={saving}
-                                    size="lg"
-                                    className="flex items-center gap-2"
-                                >
-                                    {saving ? 'Menyimpan...' : 'Simpan Semua Data'}
-                                </Button>
-                            </div>
                         </CardContent>
                     </Card>
-                )}
-
-                {/* Empty State */}
-                {selectedSemester && selectedKelas && students.length === 0 && (
-                    <Card>
-                        <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-                            <Calendar className="h-12 w-12 text-muted-foreground mb-4" />
-                            <h3 className="text-lg font-semibold">Tidak Ada Siswa</h3>
-                            <p className="text-muted-foreground">
-                                Tidak ada siswa di kelas ini untuk semester yang dipilih.
-                            </p>
-                        </CardContent>
-                    </Card>
-                )}
             </div>
         </AppLayout>
     );
