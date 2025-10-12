@@ -6,7 +6,7 @@ import { SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, Sel
 import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, router } from '@inertiajs/react';
 import { Select } from '@radix-ui/react-select';
 import { CircleAlert, Pencil, UserRound, Mail, Phone, MapPin, Calendar, Users, School, GraduationCap } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -15,7 +15,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 interface Teacher{
     id: number,
-    fhoto: string,
+    foto?: string,
+    foto_url?: string,
     nama_guru: string,
     nip: string,
     nuptk: string,
@@ -41,18 +42,21 @@ export default function Edit({teacher} : Props) {
 
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
+            const file = e.target.files[0];
             const reader = new FileReader();
                 reader.onload = (ev) => {
                 const result = ev.target?.result as string;
                 setImage(result);
-                setData('fhoto', result);
             };
-            reader.readAsDataURL(e.target.files[0]);
+            reader.readAsDataURL(file);
+
+            // Set the file in form data
+            setData('foto', file);
         }
     };
 
     const {data, setData, put, processing, errors} = useForm({
-        fhoto: teacher.fhoto,
+        foto: null as File | null,
         nama_guru: teacher.nama_guru,
         nip: teacher.nip,
         nuptk: teacher.nuptk,
@@ -70,7 +74,35 @@ export default function Edit({teacher} : Props) {
 
     const handleUpdate = (e: React.FormEvent) => {
         e.preventDefault();
-        put(route('teachers.update', teacher.id))
+
+        // Create FormData for file upload
+        const formData = new FormData();
+
+        // Add all form fields
+        formData.append('nama_guru', data.nama_guru || '');
+        formData.append('nip', data.nip || '');
+        formData.append('nuptk', data.nuptk || '');
+        formData.append('email', data.email || '');
+        formData.append('no_telp', data.no_telp || '');
+        formData.append('alamat', data.alamat || '');
+        formData.append('mapel', data.mapel || '');
+        formData.append('tanggal_lahir', data.tanggal_lahir || '');
+        formData.append('tempat_lahir', data.tempat_lahir || '');
+        formData.append('jenis_kelamin', data.jenis_kelamin || '');
+        formData.append('agama', data.agama || '');
+        formData.append('status_perkawinan', data.status_perkawinan || '');
+        formData.append('pendidikan_terakhir', data.pendidikan_terakhir || '');
+
+        // Add file if exists
+        if (data.foto instanceof File) {
+            formData.append('foto', data.foto);
+        }
+
+        // Add method spoofing for PUT
+        formData.append('_method', 'PUT');
+
+        // Use router.post for FormData submission
+        router.post(route('teachers.update', teacher.id), formData);
     }
 
     useEffect(() => {
@@ -79,6 +111,9 @@ export default function Edit({teacher} : Props) {
             toast.error(firstError as string);
         }
     }, [errors]);
+
+    console.log("teacget", teacher);
+    
 
     return (
         <AppLayout breadcrumbs={[{title: 'Edit Guru', href: `/teachers/${teacher.id}/edit`}]}>
@@ -102,8 +137,8 @@ export default function Edit({teacher} : Props) {
                                     </div>
                                     <div className="relative z-10 cursor-pointer" onClick={() => fileInputRef.current?.click()}>
                                         <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-white/20 backdrop-blur-sm border-4 border-white/50 flex items-center justify-center overflow-hidden">
-                                            {image || teacher.fhoto ? (
-                                                <img src={image || teacher.fhoto} alt="Teacher" className="w-full h-full object-cover" />
+                                            {image || teacher.foto_url ? (
+                                                <img src={image || teacher.foto_url} alt="Teacher" className="w-full h-full object-cover" />
                                             ) : (
                                                 <span className="text-4xl"><UserRound className="w-16 h-16" /></span>
                                             )}

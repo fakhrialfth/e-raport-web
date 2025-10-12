@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrig
 import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { Head, Link, useForm, usePage, router } from '@inertiajs/react';
 import { CircleAlert, Pencil, UserRound, Mail, Phone, MapPin, Calendar, Users, School, GraduationCap } from 'lucide-react';
 import { use, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -27,25 +27,26 @@ interface PageProps {
 }
 
 export default function Create() {
-
     const [image, setImage] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
+            const file = e.target.files[0];
             const reader = new FileReader();
                 reader.onload = (ev) => {
                 const result = ev.target?.result as string;
                 setImage(result);
-                setData('fhoto', result);
-                console.log("ev.target?.result", result);
             };
-            reader.readAsDataURL(e.target.files[0]);
+            reader.readAsDataURL(file);
+
+            // Set the file in form data
+            setData('foto', file);
         }
     };
     
-    const {data, setData, post, processing, errors } = useForm({
-        fhoto: "",
+    const {data, setData, post, processing, errors: formErrors } = useForm({
+        foto: null as File | null,
         nama_guru: "",
         nip: "",
         nuptk: "",
@@ -58,15 +59,32 @@ export default function Create() {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        post(route('teachers.store'));
+
+        // Create FormData for file upload
+        const formData = new FormData();
+        if (data.foto) {
+            formData.append('foto', data.foto);
+        }
+        formData.append('nama_guru', data.nama_guru);
+        formData.append('nip', data.nip);
+        formData.append('nuptk', data.nuptk);
+        formData.append('email', data.email);
+        formData.append('no_telp', data.no_telp);
+        formData.append('alamat', data.alamat);
+        formData.append('tanggal_lahir', data.tanggal_lahir);
+        formData.append('tempat_lahir', data.tempat_lahir);
+
+        router.post(route('teachers.store'), formData);
     }
 
     useEffect(() => {
-        if (Object.keys(errors).length > 0) {
-            const firstError = Object.values(errors)[0];
+
+        // Show validation errors
+        if (Object.keys(formErrors).length > 0) {
+            const firstError = Object.values(formErrors)[0];
             toast.error(firstError as string);
         }
-    }, [errors]);
+    }, [formErrors]);
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
@@ -164,6 +182,7 @@ export default function Create() {
                                                 value={data.nama_guru}
                                                 onChange={(e) => setData('nama_guru', e.target.value)}
                                                 className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
+                                                required
                                             />
                                         </div>
 
@@ -204,6 +223,7 @@ export default function Create() {
                                                 value={data.email}
                                                 onChange={(e) => setData('email', e.target.value)}
                                                 className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
+                                                required
                                             />
                                         </div>
 
@@ -217,6 +237,7 @@ export default function Create() {
                                                 value={data.no_telp}
                                                 onChange={(e) => setData('no_telp', e.target.value)}
                                                 className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
+                                                required
                                             />
                                         </div>
 
