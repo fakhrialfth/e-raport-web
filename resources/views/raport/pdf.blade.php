@@ -169,11 +169,36 @@
         <tr><td></td><td>Provinsi</td><td>: {{ $student->provinsi ?? 'N/A' }}</td></tr>
     </table>
 
-    <p style="text-align:right;">
-        {{ $school_profile->kecamatan ?? 'Parakansalak' }}, {{ $tanggal_cetak ?? now()->format('d F Y') }} <br>
-        Kepala {{ $school_profile->nama_sekolah ?? 'TK IRSYADUL ATHFAL' }} <br><br><br>
-        <b><u>{{ $school_profile->nama_kepala_sekolah ?? 'Siti Djulaiha, S.Pd' }}</u></b>
-    </p>
+    <table style="width: 100%; margin-top: 40px;">
+        <tr>
+            <td style="width: 40%; text-align: center; vertical-align: bottom;">
+                <!-- tampilkan foto siswa disini -->
+                @if(!empty($student->foto) && file_exists(public_path('storage/' . $student->foto)))
+                    @php
+                        $imageData = base64_encode(file_get_contents(public_path('storage/' . $student->foto)));
+                        $imageType = pathinfo(public_path('storage/' . $student->foto), PATHINFO_EXTENSION);
+                        $src = 'data:image/' . $imageType . ';base64,' . $imageData;
+                    @endphp
+                    <img src="{{ $src }}"
+                         alt="Foto {{ $student->nama_siswa }}"
+                         style="width: 120px; height: 150px; border: 2px solid #333;">
+                @else
+                    <div style="width: 120px; height: 150px; border: 2px dashed #ccc; margin: 0 auto; background-color: #f9f9f9; line-height: 150px; color: #999; font-size: 12px; text-align: center;">
+                        Foto Tidak Tersedia
+                    </div>
+                @endif
+                <!-- <p style="margin-top: 10px; font-size: 12px; color: #666;">Pas Foto 3x4 cm</p> -->
+            </td>
+            <td style="width: 60%; text-align: left; vertical-align: bottom;">
+                <!-- <p style="margin: 0;"> -->
+                    {{ $school_profile->kecamatan ?? 'Parakansalak' }}, {{ $tanggal_cetak ?? now()->format('d F Y') }} </br>
+                    Kepala {{ $school_profile->nama_sekolah ?? 'TK IRSYADUL ATHFAL' }} <br><br><br><br>
+                    <b><u>{{ $school_profile->nama_kepala_sekolah ?? 'Siti Djulaiha, S.Pd' }}</u></b>
+                <!-- </p> -->
+            </td>
+        </tr>
+    </table>
+    
 </div>
 
 <div class="page-break"></div>
@@ -286,9 +311,51 @@
                     <!-- Foto Kegiatan untuk capaian ini -->
                     <div class="section-title">Foto Kegiatan - {{ $capaian['nama_capaian'] }}</div>
                     <div class="photo-grid" style="padding: 15px; margin: 15px 0; min-height: 200px;">
-                        <p style="text-align: center; color: #666; font-style: italic;">
-                            Foto kegiatan {{ strtolower($capaian['nama_capaian']) }} akan ditampilkan di sini
-                        </p>
+                        @php
+                            $capaianId = collect($capaian_data)->firstWhere('nama_capaian', $capaian['nama_capaian']);
+                            $currentCapaianId = \App\Models\CapaianPembelajaran::where('nama_capaian', $capaian['nama_capaian'])
+                                ->where('kelas_id', $kelas->id)
+                                ->where('semester_id', $semester->id)
+                                ->first()?->id;
+                        @endphp
+
+                        @if(isset($foto_kegiatan[$currentCapaianId]) && count($foto_kegiatan[$currentCapaianId]) > 0)
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <tr>
+                                    @foreach($foto_kegiatan[$currentCapaianId] as $foto)
+                                        <td style="text-align: center; width: 33%; padding: 10px; vertical-align: top;">
+                                            @if(file_exists(public_path('storage/' . $foto->path)))
+                                                @php
+                                                    $imageData = base64_encode(file_get_contents(public_path('storage/' . $foto->path)));
+                                                    $imageType = pathinfo(public_path('storage/' . $foto->path), PATHINFO_EXTENSION);
+                                                    $src = 'data:image/' . $imageType . ';base64,' . $imageData;
+                                                @endphp
+                                                <img src="{{ $src }}"
+                                                     alt="Foto Kegiatan {{ $capaian['nama_capaian'] }}"
+                                                     style="width: 120px; height: 120px; border: 2px solid #333;">
+                                            @else
+                                                <div style="width: 120px; height: 120px; border: 2px dashed #ccc; margin: 0 auto; background-color: #f9f9f9; line-height: 120px; color: #999; font-size: 10px; text-align: center;">
+                                                    Foto Error
+                                                </div>
+                                            @endif
+                                            <p style="font-size: 10px; margin: 5px 0 0 0; color: #666;">
+                                                Kegiatan {{ $loop->index + 1 }}
+                                            </p>
+                                        </td>
+                                        @if($loop->iteration % 3 == 0)
+                                            </tr><tr>
+                                        @endif
+                                    @endforeach
+                                </tr>
+                            </table>
+                        @else
+                            <div style="text-align: center; color: #666; font-style: italic; padding: 40px;">
+                                <div style="width: 120px; height: 120px; border: 2px dashed #ccc; margin: 0 auto 10px auto; background-color: #f9f9f9; line-height: 120px; color: #999; font-size: 12px; text-align: center;">
+                                    Belum Ada Foto
+                                </div>
+                                <p>Belum ada foto kegiatan untuk {{ strtolower($capaian['nama_capaian']) }}</p>
+                            </div>
+                        @endif
                     </div>
                 @else
                     <p style="text-align:justify; font-style: italic;">Belum ada data penilaian untuk capaian ini.</p>

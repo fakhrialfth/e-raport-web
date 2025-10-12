@@ -10,6 +10,7 @@ use App\Models\CapaianPembelajaran;
 use App\Models\SubCapaianPembelajaran;
 use App\Models\Kehadiran;
 use App\Models\SchoolProfile;
+use App\Models\FotoKegiatanSiswa;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -167,6 +168,12 @@ class RaportController extends Controller
             // Ambil data profil sekolah
             $schoolProfile = SchoolProfile::first();
 
+            // Ambil data foto kegiatan siswa
+            $fotoKegiatan = FotoKegiatanSiswa::where('siswa_id', $student_id)
+                ->whereIn('nama_capaian_id', $capaianPembelajaran->pluck('id'))
+                ->get()
+                ->groupBy('nama_capaian_id');
+
             // Validate required data
             if (!$student) {
                 throw new \Exception('Data siswa tidak ditemukan.');
@@ -186,6 +193,7 @@ class RaportController extends Controller
                 'capaian_data' => $capaianData,
                 'kehadiran' => $kehadiran,
                 'school_profile' => $schoolProfile,
+                'foto_kegiatan' => $fotoKegiatan,
                 'tanggal_cetak' => now()->format('d F Y'),
                 'tahun_ajaran' => $this->getTahunAjaran($semester),
             ];
@@ -454,6 +462,12 @@ class RaportController extends Controller
             // Ambil data profil sekolah
             $schoolProfile = SchoolProfile::first();
 
+            // Ambil data foto kegiatan siswa
+            $fotoKegiatan = FotoKegiatanSiswa::where('siswa_id', $student_id)
+                ->whereIn('nama_capaian_id', $capaianPembelajaran->pluck('id'))
+                ->get()
+                ->groupBy('nama_capaian_id');
+
             // Siapkan data untuk PDF
             $data = [
                 'student' => $student,
@@ -462,6 +476,7 @@ class RaportController extends Controller
                 'capaian_data' => $capaianData,
                 'kehadiran' => $kehadiran,
                 'school_profile' => $schoolProfile,
+                'foto_kegiatan' => $fotoKegiatan,
                 'tanggal_cetak' => now()->format('d F Y'),
                 'tahun_ajaran' => $this->getTahunAjaran($semester),
             ];
