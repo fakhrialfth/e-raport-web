@@ -1,6 +1,6 @@
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Head, useForm, usePage } from '@inertiajs/react';
+import { Head, useForm, usePage, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { Pencil, Building2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -18,7 +18,8 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 interface SchoolProfile {
     id: number;
-    logo: string;
+    logo?: string;
+    logo_url?: string;
     nama_sekolah: string;
     npsn: string;
     alamat_sekolah: string;
@@ -34,6 +35,7 @@ interface SchoolProfile {
 interface PageProps {
     flash: {
         message?: string;
+        schoolProfile?: SchoolProfile;
     };
     errors: Record<string, string>;
     schoolProfile?: SchoolProfile | null;
@@ -45,36 +47,63 @@ export default function SchoolProfile() {
 
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
+            const file = e.target.files[0];
             const reader = new FileReader();
-             reader.onload = (ev) => {
+            reader.onload = (ev) => {
                 const result = ev.target?.result as string;
                 setImage(result);
-                setData('logo', result);
             };
-            reader.readAsDataURL(e.target.files[0]);
+            reader.readAsDataURL(file);
+
+            // Set the file in form data
+            setData('logo', file);
         }
     };
 
     // note: schoolProfile bisa juga disimpan di props atas
     const { schoolProfile, flash } = usePage().props as PageProps;
 
+    // Use updated data from flash if available, otherwise use the regular schoolProfile
+    const currentSchoolProfile = flash.schoolProfile || schoolProfile;
+
     const {data, setData, post, processing, errors } = useForm({
-        logo: schoolProfile?.logo ?? '',
-        nama_sekolah: schoolProfile?.nama_sekolah ?? '',
-        npsn: schoolProfile?.npsn ?? '',
-        email: schoolProfile?.email ?? '',
-        nama_kepala_sekolah: schoolProfile?.nama_kepala_sekolah ?? '',
-        alamat_sekolah: schoolProfile?.alamat_sekolah ?? '',
-        desa: schoolProfile?.desa ?? '',
-        kecamatan: schoolProfile?.kecamatan ?? '',
-        kabupaten: schoolProfile?.kabupaten ?? '',
-        provinsi: schoolProfile?.provinsi ?? '',
-        tahun_ajaran: schoolProfile?.tahun_ajaran ?? '',
+        logo: null as File | null,
+        nama_sekolah: currentSchoolProfile?.nama_sekolah ?? '',
+        npsn: currentSchoolProfile?.npsn ?? '',
+        email: currentSchoolProfile?.email ?? '',
+        nama_kepala_sekolah: currentSchoolProfile?.nama_kepala_sekolah ?? '',
+        alamat_sekolah: currentSchoolProfile?.alamat_sekolah ?? '',
+        desa: currentSchoolProfile?.desa ?? '',
+        kecamatan: currentSchoolProfile?.kecamatan ?? '',
+        kabupaten: currentSchoolProfile?.kabupaten ?? '',
+        provinsi: currentSchoolProfile?.provinsi ?? '',
+        tahun_ajaran: currentSchoolProfile?.tahun_ajaran ?? '',
     });
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        post(route('school-profile.store-or-update'));
+
+        // Create FormData for file upload
+        const formData = new FormData();
+
+        // Add all form fields with fallbacks
+        formData.append('nama_sekolah', data.nama_sekolah || '');
+        formData.append('npsn', data.npsn || '');
+        formData.append('email', data.email || '');
+        formData.append('nama_kepala_sekolah', data.nama_kepala_sekolah || '');
+        formData.append('alamat_sekolah', data.alamat_sekolah || '');
+        formData.append('desa', data.desa || '');
+        formData.append('kecamatan', data.kecamatan || '');
+        formData.append('kabupaten', data.kabupaten || '');
+        formData.append('provinsi', data.provinsi || '');
+        formData.append('tahun_ajaran', data.tahun_ajaran || '');
+
+        // Add file if exists
+        if (data.logo instanceof File) {
+            formData.append('logo', data.logo);
+        }
+
+        router.post(route('school-profile.store-or-update'), formData);
     }
 
     useEffect(() => {
@@ -110,18 +139,21 @@ export default function SchoolProfile() {
                                     <div className="absolute top-4 right-4">
                                         <Building2 className="w-8 h-8 opacity-50" />
                                     </div>
-                                    <div className="relative z-10 cursor-pointer" onClick={() => fileInputRef.current?.click()}>
-                                        <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-white/20 backdrop-blur-sm border-4 border-white/50 flex items-center justify-center overflow-hidden">
-                                            {image || schoolProfile?.logo ? (
-                                                <img src={image || schoolProfile?.logo} alt="School" className="w-full h-full object-cover" />
+                                    <div className="relative z-10">
+                                        <div onClick={() => fileInputRef.current?.click()} className="cursor-pointer w-24 h-24 mx-auto mb-4 rounded-full bg-white/20 backdrop-blur-sm border-4 border-white/50 flex items-center justify-center overflow-hidden">
+                                            {image || currentSchoolProfile?.logo_url ? (
+                                                <img src={image || currentSchoolProfile?.logo_url} alt="School" className="w-full h-full object-cover" />
                                             ) : (
                                                 <span className="text-4xl">🏫</span>
                                             )}
                                         </div>
                                         <button
                                             type="button"
-                                            className="absolute bottom-1 right-[200px] translate-x-1/2 bg-white text-[#2d3a8c] rounded-full p-[5px] shadow-lg hover:bg-gray-100 transition-all duration-300 cursor-pointer"
-                                            // onClick={() => fileInputRef.current?.click()}
+                                            className="absolute bottom-1 right-[120px] translate-x-1/2 bg-white text-[#2d3a8c] rounded-full p-2 shadow-lg hover:bg-gray-100 transition-all duration-300 cursor-pointer"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                fileInputRef.current?.click();
+                                            }}
                                         >
                                             <Pencil className="w-4 h-4" />
                                         </button>

@@ -5,11 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\SchoolProfile;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class SchoolProfileController extends Controller
 {
     public function index(){
         $schoolProfile = SchoolProfile::first();
+        if ($schoolProfile) {
+            $schoolProfile->logo_url = $schoolProfile->logoUrl;
+        }
         return Inertia::render('SchoolProfile/Index', compact('schoolProfile'));
     }
 
@@ -19,7 +24,7 @@ class SchoolProfileController extends Controller
     public function storeOrUpdate(Request $request)
     {
         $request->validate([
-            'logo' => 'nullable|string|max:255',
+            'logo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // max 2MB
             'nama_sekolah' => 'required|string|max:255',
             'npsn' => 'required|string|max:255',
             'email' => 'required|email|max:255',
@@ -31,6 +36,9 @@ class SchoolProfileController extends Controller
             'provinsi' => 'required|string|max:255',
             'tahun_ajaran' => 'required|string|max:255',
         ], [
+            'logo.image' => 'File harus berupa gambar.',
+            'logo.mimes' => 'Format logo harus jpeg, png, atau jpg.',
+            'logo.max' => 'Ukuran logo maksimal 2MB.',
             'nama_sekolah.required' => 'Nama sekolah wajib diisi.',
             'nama_sekolah.max' => 'Nama sekolah maksimal 255 karakter.',
             'npsn.required' => 'NPSN wajib diisi.',
@@ -55,14 +63,35 @@ class SchoolProfileController extends Controller
             'tahun_ajaran.max' => 'Tahun ajaran maksimal 255 karakter.',
         ]);
 
+        // Handle logo upload
+        $logoPath = null;
+        if ($request->hasFile('logo')) {
+            $logo = $request->file('logo');
+            $logoName = 'sekolah_' . Str::random(10) . '_' . time() . '.' . $logo->getClientOriginalExtension();
+            $logoPath = $logo->storeAs('photos/school', $logoName, 'public');
+        }
+
         // Gunakan firstOrCreate untuk ensure hanya ada satu data school profile
         // atau updateOrCreate dengan ID pertama yang ditemukan
         $existingProfile = SchoolProfile::first();
 
         if ($existingProfile) {
             // Update existing profile
+            // Handle old logo deletion if new logo uploaded
+            $finalLogoPath = $existingProfile->logo; // Keep existing logo if no new logo uploaded
+            if ($logoPath) {
+                // Delete old logo if exists
+                if ($existingProfile->logo) {
+                    $oldLogoPath = storage_path('app/public/' . $existingProfile->logo);
+                    if (file_exists($oldLogoPath)) {
+                        unlink($oldLogoPath);
+                    }
+                }
+                $finalLogoPath = $logoPath; // Use new logo
+            }
+
             $existingProfile->update([
-                'logo' => $request->input('logo'),
+                'logo' => $finalLogoPath,
                 'nama_sekolah' => $request->input('nama_sekolah'),
                 'npsn' => $request->input('npsn'),
                 'alamat_sekolah' => $request->input('alamat_sekolah'),
@@ -80,7 +109,7 @@ class SchoolProfileController extends Controller
         } else {
             // Create new profile
             $schoolProfile = SchoolProfile::create([
-                'logo' => $request->input('logo'),
+                'logo' => $logoPath,
                 'nama_sekolah' => $request->input('nama_sekolah'),
                 'npsn' => $request->input('npsn'),
                 'alamat_sekolah' => $request->input('alamat_sekolah'),
@@ -96,12 +125,19 @@ class SchoolProfileController extends Controller
             $message = 'Identitas sekolah berhasil ditambahkan';
         }
 
-        return redirect()->route('school-profile.index')->with('message', $message);
+        // Add logo_url to the updated data
+        if ($schoolProfile) {
+            $schoolProfile->logo_url = $schoolProfile->logoUrl;
+        }
+
+        return redirect()->route('school-profile.index')
+            ->with('message', $message)
+            ->with('schoolProfile', $schoolProfile);
     }
 
      public function update(Request $request, SchoolProfile $school_profile){
         $request->validate([
-            'logo' => 'nullable|string|max:255',
+            'logo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // max 2MB
             'nama_sekolah' => 'required|string|max:255',
             'npsn' => 'required|string|max:255',
             'alamat_sekolah' => 'required|string|max:255',
@@ -113,6 +149,9 @@ class SchoolProfileController extends Controller
             'email' => 'required|email|max:255',
             'nama_kepala_sekolah' => 'required|string|max:255'
         ], [
+            'logo.image' => 'File harus berupa gambar.',
+            'logo.mimes' => 'Format logo harus jpeg, png, atau jpg.',
+            'logo.max' => 'Ukuran logo maksimal 2MB.',
             'tahun_ajaran.required' => 'Tahun ajaran wajib diisi.',
             'tahun_ajaran.string' => 'Tahun ajaran harus berupa teks.',
             'tahun_ajaran.max' => 'Tahun ajaran maksimal 255 karakter.',
@@ -121,9 +160,25 @@ class SchoolProfileController extends Controller
             'nama_kepala_sekolah.max' => 'Nama kepala sekolah maksimal 255 karakter.'
         ]);
 
+        // Handle logo upload
+        $logoPath = $school_profile->logo; // Keep existing logo if no new logo uploaded
+        if ($request->hasFile('logo')) {
+            // Delete old logo if exists
+            if ($school_profile->logo) {
+                $oldLogoPath = storage_path('app/public/' . $school_profile->logo);
+                if (file_exists($oldLogoPath)) {
+                    unlink($oldLogoPath);
+                }
+            }
+
+            // Upload new logo
+            $logo = $request->file('logo');
+            $logoName = 'sekolah_' . Str::random(10) . '_' . time() . '.' . $logo->getClientOriginalExtension();
+            $logoPath = $logo->storeAs('photos/school', $logoName, 'public');
+        }
 
         $school_profile->update([
-            'logo' => $request->input('logo'),
+            'logo' => $logoPath,
             'nama_sekolah' => $request->input('nama_sekolah'),
             'npsn' => $request->input('npsn'),
             'alamat_sekolah' => $request->input('alamat_sekolah'),
@@ -136,6 +191,11 @@ class SchoolProfileController extends Controller
             'nama_kepala_sekolah' => $request->input('nama_kepala_sekolah')
         ]);
 
-        return redirect()->route('school-profile.index')->with('message', 'Identitas sekolah berhasil diperbarui');
+        // Add logo_url to the updated data
+        $school_profile->logo_url = $school_profile->logoUrl;
+
+        return redirect()->route('school-profile.index')
+            ->with('message', 'Identitas sekolah berhasil diperbarui')
+            ->with('schoolProfile', $school_profile);
     }
 }
