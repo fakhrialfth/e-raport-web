@@ -9,6 +9,9 @@ use App\Imports\CapaianPembelajaranImport;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Maatwebsite\Excel\Facades\Excel;
+use Maatwebsite\Excel\Concerns\FromArray;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithTitle;
 
 class CapaianPembelajaranController extends Controller
 {
@@ -222,6 +225,50 @@ class CapaianPembelajaranController extends Controller
             return redirect()->back()
                 ->with('error', 'Error: ' . $e->getMessage())
                 ->withInput();
+        }
+    }
+
+    public function downloadFormat()
+    {
+        try {
+            $filename = 'format_import_capaian_pembelajaran'.'.xlsx';
+
+            // Create inline export class to avoid namespace issues
+            $export = new class implements FromArray, WithHeadings, WithTitle {
+                public function array(): array
+                {
+                    return [];
+                }
+
+                public function headings(): array
+                {
+                    return [
+                        'nama_capaian',
+                        'semester_id',
+                        'kelas_id',
+                        'sub_capaian_1',
+                        'sub_capaian_2',
+                        'sub_capaian_3',
+                        'sub_capaian_4',
+                        'sub_capaian_5',
+                        'sub_capaian_6',
+                        'sub_capaian_7',
+                        'sub_capaian_8',
+                        'sub_capaian_9',
+                        'sub_capaian_10'
+                    ];
+                }
+
+                public function title(): string
+                {
+                    return 'Format Import Capaian Pembelajaran';
+                }
+            };
+
+            return Excel::download($export, $filename);
+        } catch (\Exception $e) {
+            \Log::error('Error downloading capaian pembelajaran format: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal mengunduh format file: ' . $e->getMessage());
         }
     }
 

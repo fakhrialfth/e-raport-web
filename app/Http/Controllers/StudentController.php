@@ -10,6 +10,9 @@ use Inertia\Inertia;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Maatwebsite\Excel\Concerns\FromArray;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithTitle;
 
 class StudentController extends Controller
 {
@@ -170,6 +173,58 @@ class StudentController extends Controller
             return redirect()->back()
                 ->withErrors(['import_errors' => [$errorMessage, "Detail error: " . $e->getMessage()]])
                 ->with('error', 'Gagal memproses file Excel. Silakan periksa format file Anda.');
+        }
+    }
+
+    public function downloadFormat()
+    {
+        try {
+            $filename = 'format_import_siswa'.'.xlsx';
+
+            // Create inline export class to avoid namespace issues
+            $export = new class implements FromArray, WithHeadings, WithTitle {
+                public function array(): array
+                {
+                    return [];
+                }
+
+                public function headings(): array
+                {
+                    return [
+                        'nama_siswa',
+                        'id_kelas',
+                        'nisn',
+                        'tempat_lahir',
+                        'tanggal_lahir',
+                        'panggilan',
+                        'jenis_kelamin',
+                        'tinggi',
+                        'berat',
+                        'agama',
+                        'anak_ke',
+                        'nama_ayah',
+                        'nama_ibu',
+                        'no_hp',
+                        'pekerjaan_ayah',
+                        'pekerjaan_ibu',
+                        'alamat',
+                        'desa',
+                        'kecamatan',
+                        'kabupaten',
+                        'provinsi',
+                    ];
+                }
+
+                public function title(): string
+                {
+                    return 'Format Import Siswa';
+                }
+            };
+
+            return Excel::download($export, $filename);
+        } catch (\Exception $e) {
+            \Log::error('Error downloading student format: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal mengunduh format file: ' . $e->getMessage());
         }
     }
 

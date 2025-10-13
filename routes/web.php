@@ -118,5 +118,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 });
 
+// File download routes (outside Inertia middleware)
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/students-import/download-format', [StudentController::class, 'downloadFormat'])->name('students.download-format');
+    Route::get('/capaian-pembelajaran/download-format', [CapaianPembelajaranController::class, 'downloadFormat'])->name('capaian-pembelajaran.download-format');
+});
+
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

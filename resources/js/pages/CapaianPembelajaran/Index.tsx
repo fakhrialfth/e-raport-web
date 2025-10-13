@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/table"
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { BookOpen, Plus, Upload, Edit, Trash2, List, ClipboardList } from 'lucide-react';
+import { BookOpen, Plus, Upload, Edit, Trash2, List, ClipboardList, Download } from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -193,6 +193,23 @@ export default function Index({ capaianPembelajaran, semesters, kelas, selected_
                                     Buat Capaian
                                 </Button>
                             </Link>
+
+                            <Button
+                                type="button"
+                                variant="outline"
+                                className="bg-green-500 hover:bg-green-600 text-white h-11 px-6 font-semibold flex items-center gap-2 border-green-500"
+                                onClick={() => {
+                                    const link = document.createElement('a');
+                                    link.href = route('capaian-pembelajaran.download-format');
+                                    link.download = '';
+                                    document.body.appendChild(link);
+                                    link.click();
+                                    document.body.removeChild(link);
+                                }}
+                            >
+                                <Download className="w-4 h-4" />
+                                Download Format
+                            </Button>
 
                             <form onSubmit={handleImportSubmit} className='flex items-center space-x-2'>
                                 <div className="flex items-center space-x-2">
