@@ -395,6 +395,7 @@ export default function Edit({student, kelas} : Props) {
                                                 Tinggi Badan (cm)
                                             </Label>
                                             <Input
+                                                type='number'
                                                 id="tinggi"
                                                 placeholder="Tinggi badan dalam cm"
                                                 value={data.tinggi}
@@ -408,6 +409,7 @@ export default function Edit({student, kelas} : Props) {
                                                 Berat Badan (kg)
                                             </Label>
                                             <Input
+                                                type='number'
                                                 id="berat"
                                                 placeholder="Berat badan dalam kg"
                                                 value={data.berat}
@@ -563,7 +565,17 @@ export default function Edit({student, kelas} : Props) {
                                         </div>
                                     </div>
 
-                                    <div className="pt-6 flex justify-end">
+                                    <div className="pt-6 flex justify-end gap-3">
+                                        <Link
+                                            href={route('students.index')}
+                                        >
+                                            <Button
+                                                variant="outline"
+                                                className="px-6 py-3 border-[#e6e9f5] text-[#2d3a8c] hover:bg-[#e6e9f5] font-semibold"
+                                            >
+                                                Batal
+                                            </Button>
+                                        </Link>
                                         <Button
                                             type="submit"
                                             disabled={processing}

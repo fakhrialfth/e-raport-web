@@ -105,7 +105,7 @@ export default function Index() {
                                         {kelas.map((data, index) => (
                                             <TableRow
                                                 key={data.id}
-                                                className={index % 2 === 0 ? "bg-white hover:bg-[#f8f9fa]" : "bg-[#f8f9fa] hover:bg-[#f0f1f3]"}
+                                                className={index % 2 === 0 ? "bg-white hover:bg-[#f0f1f3]" : "bg-[#f8f9fa] hover:bg-[#f0f1f3]"}
                                             >
                                                 <TableCell>
                                                     <div className="flex items-center gap-3">

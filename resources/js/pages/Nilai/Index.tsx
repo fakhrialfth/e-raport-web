@@ -527,19 +527,19 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
                             <Table className='table-fixed w-full'>
                                 <TableHeader className="bg-gradient-to-r from-[#2d3a8c] to-[#4f5bd5]">
                                     <TableRow className="hover:bg-transparent">
-                                        <TableHead className='text-white font-bold border-r border-white/20 w-16 text-center'>No</TableHead>
-                                        <TableHead className='text-white font-bold border-r border-white/20 w-48'>Nama Siswa</TableHead>
-                                        <TableHead className='text-white font-bold border-r border-white/20 w-40'>Nama Capaian</TableHead>
+                                        <TableHead className='text-white font-bold border-r border-white/20 w-10 text-center'>No</TableHead>
+                                        <TableHead className='text-white font-bold border-r border-white/20 w-30'>Nama Siswa</TableHead>
+                                        <TableHead className='text-white font-bold border-r border-white/20 w-34'>Nama Capaian</TableHead>
                                         <TableHead className='text-white font-bold border-r border-white/20 items-center gap-2'>
                                             Sudah Tercapai
                                         </TableHead>
-                                        <TableHead className='text-white font-bold border-r border-white/20 items-center gap-2'>
+                                        <TableHead className='text-white font-bold border-r border-white/20 items-center gap-2 whitespace-normal'>
                                             Perlu ditingkatkan Guru
                                         </TableHead>
-                                        <TableHead className='text-white font-bold border-r border-white/20 items-center gap-2'>
+                                        <TableHead className='text-white font-bold border-r border-white/20 items-center gap-2 whitespace-normal'>
                                             Perlu ditingkatkan Orang Tua
                                         </TableHead>
-                                        <TableHead className='text-white font-bold flex items-center gap-2'>
+                                        <TableHead className='text-white font-bold  gap-2 w-28 text-center'>
                                             Foto Kegiatan
                                         </TableHead>
                                     </TableRow>
@@ -552,10 +552,7 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
                                         return grouped_capaians.map((capaian, capaianIndex) => (
                                             <TableRow
                                                 key={`${student.id}-${capaian.id}`}
-                                                className={ (index + 1) % 2 === 0
-                                                    ? `bg-gray-50 transition-colors`
-                                                    : `bg-white transition-colors`
-                                                }
+                                                className={index % 2 === 0 ? "bg-white hover:bg-[#f0f1f3]" : "bg-[#f8f9fa] hover:bg-[#f0f1f3]"}
                                             >
                                                 {/* Show student number only on first row */}
                                                 {capaianIndex === 0 && (
@@ -691,17 +688,17 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
                                                 {/* Foto Kegiatan Column */}
                                                 <TableCell className="align-top">
                                                     <div className="space-y-2 p-2">
-                                                        <div className="flex items-center gap-2 mb-2">
+                                                        {/* <div className="flex items-center gap-2 mb-2">
                                                             <Camera className="w-4 h-4 text-[#4f5bd5]" />
                                                             <span className="text-sm font-semibold text-[#2d3a8c]">Foto Kegiatan</span>
-                                                        </div>
+                                                        </div> */}
 
                                                         {/* Existing photos */}
                                                         {(() => {
                                                             const key = `${student.id}-${capaian.id}`;
                                                             const photos = existingPhotos.get(key) || [];
                                                             return photos.map((photo, photoIndex) => (
-                                                                <div key={photo.id} className="relative group">
+                                                                <div key={photo.id} className="relative group justify-center flex">
                                                                     <img
                                                                         src={photo.foto_url}
                                                                         alt={`Foto kegiatan ${photoIndex + 1}`}
@@ -723,7 +720,7 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
                                                             const key = `${student.id}-${capaian.id}`;
                                                             const newPhotos = photoState.get(key) || [];
                                                             return newPhotos.map((photo, photoIndex) => (
-                                                                <div key={photoIndex} className="relative group">
+                                                                <div key={photoIndex} className="relative group flex justify-center">
                                                                     <img
                                                                         src={URL.createObjectURL(photo)}
                                                                         alt={`Foto baru ${photoIndex + 1}`}
@@ -748,7 +745,7 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
                                                             const canUploadMore = currentPhotos + newPhotos.length < 3;
 
                                                             return (
-                                                                <div className="flex gap-2">
+                                                                <div className="flex gap-2 justify-center">
                                                                     {canUploadMore && (
                                                                         <div className="relative">
                                                                             <input
@@ -789,7 +786,7 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
                                                         })()}
 
                                                         {/* Photo count */}
-                                                        <div className="text-xs text-gray-500">
+                                                        <div className="text-xs text-gray-500 flex justify-center">
                                                             {(() => {
                                                                 const key = `${student.id}-${capaian.id}`;
                                                                 const currentPhotos = (existingPhotos.get(key) || []).length;

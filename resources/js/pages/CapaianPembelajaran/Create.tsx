@@ -205,7 +205,7 @@ export default function Create({ semesters, kelas, selected_semester, selected_k
                                                 onValueChange={(value) => setData('kelas_id', value)}
                                             >
                                                 <SelectTrigger className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]">
-                                                    <SelectValue placeholder="Pilih Kelas atau biarkan kosong untuk umum" />
+                                                    <SelectValue placeholder="Pilih Kelas" />
                                                 </SelectTrigger>
                                                 <SelectContent>
                                                     <SelectGroup>

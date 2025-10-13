@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { CircleAlert, School, Users, Crown, Plus } from 'lucide-react';
+import { CircleAlert, School, Users, Crown, Plus, Presentation } from 'lucide-react';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -58,11 +58,11 @@ export default function Index({ teachers }: { teachers: { id: number, nama_guru:
                                 {/* Header */}
                                 <div className="bg-gradient-to-r from-[#2d3a8c] to-[#4f5bd5] p-6 text-white text-center relative">
                                     <div className="absolute top-4 right-4">
-                                        <School className="w-8 h-8 opacity-50" />
+                                        <Presentation className="w-8 h-8 opacity-50" />
                                     </div>
                                     <div className="relative z-10">
                                         <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-white/20 backdrop-blur-sm border-4 border-white/50 flex items-center justify-center">
-                                            <School className="w-12 h-12 text-white" />
+                                            <Presentation className="w-12 h-12 text-white" />
                                         </div>
                                         <h3 className="text-lg font-bold text-white">
                                             {data.nama_kelas ? `Kelas ${data.nama_kelas}` : 'Kelas Baru'}
@@ -77,14 +77,14 @@ export default function Index({ teachers }: { teachers: { id: number, nama_guru:
                                 <div className="p-6">
                                     <div className="space-y-3">
                                         <div className="flex items-center gap-3 text-sm text-[#5a5a89]">
-                                            <School className="w-4 h-4 text-[#4f5bd5]" />
+                                            <Presentation className="w-4 h-4 text-[#4f5bd5]" />
                                             <span>
                                                 {data.nama_kelas ? `Kelas ${data.nama_kelas}` : 'Nama Kelas'}
                                             </span>
                                         </div>
                                         {data.sub_kelas && (
                                             <div className="flex items-center gap-3 text-sm text-[#5a5a89]">
-                                                <School className="w-4 h-4 text-[#4f5bd5]" />
+                                                <Presentation className="w-4 h-4 text-[#4f5bd5]" />
                                                 <span>Sub Kelas {data.sub_kelas}</span>
                                             </div>
                                         )}
@@ -113,7 +113,6 @@ export default function Index({ teachers }: { teachers: { id: number, nama_guru:
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div className="space-y-3">
                                             <Label htmlFor="nama_kelas" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
-                                                <School className="w-4 h-4" />
                                                 Nama Kelas *
                                             </Label>
                                             <Input
@@ -126,7 +125,6 @@ export default function Index({ teachers }: { teachers: { id: number, nama_guru:
 
                                         <div className="space-y-3">
                                             <Label htmlFor="sub_kelas" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
-                                                <School className="w-4 h-4" />
                                                 Sub Kelas *
                                             </Label>
                                             <Input
@@ -139,7 +137,6 @@ export default function Index({ teachers }: { teachers: { id: number, nama_guru:
 
                                         <div className="space-y-3 md:col-span-2">
                                             <Label htmlFor="wali_kelas_id" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
-                                                <Crown className="w-4 h-4" />
                                                 Wali Kelas *
                                             </Label>
                                             <Select
@@ -166,9 +163,13 @@ export default function Index({ teachers }: { teachers: { id: number, nama_guru:
                                     <div className="pt-6 flex justify-end gap-3">
                                         <Link
                                             href={route('class-room.index')}
-                                            className="px-6 py-2 border-[#e6e9f5] text-[#5a5a89] bg-gray-200 hover:bg-[#f5f6fa] rounded-lg font-semibold transition-all duration-300"
                                         >
-                                            Batal
+                                            <Button
+                                                variant="outline"
+                                                className="px-6 py-3 border-[#e6e9f5] text-[#2d3a8c] hover:bg-[#e6e9f5] font-semibold"
+                                            >
+                                                Batal
+                                            </Button>
                                         </Link>
                                         <Button
                                             type="submit"

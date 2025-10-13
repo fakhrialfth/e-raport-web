@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { CircleAlert, School, Users, Crown, Plus } from 'lucide-react';
+import { CircleAlert, School, Users, Crown, Plus, Presentation } from 'lucide-react';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -87,25 +87,23 @@ export default function Edit({kelas, teachers}: Props) {
                                 <div className="p-6">
                                     <div className="space-y-3">
                                         <div className="flex items-center gap-3 text-sm text-[#5a5a89]">
-                                            <School className="w-4 h-4 text-[#4f5bd5]" />
+                                            <Presentation className="w-4 h-4 text-[#4f5bd5]" />
                                             <span>Kelas {data.nama_kelas}</span>
                                         </div>
                                         {data.sub_kelas && (
                                             <div className="flex items-center gap-3 text-sm text-[#5a5a89]">
-                                                <School className="w-4 h-4 text-[#4f5bd5]" />
+                                                <Presentation className="w-4 h-4 text-[#4f5bd5]" />
                                                 <span>Sub Kelas {data.sub_kelas}</span>
                                             </div>
                                         )}
-                                        {data.jumlah_siswa && (
-                                            <div className="flex items-center gap-3 text-sm text-[#5a5a89]">
-                                                <Users className="w-4 h-4 text-[#4f5bd5]" />
-                                                <span>{data.jumlah_siswa} siswa</span>
-                                            </div>
-                                        )}
+                                        <div className="flex items-center gap-3 text-sm text-[#5a5a89]">
+                                            <Users className="w-4 h-4 text-[#4f5bd5]" />
+                                            <span>{data.jumlah_siswa ?? 0} siswa</span>
+                                        </div>
                                         {data.wali_kelas_id && (
                                             <div className="flex items-center gap-3 text-sm text-[#5a5a89]">
                                                 <Crown className="w-4 h-4 text-[#4f5bd5]" />
-                                                <span>Wali kelas akan ditetapkan</span>
+                                                <span>{teachers.find(t => t.id === Number(data.wali_kelas_id))?.nama_guru || 'Guru tidak ditemukan'}</span>
                                             </div>
                                         )}
                                     </div>
@@ -127,7 +125,6 @@ export default function Edit({kelas, teachers}: Props) {
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div className="space-y-3">
                                             <Label htmlFor="nama_kelas" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
-                                                <School className="w-4 h-4" />
                                                 Nama Kelas *
                                             </Label>
                                             <Input
@@ -140,7 +137,6 @@ export default function Edit({kelas, teachers}: Props) {
 
                                         <div className="space-y-3">
                                             <Label htmlFor="sub_kelas" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
-                                                <School className="w-4 h-4" />
                                                 Sub Kelas *
                                             </Label>
                                             <Input
@@ -153,7 +149,6 @@ export default function Edit({kelas, teachers}: Props) {
 
                                         <div className="space-y-3 md:col-span-2">
                                             <Label htmlFor="wali_kelas_id" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
-                                                <Crown className="w-4 h-4" />
                                                 Wali Kelas *
                                             </Label>
                                             <Select
@@ -180,9 +175,13 @@ export default function Edit({kelas, teachers}: Props) {
                                     <div className="pt-6 flex justify-end gap-3">
                                         <Link
                                             href={route('class-room.index')}
-                                            className="px-6 py-2 border-[#e6e9f5] text-[#5a5a89] bg-gray-200 hover:bg-[#f5f6fa] rounded-lg font-semibold transition-all duration-300"
                                         >
-                                            Batal
+                                            <Button
+                                                variant="outline"
+                                                className="px-6 py-3 border-[#e6e9f5] text-[#2d3a8c] hover:bg-[#e6e9f5] font-semibold"
+                                            >
+                                                Batal
+                                            </Button>
                                         </Link>
                                         <Button
                                             type="submit"

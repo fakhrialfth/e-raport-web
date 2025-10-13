@@ -289,10 +289,8 @@ export default function Index({students, kelas, selected_kelas}: PageProps) {
                                 {students.map((student, index) => (
                                     <TableRow
                                         key={student.id}
-                                        className={ (index + 1) % 2 === 0
-                                            ? `bg-gray-50 hover:bg-[#e6e9f5] transition-colors`
-                                            : `bg-white hover:bg-[#e6e9f5] transition-colors`
-                                        }
+                                        className={index % 2 === 0 ? "bg-white hover:bg-[#f0f1f3]" : "bg-[#f8f9fa] hover:bg-[#f0f1f3]"}
+
                                     >
                                         <TableCell className="font-medium text-[#2d3a8c] border-r border-[#e6e9f5]">
                                             <div className="flex items-center space-x-3">

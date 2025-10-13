@@ -206,7 +206,6 @@ export default function Edit({teacher} : Props) {
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div className="space-y-3 md:col-span-2">
                                             <Label htmlFor="nama_guru" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
-                                                <UserRound className="w-4 h-4" />
                                                 Nama Lengkap *
                                             </Label>
                                             <Input
@@ -219,7 +218,6 @@ export default function Edit({teacher} : Props) {
 
                                         <div className="space-y-3">
                                             <Label htmlFor="nip" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
-                                                <School className="w-4 h-4" />
                                                 NIP
                                             </Label>
                                             <Input
@@ -232,7 +230,6 @@ export default function Edit({teacher} : Props) {
 
                                         <div className="space-y-3">
                                             <Label htmlFor="nuptk" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
-                                                <Users className="w-4 h-4" />
                                                 NUPTK
                                             </Label>
                                             <Input
@@ -245,7 +242,6 @@ export default function Edit({teacher} : Props) {
 
                                         <div className="space-y-3">
                                             <Label htmlFor="email" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
-                                                <Mail className="w-4 h-4" />
                                                 Email *
                                             </Label>
                                             <Input
@@ -259,11 +255,10 @@ export default function Edit({teacher} : Props) {
 
                                         <div className="space-y-3">
                                             <Label htmlFor="no_telp" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
-                                                <Phone className="w-4 h-4" />
                                                 No. Telepon *
                                             </Label>
                                             <Input
-                                                placeholder="08xx-xxxx-xxxx"
+                                                placeholder="08xxxxxxxxxx"
                                                 value={data.no_telp}
                                                 onChange={(e) => setData('no_telp', e.target.value)}
                                                 className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
@@ -272,7 +267,6 @@ export default function Edit({teacher} : Props) {
 
                                         <div className="space-y-3">
                                             <Label htmlFor="tempat_lahir" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
-                                                <MapPin className="w-4 h-4" />
                                                 Tempat Lahir
                                             </Label>
                                             <Input
@@ -285,12 +279,11 @@ export default function Edit({teacher} : Props) {
 
                                         <div className="space-y-3">
                                             <Label htmlFor="tanggal_lahir" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
-                                                <Calendar className="w-4 h-4" />
                                                 Tanggal Lahir
                                             </Label>
                                             <Input
-                                                type="date"
                                                 value={data.tanggal_lahir}
+                                                placeholder='dd/mm/yyyy'
                                                 onChange={(e) => setData('tanggal_lahir', e.target.value)}
                                                 className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
                                             />
@@ -298,7 +291,6 @@ export default function Edit({teacher} : Props) {
 
                                         <div className="space-y-3 md:col-span-2">
                                             <Label htmlFor="alamat" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
-                                                <MapPin className="w-4 h-4" />
                                                 Alamat Lengkap
                                             </Label>
                                             <Textarea
@@ -313,9 +305,13 @@ export default function Edit({teacher} : Props) {
                                     <div className="pt-6 flex justify-end gap-3">
                                         <Link
                                             href={route('teachers.index')}
-                                            className="px-6 py-2 border-[#e6e9f5] text-[#5a5a89] bg-gray-200 hover:bg-[#f5f6fa] rounded-lg font-semibold transition-all duration-300"
                                         >
-                                            Batal
+                                            <Button
+                                                variant="outline"
+                                                className="px-6 py-3 border-[#e6e9f5] text-[#2d3a8c] hover:bg-[#e6e9f5] font-semibold"
+                                            >
+                                                Batal
+                                            </Button>
                                         </Link>
                                         <Button
                                             type="submit"

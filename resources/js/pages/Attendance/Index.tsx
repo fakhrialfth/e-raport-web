@@ -363,10 +363,7 @@ export default function AttendanceIndex({ students, kehadirans, kelas_id, semest
                                             return (
                                                 <TableRow
                                                     key={student.id}
-                                                    className={ (index + 1) % 2 === 0
-                                                        ? `bg-gray-50 transition-colors`
-                                                        : `bg-white transition-colors`
-                                                    }
+                                                    className={index % 2 === 0 ? "bg-white hover:bg-[#f0f1f3]" : "bg-[#f8f9fa] hover:bg-[#f0f1f3]"}
                                                 >
                                                     <TableCell className="border-r border-[#e6e9f5] font-medium text-[#2d3a8c] text-center w-16">
                                                         {index + 1}

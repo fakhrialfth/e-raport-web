@@ -226,31 +226,29 @@ export default function Index({ capaianPembelajaran, semesters, kelas, selected_
                         <Table className='table-fixed w-full'>
                             <TableHeader className="bg-gradient-to-r from-[#2d3a8c] to-[#4f5bd5]">
                                 <TableRow className="hover:bg-transparent">
-                                    <TableHead className='text-white font-bold border-r border-white/20 w-6 text-center'>No</TableHead>
-                                    <TableHead className='text-white font-bold border-r border-white/20 w-36'>Capaian Pembelajaran</TableHead>
-                                    <TableHead className='text-white font-bold border-r border-white/20 w-6 text-center'>Kelas</TableHead>
+                                    <TableHead className='text-white font-bold border-r border-white/20 w-5 text-center'>No</TableHead>
+                                    <TableHead className='text-white font-bold border-r border-white/20 w-34'>Capaian Pembelajaran</TableHead>
+                                    <TableHead className='text-white font-bold border-r border-white/20 w-8 text-center'>Kelas</TableHead>
                                     <TableHead className='text-white font-bold border-r border-white/20 w-96'>Sub Capaian Pembelajaran</TableHead>
-                                    <TableHead className='text-white font-bold text-center w-12'>Aksi</TableHead>
+                                    <TableHead className='text-white font-bold text-center w-14'>Aksi</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {capaianPembelajaran.map((cp, index) => (
                                     <TableRow
                                         key={cp.id}
-                                        className={ (index + 1) % 2 === 0
-                                            ? `bg-gray-50 hover:bg-[#e6e9f5] transition-colors`
-                                            : `bg-white hover:bg-[#e6e9f5] transition-colors`
-                                        }
+                                        className={index % 2 === 0 ? "bg-white hover:bg-[#f0f1f3]" : "bg-[#f8f9fa] hover:bg-[#f0f1f3]"}
+
                                     >
-                                        <TableCell className="border-r border-[#e6e9f5] font-medium text-[#2d3a8c] text-center w-6">
+                                        <TableCell className="border-r border-[#e6e9f5] font-medium text-[#2d3a8c] text-center w-5">
                                             {index + 1}
                                         </TableCell>
-                                        <TableCell className="border-r border-[#e6e9f5] align-top pt-4 w-36">
+                                        <TableCell className="border-r border-[#e6e9f5] align-top pt-4 w-34">
                                             <div className="font-semibold text-[#2d3a8c] flex items-start gap-2">
                                                 <span className="break-words leading-normal whitespace-normal">{cp.nama_capaian}</span>
                                             </div>
                                         </TableCell>
-                                        <TableCell className="border-r border-[#e6e9f5] align-top pt-4 w-6">
+                                        <TableCell className="border-r border-[#e6e9f5] align-top pt-4 w-8">
                                             <div className="text-sm text-center">
                                                 {cp.class_room ? (
                                                     <Badge variant="secondary" className="bg-[#e6e9f5] text-[#2d3a8c] hover:bg-[#d4d8f0]">
@@ -293,11 +291,10 @@ export default function Index({ capaianPembelajaran, semesters, kelas, selected_
                                                 </div>
                                             )}
                                         </TableCell>
-                                        <TableCell className="text-center align-top pt-4 w-12">
+                                        <TableCell className="text-center align-top pt-4 w-14">
                                             <div className="flex flex-col gap-2">
                                                 <Link href={route('capaian-pembelajaran.edit', cp.id)}>
                                                     <Button size="sm" className="bg-[#2d3a8c] hover:bg-[#4f5bd5] w-full font-medium">
-                                                        <Edit className="w-3 h-3 mr-1" />
                                                         Edit
                                                     </Button>
                                                 </Link>
@@ -307,7 +304,6 @@ export default function Index({ capaianPembelajaran, semesters, kelas, selected_
                                                     variant="destructive"
                                                     className="bg-red-500 hover:bg-red-600 w-full font-medium"
                                                 >
-                                                    <Trash2 className="w-3 h-3 mr-1" />
                                                     Hapus
                                                 </Button>
                                             </div>

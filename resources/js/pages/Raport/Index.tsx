@@ -272,7 +272,7 @@ export default function RaportIndex() {
                                     <TableRow className="hover:bg-transparent">
                                         <TableHead className='text-white font-bold border-r border-white/20 w-4 text-center'>No</TableHead>
                                         <TableHead className='text-white font-bold border-r border-white/20 w-60'>Nama Siswa</TableHead>
-                                        <TableHead className='text-white font-bold text-center w-16 items-centers justify-center gap-2'>
+                                        <TableHead className='text-white font-bold text-center w-28 items-centers justify-center gap-2'>
                                             Aksi
                                         </TableHead>
                                     </TableRow>
@@ -281,10 +281,8 @@ export default function RaportIndex() {
                                     {students.map((student, index) => (
                                         <TableRow
                                             key={student.id}
-                                            className={ (index + 1) % 2 === 0
-                                                ? `bg-gray-50 hover:bg-[#e6e9f5] transition-colors`
-                                                : `bg-white hover:bg-[#e6e9f5] transition-colors`
-                                            }
+                                            className={index % 2 === 0 ? "bg-white hover:bg-[#f0f1f3]" : "bg-[#f8f9fa] hover:bg-[#f0f1f3]"}
+
                                         >
                                             <TableCell className="border-r border-[#e6e9f5] font-medium text-[#2d3a8c] text-center w-16">
                                                 {index + 1}
