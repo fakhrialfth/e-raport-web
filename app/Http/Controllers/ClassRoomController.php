@@ -10,11 +10,29 @@ use Inertia\Inertia;
 class ClassRoomController extends Controller
 {
     public function index(){
-        $kelas = ClassRoom::with(['waliKelas', 'students'])->get()->map(function ($classRoom) {
+        $user = auth()->user();
+
+        if ($user->isAdmin()) {
+            // Admin bisa lihat semua kelas
+            $kelas = ClassRoom::with(['waliKelas', 'students'])->get();
+        } else {
+            // Guru hanya bisa lihat kelas yang dia wakili
+            if ($user->teacher) {
+                $kelas = ClassRoom::with(['waliKelas', 'students'])
+                    ->where('wali_kelas_id', $user->teacher->id)
+                    ->get();
+            } else {
+                // Jika guru tidak terhubung dengan teacher data
+                $kelas = collect();
+            }
+        }
+
+        $kelas = $kelas->map(function ($classRoom) {
             // Hitung jumlah siswa dari relasi students
             $classRoom->jumlah_siswa = $classRoom->students->count();
             return $classRoom;
         });
+
         return Inertia::render('ClassRoom/Index', compact('kelas'));
     }
 
@@ -59,6 +77,13 @@ class ClassRoomController extends Controller
     }
 
     public function edit(ClassRoom $classRoom){
+        $user = auth()->user();
+
+        // Check authorization: admin bisa edit semua kelas, guru hanya kelas yang dia wakili
+        if (!$user->isAdmin() && (!$user->teacher || $classRoom->wali_kelas_id != $user->teacher->id)) {
+            abort(403, 'Unauthorized action.');
+        }
+
         $teachers = Teacher::all();
         // Load class dengan relasi untuk mendapatkan jumlah siswa
         $classRoom->load(['waliKelas', 'students']);
@@ -71,6 +96,13 @@ class ClassRoomController extends Controller
         ]);
     }
     public function update(Request $request, ClassRoom $classRoom){
+        $user = auth()->user();
+
+        // Check authorization: admin bisa update semua kelas, guru hanya kelas yang dia wakili
+        if (!$user->isAdmin() && (!$user->teacher || $classRoom->wali_kelas_id != $user->teacher->id)) {
+            abort(403, 'Unauthorized action.');
+        }
+
         try {
             $validated = $request->validate([
                 'nama_kelas' => 'required|string|max:255',
@@ -107,6 +139,13 @@ class ClassRoomController extends Controller
     }
 
     public function destroy(ClassRoom $classRoom){
+        $user = auth()->user();
+
+        // Check authorization: admin bisa hapus semua kelas, guru hanya kelas yang dia wakili
+        if (!$user->isAdmin() && (!$user->teacher || $classRoom->wali_kelas_id != $user->teacher->id)) {
+            abort(403, 'Unauthorized action.');
+        }
+
         try {
             $classRoom->delete();
             return redirect()->route('class-room.index')->with('message', 'Kelas berhasil dihapus');

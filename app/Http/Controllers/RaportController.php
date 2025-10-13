@@ -40,12 +40,35 @@ class RaportController extends Controller
      */
     private function renderRaportPage(Request $request, $viewName)
     {
+        $user = auth()->user();
         $semesterId = $request->get('semester_id');
         $kelasId = $request->get('kelas_id');
 
         // Ambil semua semester dan kelas untuk dropdown
         $semesters = Semester::orderBy('id', 'asc')->get();
-        $kelas = ClassRoom::orderBy('nama_kelas', 'asc')->orderBy('sub_kelas', 'asc')->get();
+
+        // Filter kelas berdasarkan role
+        if ($user->isAdmin()) {
+            $kelas = ClassRoom::orderBy('nama_kelas', 'asc')->orderBy('sub_kelas', 'asc')->get();
+        } else {
+            // Guru hanya bisa lihat kelas yang dia wakili
+            if ($user->teacher) {
+                $kelas = ClassRoom::where('wali_kelas_id', $user->teacher->id)
+                    ->orderBy('nama_kelas', 'asc')
+                    ->orderBy('sub_kelas', 'asc')
+                    ->get();
+            } else {
+                $kelas = collect();
+            }
+        }
+
+        // Validate if user has access to requested class
+        if ($kelasId && !$user->isAdmin()) {
+            $hasAccess = $kelas->contains('id', $kelasId);
+            if (!$hasAccess) {
+                abort(403, 'Unauthorized action.');
+            }
+        }
 
         // Jika kelas dan semester sudah dipilih, ambil data siswa
         $students = [];
@@ -85,10 +108,19 @@ class RaportController extends Controller
      */
     private function generatePdf($student_id, $download = true)
     {
+        $user = auth()->user();
+
         try {
             // Ambil parameter dari query string
             $semesterId = request()->get('semester_id');
             $kelasId = request()->get('kelas_id');
+
+            // Check authorization for kelas access
+            if ($kelasId && !$user->isAdmin()) {
+                if (!$user->teacher || !$user->teacher->classRooms->contains('id', $kelasId)) {
+                    abort(403, 'Unauthorized action.');
+                }
+            }
 
             // Debug logging
             \Log::info('PDF Generation started', [
@@ -283,9 +315,21 @@ class RaportController extends Controller
      */
     public function downloadAll(Request $request)
     {
+        $user = auth()->user();
+
         try {
             $semesterId = $request->get('semester_id');
             $kelasId = $request->get('kelas_id');
+
+            // Check authorization for kelas access
+            if ($kelasId && !$user->isAdmin()) {
+                if (!$user->teacher || !$user->teacher->classRooms->contains('id', $kelasId)) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Unauthorized action.'
+                    ], 403);
+                }
+            }
 
             \Log::info('Download All Raports started', [
                 'semester_id' => $semesterId,

@@ -2,10 +2,11 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Head, Link, useForm } from '@inertiajs/react';
-import { UserRound, Mail, Shield, Key } from 'lucide-react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { UserRound, Mail, Shield, Key, GraduationCap, Users } from 'lucide-react';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,19 +16,47 @@ interface Guru {
     name: string,
     email: string,
     role: string,
+    teacher_id?: number,
+    teacher?: {
+        id: number;
+        nama_guru: string;
+        email: string;
+        nip?: string;
+        nuptk?: string;
+        classRooms?: Array<{
+            id: number;
+            nama_kelas: string;
+            sub_kelas: string;
+        }>;
+    };
     created_at: string,
 }
 
 interface Props {
     guru: Guru;
+    teachers: Array<{
+        id: number;
+        nama_guru: string;
+        email: string;
+        nip?: string;
+        nuptk?: string;
+        classRooms?: Array<{
+            id: number;
+            nama_kelas: string;
+            sub_kelas: string;
+        }>;
+    }>;
 }
 
 export default function Edit({guru}: Props) {
+    const pageProps = usePage().props as Props & { teachers?: any[] };
+    const teachers = pageProps.teachers || [];
     const {data, setData, put, processing, errors } = useForm({
         name: guru.name,
         email: guru.email,
         password: "",
         password_confirmation: "",
+        teacher_id: guru.teacher_id?.toString() || "",
     });
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -78,6 +107,31 @@ export default function Edit({guru}: Props) {
                                 {/* Preview Info */}
                                 <div className="p-6">
                                     <div className="space-y-3">
+                                        {data.teacher_id && teachers.length > 0 && (() => {
+                                            const selectedTeacher = teachers.find(t => t.id.toString() === data.teacher_id);
+                                            return selectedTeacher ? (
+                                                <>
+                                                    <div className="flex items-center gap-3 text-sm text-[#5a5a89]">
+                                                        <GraduationCap className="w-4 h-4 text-[#4f5bd5]" />
+                                                        <div>
+                                                            <span className="font-medium">{selectedTeacher.nama_guru}</span>
+                                                            <div className="text-xs text-gray-500">
+                                                                {selectedTeacher.classRooms && selectedTeacher.classRooms.length > 0
+                                                                    ? selectedTeacher.classRooms.map(kr => `${kr.nama_kelas} ${kr.sub_kelas}`).join(', ')
+                                                                    : 'Belum ada kelas'
+                                                                }
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    {selectedTeacher.nip && (
+                                                        <div className="flex items-center gap-3 text-sm text-[#5a5a89]">
+                                                            <Users className="w-4 h-4 text-[#4f5bd5]" />
+                                                            <span>NIP: {selectedTeacher.nip}</span>
+                                                        </div>
+                                                    )}
+                                                </>
+                                            ) : null;
+                                        })()}
                                         {data.email && (
                                             <div className="flex items-center gap-3 text-sm text-[#5a5a89]">
                                                 <Mail className="w-4 h-4 text-[#4f5bd5]" />
@@ -110,11 +164,44 @@ export default function Edit({guru}: Props) {
                                 <form onSubmit={handleSubmit} className="space-y-6">
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div className="space-y-3 md:col-span-2">
+                                            <Label htmlFor="teacher_id" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
+                                                <GraduationCap className="w-4 h-4" />
+                                                Pilih Guru (Wali Kelas) *
+                                            </Label>
+                                            <Select value={data.teacher_id} onValueChange={(value) => setData('teacher_id', value)} required>
+                                                <SelectTrigger className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300">
+                                                    <SelectValue placeholder="Pilih guru yang sudah menjadi wali kelas" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {!teachers || teachers.length === 0 ? (
+                                                        <SelectItem value="none" disabled>
+                                                            Tidak ada guru yang menjadi wali kelas
+                                                        </SelectItem>
+                                                    ) : (
+                                                        teachers.map((teacher) => (
+                                                            <SelectItem key={teacher.id} value={teacher.id.toString()}>
+                                                                <div className="flex flex-col">
+                                                                    <span className="font-medium">{teacher.nama_guru}</span>
+                                                                    <span className="text-sm text-gray-500">
+                                                                        {teacher.classRooms && teacher.classRooms.length > 0
+                                                                            ? teacher.classRooms.map(kr => `${kr.nama_kelas} ${kr.sub_kelas}`).join(', ')
+                                                                            : 'Belum ada kelas'
+                                                                        }
+                                                                    </span>
+                                                                </div>
+                                                            </SelectItem>
+                                                        ))
+                                                    )}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+
+                                        <div className="space-y-3 md:col-span-2">
                                             <Label htmlFor="name" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
-                                                Nama Lengkap *
+                                                Nama Lengkap Akun *
                                             </Label>
                                             <Input
-                                                placeholder="Masukkan nama lengkap guru"
+                                                placeholder="Masukkan nama lengkap untuk akun"
                                                 value={data.name}
                                                 onChange={(e) => setData('name', e.target.value)}
                                                 className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"

@@ -14,8 +14,29 @@ use Illuminate\Support\Str;
 class StudentController extends Controller
 {
     public function index(Request $request){
-        $kelas = ClassRoom::all();
+        $user = auth()->user();
+
+        // Filter kelas berdasarkan role
+        if ($user->isAdmin()) {
+            $kelas = ClassRoom::all();
+        } else {
+            // Guru hanya bisa lihat kelas yang dia wakili
+            if ($user->teacher) {
+                $kelas = ClassRoom::where('wali_kelas_id', $user->teacher->id)->get();
+            } else {
+                $kelas = collect();
+            }
+        }
+
         $id_kelas = $request->query('id_kelas');
+
+        // Validate if user has access to requested class
+        if ($id_kelas && !$user->isAdmin()) {
+            $hasAccess = $kelas->contains('id', $id_kelas);
+            if (!$hasAccess) {
+                abort(403, 'Unauthorized action.');
+            }
+        }
 
         // Save selected class to session for use in other methods
         if ($id_kelas) {
@@ -153,7 +174,25 @@ class StudentController extends Controller
     }
 
     public function edit(Student $student){
-        $classRoom= ClassRoom::all();
+        $user = auth()->user();
+
+        // Check authorization: admin bisa edit semua siswa, guru hanya siswa di kelas yang dia wakili
+        if (!$user->isAdmin() && (!$user->teacher || $student->id_kelas != $user->teacher->classRooms->pluck('id')->first())) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        // Filter kelas berdasarkan role
+        if ($user->isAdmin()) {
+            $classRoom = ClassRoom::all();
+        } else {
+            // Guru hanya bisa lihat kelas yang dia wakili
+            if ($user->teacher) {
+                $classRoom = ClassRoom::where('wali_kelas_id', $user->teacher->id)->get();
+            } else {
+                $classRoom = collect();
+            }
+        }
+
         // Add foto_url to student data for frontend
         $student->foto_url = $student->fotoUrl;
         return Inertia::render('Students/Edit', [
@@ -162,6 +201,13 @@ class StudentController extends Controller
         ]);
     }
     public function update(Request $request, Student $student){
+        $user = auth()->user();
+
+        // Check authorization: admin bisa update semua siswa, guru hanya siswa di kelas yang dia wakili
+        if (!$user->isAdmin() && (!$user->teacher || $student->id_kelas != $user->teacher->classRooms->pluck('id')->first())) {
+            abort(403, 'Unauthorized action.');
+        }
+
         $request->validate([
             'foto'           => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // max 2MB
             'nama_siswa'     => 'required|string|max:255',
@@ -236,6 +282,13 @@ class StudentController extends Controller
     }
 
     public function destroy(Student $student){
+        $user = auth()->user();
+
+        // Check authorization: admin bisa hapus semua siswa, guru hanya siswa di kelas yang dia wakili
+        if (!$user->isAdmin() && (!$user->teacher || $student->id_kelas != $user->teacher->classRooms->pluck('id')->first())) {
+            abort(403, 'Unauthorized action.');
+        }
+
         $student->delete();
 
         // Use the deleted student's class or fallback to selected class

@@ -17,12 +17,35 @@ class AttendanceController extends Controller
      */
     public function index(Request $request)
     {
+        $user = auth()->user();
         $kelasId = $request->get('kelas_id');
         $semesterId = $request->get('semester_id');
 
         // Ambil semua semester dan kelas untuk dropdown
         $semesters = Semester::orderBy('id', 'asc')->get();
-        $kelas = ClassRoom::orderBy('nama_kelas', 'asc')->orderBy('sub_kelas', 'asc')->get();
+
+        // Filter kelas berdasarkan role
+        if ($user->isAdmin()) {
+            $kelas = ClassRoom::orderBy('nama_kelas', 'asc')->orderBy('sub_kelas', 'asc')->get();
+        } else {
+            // Guru hanya bisa lihat kelas yang dia wakili
+            if ($user->teacher) {
+                $kelas = ClassRoom::where('wali_kelas_id', $user->teacher->id)
+                    ->orderBy('nama_kelas', 'asc')
+                    ->orderBy('sub_kelas', 'asc')
+                    ->get();
+            } else {
+                $kelas = collect();
+            }
+        }
+
+        // Validate if user has access to requested class
+        if ($kelasId && !$user->isAdmin()) {
+            $hasAccess = $kelas->contains('id', $kelasId);
+            if (!$hasAccess) {
+                abort(403, 'Unauthorized action.');
+            }
+        }
 
         // Jika kelas dan semester sudah dipilih, ambil data siswa dan kehadiran
         if ($kelasId && $semesterId) {
@@ -57,6 +80,15 @@ class AttendanceController extends Controller
      */
     public function storeOrUpdate(Request $request)
     {
+        $user = auth()->user();
+
+        // Check authorization for kelas access
+        if ($request->get('kelas_id') && !$user->isAdmin()) {
+            if (!$user->teacher || !$user->teacher->classRooms->contains('id', $request->get('kelas_id'))) {
+                abort(403, 'Unauthorized action.');
+            }
+        }
+
         try {
             $validated = $request->validate([
                 'student_id' => 'required|exists:students,id',
@@ -111,6 +143,16 @@ class AttendanceController extends Controller
      */
     public function bulkStore(Request $request)
     {
+        $user = auth()->user();
+
+        // Check authorization for kelas access from first item in data array
+        if (!empty($request->get('data')[0]['kelas_id']) && !$user->isAdmin()) {
+            $kelasId = $request->get('data')[0]['kelas_id'];
+            if (!$user->teacher || !$user->teacher->classRooms->contains('id', $kelasId)) {
+                abort(403, 'Unauthorized action.');
+            }
+        }
+
         try {
             $validated = $request->validate([
                 'data' => 'required|array',

@@ -22,6 +22,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'teacher_id',
     ];
 
     /**
@@ -61,5 +62,44 @@ class User extends Authenticatable
     public function isGuru(): bool
     {
         return $this->role === 'guru';
+    }
+
+    /**
+     * Get the teacher associated with the user
+     */
+    public function teacher()
+    {
+        return $this->belongsTo(Teacher::class);
+    }
+
+    /**
+     * Get the classes where this user is wali kelas
+     */
+    public function managedClasses()
+    {
+        return $this->hasOneThrough(
+            ClassRoom::class,
+            Teacher::class,
+            'id', // Foreign key on teachers table
+            'wali_kelas_id', // Foreign key on class_rooms table
+            'teacher_id', // Local key on users table
+            'id' // Local key on teachers table
+        );
+    }
+
+    /**
+     * Get all classes managed by this user (if guru)
+     */
+    public function getManagedClasses()
+    {
+        if ($this->isAdmin()) {
+            return ClassRoom::all();
+        }
+
+        if ($this->isGuru() && $this->teacher) {
+            return ClassRoom::where('wali_kelas_id', $this->teacher->id)->get();
+        }
+
+        return collect();
     }
 }

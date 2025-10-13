@@ -19,12 +19,35 @@ class NilaiSiswaController extends Controller
      */
     public function index(Request $request)
     {
+        $user = auth()->user();
         $kelasId = $request->get('kelas_id');
         $semesterId = $request->get('semester_id');
 
         // Ambil semua semester dan kelas untuk dropdown
         $semesters = Semester::orderBy('id', 'asc')->get();
-        $kelas = ClassRoom::orderBy('nama_kelas', 'asc')->orderBy('sub_kelas', 'asc')->get();
+
+        // Filter kelas berdasarkan role
+        if ($user->isAdmin()) {
+            $kelas = ClassRoom::orderBy('nama_kelas', 'asc')->orderBy('sub_kelas', 'asc')->get();
+        } else {
+            // Guru hanya bisa lihat kelas yang dia wakili
+            if ($user->teacher) {
+                $kelas = ClassRoom::where('wali_kelas_id', $user->teacher->id)
+                    ->orderBy('nama_kelas', 'asc')
+                    ->orderBy('sub_kelas', 'asc')
+                    ->get();
+            } else {
+                $kelas = collect();
+            }
+        }
+
+        // Validate if user has access to requested class
+        if ($kelasId && !$user->isAdmin()) {
+            $hasAccess = $kelas->contains('id', $kelasId);
+            if (!$hasAccess) {
+                abort(403, 'Unauthorized action.');
+            }
+        }
 
         // Jika kelas dan semester sudah dipilih, ambil data nilai
         if ($kelasId && $semesterId) {
@@ -110,6 +133,15 @@ class NilaiSiswaController extends Controller
      */
     public function storeOrUpdate(Request $request)
     {
+        $user = auth()->user();
+
+        // Check authorization for kelas access
+        if ($request->get('kelas_id') && !$user->isAdmin()) {
+            if (!$user->teacher || !$user->teacher->classRooms->contains('id', $request->get('kelas_id'))) {
+                abort(403, 'Unauthorized action.');
+            }
+        }
+
         $validated = $request->validate([
             'student_id' => 'required|exists:students,id',
             'sub_capaian_id' => 'required|exists:sub_capaian_pembelajaran,id',
@@ -140,6 +172,15 @@ class NilaiSiswaController extends Controller
      */
     public function bulkStore(Request $request)
     {
+        $user = auth()->user();
+
+        // Check authorization for kelas access
+        if ($request->get('kelas_id') && !$user->isAdmin()) {
+            if (!$user->teacher || !$user->teacher->classRooms->contains('id', $request->get('kelas_id'))) {
+                abort(403, 'Unauthorized action.');
+            }
+        }
+
         try {
             // Debug log
             \Log::info('Bulk store called with method: ' . $request->method());

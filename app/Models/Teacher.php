@@ -33,6 +33,15 @@ class Teacher extends Model
         // return $this->hasOne(ClassRoom::class, 'wali_kelas_id');  ==> // Guru hanya bisa satu kelas
     }
 
+    
+    /**
+     * Get the user associated with the teacher
+     */
+    public function user()
+    {
+        return $this->hasOne(User::class);
+    }
+
     /**
      * Get the full URL for the teacher's photo.
      */

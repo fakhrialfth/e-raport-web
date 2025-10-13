@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { Users, UserRound, Mail, Edit, Trash2, Plus, Shield, Key } from 'lucide-react';
+import { Users, UserRound, Mail, Edit, Trash2, Plus, Shield, Key, GraduationCap, Users2 } from 'lucide-react';
 import {
     Table,
     TableBody,
@@ -29,6 +29,19 @@ interface User {
     name: string,
     email: string,
     role: string,
+    teacher_id?: number,
+    teacher?: {
+        id: number;
+        nama_guru: string;
+        email: string;
+        nip?: string;
+        nuptk?: string;
+        classRooms: Array<{
+            id: number;
+            nama_kelas: string;
+            sub_kelas: string;
+        }>;
+    };
     created_at: string,
 }
 
@@ -94,7 +107,8 @@ export default function Index() {
                                     <Table className='px-2'>
                                         <TableHeader>
                                             <TableRow className="bg-[#f8f9fa] border-b border-[#e6e9f5]">
-                                                <TableHead className="text-[#2d3a8c] font-semibold">Nama Guru</TableHead>
+                                                <TableHead className="text-[#2d3a8c] font-semibold">Informasi Akun</TableHead>
+                                                <TableHead className="text-[#2d3a8c] font-semibold">Data Guru</TableHead>
                                                 <TableHead className="text-[#2d3a8c] font-semibold">Email</TableHead>
                                                 <TableHead className="text-[#2d3a8c] font-semibold">Role</TableHead>
                                                 <TableHead className="text-[#2d3a8c] font-semibold">Tanggal Dibuat</TableHead>
@@ -123,6 +137,33 @@ export default function Index() {
                                                                 </div>
                                                             </div>
                                                         </div>
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        {guru.teacher ? (
+                                                            <div className="space-y-2">
+                                                                <div className="flex items-center gap-2">
+                                                                    <GraduationCap className="w-4 h-4 text-[#4f5bd5]" />
+                                                                    <span className="font-medium text-[#2d3a8c]">{guru.teacher.nama_guru}</span>
+                                                                </div>
+                                                                {guru.teacher.nip && (
+                                                                    <div className="flex items-center gap-2 text-xs text-[#5a5a89]">
+                                                                        <Users2 className="w-3 h-3 text-[#4f5bd5]" />
+                                                                        <span>NIP: {guru.teacher.nip}</span>
+                                                                    </div>
+                                                                )}
+                                                                {guru.teacher.classRooms && guru.teacher.classRooms.length > 0 && (
+                                                                    <div className="text-xs text-[#5a5a89]">
+                                                                        <span className="font-medium">Wali Kelas: </span>
+                                                                        {guru.teacher.classRooms.map(kr => `${kr.nama_kelas} ${kr.sub_kelas}`).join(', ')}
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                        ) : (
+                                                            <div className="text-sm text-[#5a5a89] italic">
+                                                                <GraduationCap className="w-4 h-4 text-gray-400 inline mr-2" />
+                                                                Belum ada guru terhubung
+                                                            </div>
+                                                        )}
                                                     </TableCell>
                                                     <TableCell>
                                                         <div className="flex items-center gap-2 text-[#5a5a89]">

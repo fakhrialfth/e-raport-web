@@ -13,10 +13,33 @@ use Maatwebsite\Excel\Facades\Excel;
 class CapaianPembelajaranController extends Controller
 {
     public function index(Request $request){
+        $user = auth()->user();
         $semesterId = $request->query('semester_id');
         $kelasId = $request->query('kelas_id');
         $semesters = Semester::orderBy('nama_semester')->get();
-        $kelas = ClassRoom::orderBy('nama_kelas')->orderBy('sub_kelas')->get();
+
+        // Filter kelas berdasarkan role
+        if ($user->isAdmin()) {
+            $kelas = ClassRoom::orderBy('nama_kelas')->orderBy('sub_kelas')->get();
+        } else {
+            // Guru hanya bisa lihat kelas yang dia wakili
+            if ($user->teacher) {
+                $kelas = ClassRoom::where('wali_kelas_id', $user->teacher->id)
+                    ->orderBy('nama_kelas')
+                    ->orderBy('sub_kelas')
+                    ->get();
+            } else {
+                $kelas = collect();
+            }
+        }
+
+        // Validate if user has access to requested class
+        if ($kelasId && !$user->isAdmin()) {
+            $hasAccess = $kelas->contains('id', $kelasId);
+            if (!$hasAccess) {
+                abort(403, 'Unauthorized action.');
+            }
+        }
 
         $capaianPembelajaran = collect();
         if ($semesterId) {
@@ -25,6 +48,10 @@ class CapaianPembelajaranController extends Controller
 
             if ($kelasId) {
                 $query->where('kelas_id', $kelasId);
+            } elseif (!$user->isAdmin() && $user->teacher) {
+                // Jika guru dan tidak memilih kelas spesifik, filter berdasarkan kelas yang dia wakili
+                $managedClassIds = $user->teacher->classRooms->pluck('id');
+                $query->whereIn('kelas_id', $managedClassIds);
             }
 
             $capaianPembelajaran = $query->orderBy('nama_capaian')->get();
@@ -40,10 +67,25 @@ class CapaianPembelajaranController extends Controller
     }
 
     public function create(Request $request){
+        $user = auth()->user();
         $semesterId = $request->query('semester_id');
         $kelasId = $request->query('kelas_id');
         $semesters = Semester::orderBy('nama_semester')->get();
-        $kelas = ClassRoom::orderBy('nama_kelas')->orderBy('sub_kelas')->get();
+
+        // Filter kelas berdasarkan role
+        if ($user->isAdmin()) {
+            $kelas = ClassRoom::orderBy('nama_kelas')->orderBy('sub_kelas')->get();
+        } else {
+            // Guru hanya bisa lihat kelas yang dia wakili
+            if ($user->teacher) {
+                $kelas = ClassRoom::where('wali_kelas_id', $user->teacher->id)
+                    ->orderBy('nama_kelas')
+                    ->orderBy('sub_kelas')
+                    ->get();
+            } else {
+                $kelas = collect();
+            }
+        }
 
         return Inertia::render('CapaianPembelajaran/Create', [
             'semesters' => $semesters,
@@ -54,6 +96,15 @@ class CapaianPembelajaranController extends Controller
     }
 
     public function store(Request $request){
+        $user = auth()->user();
+
+        // Check authorization: if kelas_id is provided, verify user has access
+        if ($request->kelas_id && !$user->isAdmin()) {
+            if (!$user->teacher || !$user->teacher->classRooms->contains('id', $request->kelas_id)) {
+                abort(403, 'Unauthorized action.');
+            }
+        }
+
         $request->validate([
             'semester_id' => 'required|exists:semesters,id',
             'kelas_id' => 'nullable|exists:class_rooms,id',
@@ -175,8 +226,31 @@ class CapaianPembelajaranController extends Controller
     }
 
     public function edit(CapaianPembelajaran $capaianPembelajaran){
+        $user = auth()->user();
+
+        // Check authorization: admin bisa edit semua capaian pembelajaran, guru hanya untuk kelas yang dia wakili
+        if (!$user->isAdmin() && $capaianPembelajaran->kelas_id) {
+            if (!$user->teacher || !$user->teacher->classRooms->contains('id', $capaianPembelajaran->kelas_id)) {
+                abort(403, 'Unauthorized action.');
+            }
+        }
+
         $semesters = Semester::orderBy('nama_semester')->get();
-        $kelas = ClassRoom::orderBy('nama_kelas')->orderBy('sub_kelas')->get();
+
+        // Filter kelas berdasarkan role
+        if ($user->isAdmin()) {
+            $kelas = ClassRoom::orderBy('nama_kelas')->orderBy('sub_kelas')->get();
+        } else {
+            // Guru hanya bisa lihat kelas yang dia wakili
+            if ($user->teacher) {
+                $kelas = ClassRoom::where('wali_kelas_id', $user->teacher->id)
+                    ->orderBy('nama_kelas')
+                    ->orderBy('sub_kelas')
+                    ->get();
+            } else {
+                $kelas = collect();
+            }
+        }
 
         return Inertia::render('CapaianPembelajaran/Edit', [
             'capaianPembelajaran' => $capaianPembelajaran->load(['semester', 'classRoom', 'sub_capaian_pembelajaran']),
@@ -186,6 +260,22 @@ class CapaianPembelajaranController extends Controller
     }
     public function update(Request $request, CapaianPembelajaran $capaianPembelajaran)
     {
+        $user = auth()->user();
+
+        // Check authorization: admin bisa update semua capaian pembelajaran, guru hanya untuk kelas yang dia wakili
+        if (!$user->isAdmin() && $capaianPembelajaran->kelas_id) {
+            if (!$user->teacher || !$user->teacher->classRooms->contains('id', $capaianPembelajaran->kelas_id)) {
+                abort(403, 'Unauthorized action.');
+            }
+        }
+
+        // Check authorization for new kelas_id if provided
+        if ($request->kelas_id && !$user->isAdmin()) {
+            if (!$user->teacher || !$user->teacher->classRooms->contains('id', $request->kelas_id)) {
+                abort(403, 'Unauthorized action.');
+            }
+        }
+
         $request->validate([
             'semester_id' => 'required|exists:semesters,id',
             'kelas_id' => 'nullable|exists:class_rooms,id',
@@ -231,6 +321,15 @@ class CapaianPembelajaranController extends Controller
 
     public function destroy(CapaianPembelajaran $capaianPembelajaran)
     {
+        $user = auth()->user();
+
+        // Check authorization: admin bisa hapus semua capaian pembelajaran, guru hanya untuk kelas yang dia wakili
+        if (!$user->isAdmin() && $capaianPembelajaran->kelas_id) {
+            if (!$user->teacher || !$user->teacher->classRooms->contains('id', $capaianPembelajaran->kelas_id)) {
+                abort(403, 'Unauthorized action.');
+            }
+        }
+
         $semesterId = $capaianPembelajaran->semester_id;
         $kelasId = $capaianPembelajaran->kelas_id;
         $capaianPembelajaran->delete();
