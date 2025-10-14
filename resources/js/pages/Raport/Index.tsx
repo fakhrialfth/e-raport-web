@@ -180,7 +180,6 @@ export default function RaportIndex() {
     return (
         <AppLayout
             breadcrumbs={[
-                { title: 'Raport', href: '/raport' },
                 { title: 'Cetak Raport', href: '/raport' }
             ]}
         >
