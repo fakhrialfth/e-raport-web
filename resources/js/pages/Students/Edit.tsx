@@ -53,7 +53,7 @@ interface Props {
 const breadcrumbs: BreadcrumbItem[] = [
     {
         title: 'Identitas Siswa',
-        href: '/student',
+        href: '/students',
     },
     {
         title: 'Edit Siswa',

@@ -112,11 +112,19 @@ export default function Edit({teacher} : Props) {
         }
     }, [errors]);
 
-    console.log("teacget", teacher);
+    const breadcrumbs: BreadcrumbItem[] = [
+        {
+            title: 'Identitas Guru',
+            href: '/teachers',
+        },
+        {
+            title: 'Edit Guru',
+            href: `/teachers/${teacher.id}/edit`,
+        },
+    ];
     
-
     return (
-        <AppLayout breadcrumbs={[{title: 'Edit Guru', href: `/teachers/${teacher.id}/edit`}]}>
+        <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Edit Guru" />
             <div className='p-6 bg-[#f5f6fa] min-h-screen'>
                 {/* Header */}

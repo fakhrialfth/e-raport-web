@@ -14,6 +14,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
+        title: 'Identitas Guru',
+        href: '/teachers',
+    },
+    {
         title: 'Tambah Guru Baru',
         href: '/teachers/create',
     },

@@ -50,8 +50,19 @@ export default function Edit({kelas, teachers}: Props) {
         }
     }, [errors]);
 
+    const breadcrumbs: BreadcrumbItem[] = [
+        {
+            title: 'Data Kelas',
+            href: '/class-room',
+        },
+        {
+            title: 'Edit Kelas',
+            href: `/class-room/${kelas.id}/edit`,
+        },
+    ];
+
     return (
-        <AppLayout breadcrumbs={[{title: 'Edit Kelas', href: `/class-room/${kelas.id}/edit`}]}>
+        <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Edit Kelas" />
             <div className='p-6 bg-[#f5f6fa] min-h-screen'>
                 {/* Header */}
