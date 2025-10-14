@@ -11,6 +11,8 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
 class StudentsImport implements ToModel, WithHeadingRow
 {
     protected $importErrors = [];
+    protected $warnings = [];
+    protected $currentRow = 0;
 
     /**
     * @param array $row
@@ -31,7 +33,7 @@ class StudentsImport implements ToModel, WithHeadingRow
         }
 
         if (!empty($missingFields)) {
-            $this->importErrors[] = "Baris: Field berikut wajib diisi: " . implode(', ', $missingFields);
+            $this->warnings[] = "Baris " . ($this->currentRow + 1) . ": Field berikut wajib diisi: " . implode(', ', $missingFields) . " (baris dilewati)";
             return null; // Skip this row
         }
 
@@ -39,7 +41,7 @@ class StudentsImport implements ToModel, WithHeadingRow
         if (!empty($row['id_kelas'])) {
             $kelasExists = \DB::table('class_rooms')->where('id', $row['id_kelas'])->exists();
             if (!$kelasExists) {
-                $this->importErrors[] = "Baris: ID kelas '{$row['id_kelas']}' tidak valid atau tidak ditemukan di database";
+                $this->warnings[] = "Baris " . ($this->currentRow + 1) . ": ID kelas '{$row['id_kelas']}' tidak valid atau tidak ditemukan di database (baris dilewati)";
                 return null;
             }
         }
