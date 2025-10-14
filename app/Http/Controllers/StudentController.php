@@ -86,33 +86,14 @@ class StudentController extends Controller
                     ->with('error', 'File Excel tidak valid atau kosong.');
             }
 
-            
-            // Check if we have at least header + 1 data row
-            if (count($dataArray[0]) <= 1) {
+            // Flexible validation - check if file has any data
+            $totalRows = count($dataArray[0]);
+
+            // Only fail if file is completely empty
+            if ($totalRows === 0) {
                 return redirect()->back()
-                    ->withErrors(['import_errors' => ['File hanya memiliki header, tidak ada data']])
-                    ->with('error', 'File Excel harus memiliki data selain header.');
-            }
-
-            // Validate columns structure first
-            $headerRow = $dataArray[0][0] ?? [];
-            $requiredColumns = ['nama_siswa', 'id_kelas', 'nisn', 'tempat_lahir', 'tanggal_lahir'];
-            $availableColumns = array_map('strtolower', array_keys($headerRow));
-
-            $missingColumns = [];
-            foreach ($requiredColumns as $column) {
-                if (!in_array(strtolower($column), $availableColumns)) {
-                    $missingColumns[] = $column;
-                }
-            }
-
-            if (!empty($missingColumns)) {
-                return redirect()->back()
-                    ->withErrors(['import_errors' => [
-                        "Kolom berikut tidak ditemukan: " . implode(', ', $missingColumns),
-                        "Kolom yang tersedia: " . implode(', ', array_keys($headerRow))
-                    ]])
-                    ->with('error', 'Format file Excel tidak lengkap. Pastikan semua kolom required ada.');
+                    ->withErrors(['import_errors' => ['File kosong']])
+                    ->with('error', 'File Excel kosong. Tambahkan data siswa.');
             }
 
             // If columns are valid, proceed with import
