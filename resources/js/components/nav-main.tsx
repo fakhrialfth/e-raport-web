@@ -5,12 +5,56 @@ import { cn } from '@/lib/utils';
 
 export function NavMain({ items = [] }: { items: NavItem[] }) {
     const page = usePage();
+
+    // Check if the current page belongs to a navigation item
+    const isItemActive = (item: NavItem): boolean => {
+        const currentUrl = page.url;
+        const itemHref = item.href;
+
+        // Exact match
+        if (currentUrl === itemHref) {
+            return true;
+        }
+
+        // Check if current URL starts with item href (for subpages)
+        if (currentUrl.startsWith(itemHref + '/')) {
+            return true;
+        }
+
+        // Special handling for students with query parameters
+        if (itemHref === '/students' && currentUrl.startsWith('/students')) {
+            return true;
+        }
+
+        // Special handling for capaian-pembelajaran with query parameters
+        if (itemHref === '/capaian-pembelajaran' && currentUrl.startsWith('/capaian-pembelajaran')) {
+            return true;
+        }
+
+        // Special handling for nilai-siswa with query parameters
+        if (itemHref === '/nilai-siswa' && currentUrl.startsWith('/nilai-siswa')) {
+            return true;
+        }
+
+        // Special handling for attendance with query parameters
+        if (itemHref === '/attendance' && currentUrl.startsWith('/attendance')) {
+            return true;
+        }
+
+        // Special handling for raport with query parameters
+        if (itemHref === '/raport' && currentUrl.startsWith('/raport')) {
+            return true;
+        }
+
+        return false;
+    };
+
     return (
         <SidebarGroup className="px-2 py-0">
             <SidebarGroupLabel></SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => {
-                    const isActive = item.href === page.url;
+                    const isActive = isItemActive(item);
                     return (
                         <SidebarMenuItem key={item.title}>
                             <SidebarMenuButton
