@@ -16,12 +16,6 @@ const allNavItems: NavItem[] = [
         roles: ['admin', 'guru'], // Both roles can access
     },
     {
-        title: 'Manajemen Akun',
-        href: '/user-management',
-        icon: Users,
-        roles: ['admin'], // Admin only
-    },
-    {
         title: 'Identitas Sekolah',
         href: '/school-profile',
         icon: School,
@@ -69,6 +63,12 @@ const allNavItems: NavItem[] = [
         icon: FileText,
         roles: ['admin', 'guru'], // Both roles can access
     },
+    {
+        title: 'Manajemen Akun',
+        href: '/user-management',
+        icon: Users,
+        roles: ['admin'], // Admin only
+    },
     // {
     //     title: 'Products',
     //     href: '/products',
@@ -93,7 +93,7 @@ export function AppSidebar() {
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
+                        <SidebarMenuButton size="lg" asChild className='hover:bg-transparent'>
                             <Link href="/dashboard" prefetch>
                                 <AppLogo />
                             </Link>
