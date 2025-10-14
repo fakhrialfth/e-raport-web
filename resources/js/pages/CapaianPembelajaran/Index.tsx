@@ -125,94 +125,89 @@ export default function Index({ capaianPembelajaran, semesters, kelas, selected_
                     <p className="text-[#5a5a89]">Kelola capaian pembelajaran dan sub capaian untuk kurikulum</p>
                 </div>
 
-                {/* Filters and Actions */}
+                {/* Filters and Actions Section */}
                 <Card className="bg-white border-[#e6e9f5] shadow-lg rounded-lg p-6 mb-6">
-                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-                        {/* Filters */}
-                        <div className="flex flex-col sm:flex-row gap-4">
-                            <div className="flex items-center space-x-3 w-60">
-                                <Label htmlFor="semester-select" className="text-base font-semibold text-[#2d3a8c] whitespace-nowrap flex items-center gap-2">
-                                    Semester
-                                </Label>
-                                <Select
-                                    value={selected_semester || undefined}
-                                    onValueChange={(value) => {
-                                        router.get(route("capaian-pembelajaran.index"), { semester_id: value, kelas_id: selected_kelas });
-                                    }}
-                                >
-                                    <SelectTrigger className="w-[200px] h-11 border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]">
-                                        <SelectValue placeholder="Pilih Semester" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectGroup>
-                                            <SelectLabel>Pilih Semester</SelectLabel>
-                                            {semesters.map((semester) => (
-                                                <SelectItem key={semester.id} value={String(semester.id)}>
-                                                    {semester.nama_semester}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
+                    {/* Main Content */}
+                    <div className="space-y-6">
+                        {/* Filters Row */}
+                        <div className="flex justify-between gap-4">
+                            <div className='flex gap-4'>
+                                <div className="flex items-center space-x-3">
+                                    <Label htmlFor="semester-select" className="text-sm font-semibold text-[#2d3a8c] whitespace-nowrap">
+                                        Semester
+                                    </Label>
+                                    <Select
+                                        value={selected_semester || undefined}
+                                        onValueChange={(value) => {
+                                            router.get(route("capaian-pembelajaran.index"), { semester_id: value, kelas_id: selected_kelas });
+                                        }}
+                                    >
+                                        <SelectTrigger className="w-44 h-10 border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]">
+                                            <SelectValue placeholder="Pilih Semester" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectGroup>
+                                                <SelectLabel>Pilih Semester</SelectLabel>
+                                                {semesters.map((semester) => (
+                                                    <SelectItem key={semester.id} value={String(semester.id)}>
+                                                        {semester.nama_semester}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectGroup>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+
+                                <div className="flex items-center space-x-3">
+                                    <Label htmlFor="kelas-select" className="text-sm font-semibold text-[#2d3a8c] whitespace-nowrap">
+                                        Kelas
+                                    </Label>
+                                    <Select
+                                        value={selected_kelas || undefined}
+                                        onValueChange={(value) => {
+                                            const kelasId = value === "all" ? null : value;
+                                            router.get(route("capaian-pembelajaran.index"), { semester_id: selected_semester, kelas_id: kelasId });
+                                        }}
+                                    >
+                                        <SelectTrigger className="w-44 h-10 border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]">
+                                            <SelectValue placeholder="Semua Kelas" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectGroup>
+                                                <SelectLabel>Kelas</SelectLabel>
+                                                <SelectItem value="all">Semua Kelas</SelectItem>
+                                                {kelas.map((kls) => (
+                                                    <SelectItem key={kls.id} value={String(kls.id)}>
+                                                        {`${kls.nama_kelas}-${kls.sub_kelas}`}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectGroup>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
                             </div>
 
-                            <div className="flex items-center space-x-3 w-60">
-                                <Label htmlFor="kelas-select" className="text-base font-semibold text-[#2d3a8c] whitespace-nowrap flex items-center gap-2">
-                                    Kelas
-                                </Label>
-                                <Select
-                                    value={selected_kelas || undefined}
-                                    onValueChange={(value) => {
-                                        const kelasId = value === "all" ? null : value;
-                                        router.get(route("capaian-pembelajaran.index"), { semester_id: selected_semester, kelas_id: kelasId });
-                                    }}
-                                >
-                                    <SelectTrigger className="w-[200px] h-11 border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]">
-                                        <SelectValue placeholder="Semua Kelas" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectGroup>
-                                            <SelectLabel>Kelas</SelectLabel>
-                                            <SelectItem value="all">Semua Kelas</SelectItem>
-                                            {kelas.map((kls) => (
-                                                <SelectItem key={kls.id} value={String(kls.id)}>
-                                                    {`${kls.nama_kelas}-${kls.sub_kelas}`}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                        </div>
-
-                        {/* Actions */}
-                        <div className="flex flex-col sm:flex-row gap-3">
                             <Link href={route('capaian-pembelajaran.create', { semester_id: selected_semester, kelas_id: selected_kelas === "all" ? null : selected_kelas })}>
-                                <Button className="bg-[#2d3a8c] hover:bg-[#4f5bd5] h-11 px-6 font-semibold flex items-center gap-2">
+                                <Button className="bg-[#2d3a8c] hover:bg-[#4f5bd5] h-10 px-4 font-semibold flex items-center gap-2 text-sm">
                                     <Plus className="w-4 h-4" />
                                     Buat Capaian
                                 </Button>
                             </Link>
+                        </div>
 
-                            <Button
-                                type="button"
-                                variant="outline"
-                                className="bg-green-500 hover:bg-green-600 text-white h-11 px-6 font-semibold flex items-center gap-2 border-green-500"
-                                onClick={() => {
-                                    const link = document.createElement('a');
-                                    link.href = route('capaian-pembelajaran.download-format');
-                                    link.download = '';
-                                    document.body.appendChild(link);
-                                    link.click();
-                                    document.body.removeChild(link);
-                                }}
-                            >
-                                <Download className="w-4 h-4" />
-                                Download Format
-                            </Button>
-
-                            <form onSubmit={handleImportSubmit} className='flex items-center space-x-2'>
-                                <div className="flex items-center space-x-2">
+                        {/* Actions Row */}
+                        <div className="flex justify-between gap-4">
+                            {/* Import Form */}
+                            <form onSubmit={handleImportSubmit} className='flex items-center gap-2 flex-1 lg:flex-initial lg:min-w-0'>
+                                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 w-full lg:w-auto flex-1">
+                                    <Button
+                                        type="submit"
+                                        disabled={processing || !data.file}
+                                        className="h-10 px-4 bg-[#2d3a8c] hover:bg-[#4f5bd5] font-semibold flex items-center gap-2 w-full sm:w-auto text-sm whitespace-nowrap"
+                                    >
+                                        <Upload className="w-4 h-4" />
+                                        {processing ? 'Mengimport...' : 'Import Excel'}
+                                    </Button>
                                     <Input
                                         id="import-file"
                                         type="file"
@@ -220,19 +215,34 @@ export default function Index({ capaianPembelajaran, semesters, kelas, selected_
                                         onChange={(e) =>
                                             setData("file", e.target.files ? e.target.files[0] : null)
                                         }
-                                        className="h-11 border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5]"
+                                        className="h-10 border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] w-full sm:w-64 flex-1"
+                                        placeholder="Pilih file Excel..."
                                     />
-                                    <Button
-                                        type="submit"
-                                        disabled={processing}
-                                        variant="outline"
-                                        className="h-11 border-[#e6e9f5] text-[#2d3a8c] hover:bg-[#e6e9f5] font-semibold flex items-center gap-2"
-                                    >
-                                        <Upload className="w-4 h-4" />
-                                        {processing ? 'Mengimport...' : 'Import Excel'}
-                                    </Button>
+                                    
                                 </div>
-                            </form>
+                            </form> 
+
+                            {/* Right Actions */}
+                            <div className="flex flex-wrap gap-2">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="bg-green-600 hover:bg-green-500 text-white hover:text-white h-10 px-4 font-semibold flex items-center gap-2 border-green-500 text-sm"
+                                    onClick={() => {
+                                        const link = document.createElement('a');
+                                        link.href = route('capaian-pembelajaran.download-format');
+                                        link.download = '';
+                                        document.body.appendChild(link);
+                                        link.click();
+                                        document.body.removeChild(link);
+                                    }}
+                                >
+                                    <Download className="w-4 h-4" />
+                                    Download Format
+                                </Button>
+                            </div>
+
+                            
                         </div>
                     </div>
                 </Card>

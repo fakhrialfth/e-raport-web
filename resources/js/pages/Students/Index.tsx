@@ -199,22 +199,6 @@ export default function Index({students, kelas, selected_kelas}: PageProps) {
 
                         {/* Actions */}
                         <div className="flex flex-col sm:flex-row gap-3">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                className="bg-green-500 hover:bg-green-600 text-white h-11 px-6 font-semibold flex items-center gap-2 border-green-500"
-                                onClick={() => {
-                                    const link = document.createElement('a');
-                                    link.href = route('students.download-format');
-                                    link.download = '';
-                                    document.body.appendChild(link);
-                                    link.click();
-                                    document.body.removeChild(link);
-                                }}
-                            >
-                                <Download className="w-4 h-4" />
-                                Download Format
-                            </Button>
                             <form onSubmit={handleSubmit} className='flex items-center space-x-2'>
                                 <div className="flex items-center space-x-2">
                                     <Input
@@ -234,7 +218,7 @@ export default function Index({students, kelas, selected_kelas}: PageProps) {
                                         <Upload className="w-4 h-4" />
                                         {processing ? 'Processing...' : 'Import Excel'}
                                     </Button>
-                                    <HoverCard>
+                                    {/* <HoverCard>
                                         <HoverCardTrigger asChild>
                                             <AlertTriangle className="h-5 w-5 text-orange-500 cursor-pointer" />
                                         </HoverCardTrigger>
@@ -278,9 +262,25 @@ export default function Index({students, kelas, selected_kelas}: PageProps) {
                                                 </div>
                                             </div>
                                         </HoverCardContent>
-                                    </HoverCard>
+                                    </HoverCard> */}
                                 </div>
                             </form>
+                             <Button
+                                type="button"
+                                variant="outline"
+                                className="bg-green-600 hover:bg-green-500 text-white hover:text-white h-11 px-6 font-semibold flex items-center gap-2"
+                                onClick={() => {
+                                    const link = document.createElement('a');
+                                    link.href = route('students.download-format');
+                                    link.download = '';
+                                    document.body.appendChild(link);
+                                    link.click();
+                                    document.body.removeChild(link);
+                                }}
+                            >
+                                <Download className="w-4 h-4" />
+                                Download Format
+                            </Button>
                         </div>
                     </div>
                 </Card>
