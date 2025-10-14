@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 class TeacherController extends Controller
 {
     public function index(){
-        $teachers = Teacher::with('classRooms')->get()->map(function ($teacher) {
+        $teachers = Teacher::with('classRooms')->orderBy('nama_guru', 'asc')->get()->map(function ($teacher) {
             $teacher->wali_kelas_info = $teacher->classRooms->map(function ($classRoom) {
                 return $classRoom->nama_kelas . ($classRoom->sub_kelas ? ' ' . $classRoom->sub_kelas : '');
             })->implode(', ');

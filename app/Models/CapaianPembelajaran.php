@@ -40,7 +40,7 @@ class CapaianPembelajaran extends Model
 
     public function sub_capaian_pembelajaran()
     {
-        return $this->hasMany(SubCapaianPembelajaran::class, 'capaian_id', 'id');
+        return $this->hasMany(SubCapaianPembelajaran::class, 'capaian_id', 'id')->orderBy('id');
     }
 
     /**

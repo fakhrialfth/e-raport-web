@@ -47,7 +47,7 @@ class CapaianPembelajaranController extends Controller
         $capaianPembelajaran = collect();
         if ($semesterId) {
             $query = CapaianPembelajaran::with(['semester', 'classRoom', 'sub_capaian_pembelajaran'])
-                ->where('semester_id', $semesterId);
+                ->where('semester_id', $semesterId)->orderBy('id');
 
             if ($kelasId) {
                 $query->where('kelas_id', $kelasId);

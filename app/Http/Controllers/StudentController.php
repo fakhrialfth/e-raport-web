@@ -50,6 +50,7 @@ class StudentController extends Controller
         if ($id_kelas) {
             $students = Student::with('classRoom')
                 ->where('id_kelas', $id_kelas)
+                ->orderBy('nama_siswa', 'asc')
                 ->get()
                 ->map(function ($student) {
                     $student->foto_url = $student->fotoUrl;
