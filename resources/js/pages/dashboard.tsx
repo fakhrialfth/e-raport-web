@@ -1,5 +1,5 @@
 import AppLayout from '@/layouts/app-layout';
-import { type BreadcrumbItem } from '@/types';
+import { type BreadcrumbItem, type Auth } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, GraduationCap, School, BookOpen, TrendingUp, Calendar, UserCheck, Award, Presentation, BookOpenCheck  } from 'lucide-react';
@@ -20,10 +20,13 @@ interface DashboardStats {
 
 interface PageProps {
     stats: DashboardStats;
+    auth: Auth;
 }
 
 export default function Dashboard() {
-    const { stats } = usePage().props as PageProps;
+    const pageProps = usePage().props as unknown;
+    const { stats, auth } = pageProps as PageProps;
+    const userRole = auth?.user?.role || 'guru';
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
@@ -129,15 +132,17 @@ export default function Dashboard() {
                                     Kelola rapor siswa dengan mudah dan efisien. Sistem e-Rapor TK dirancang khusus untuk membantu
                                     guru dan sekolah dalam mencatat perkembangan siswa secara digital.
                                 </p>
-                                <div className="flex gap-4">
-                                    <Link
-                                        href={route('school-profile.index')}
-                                        className="inline-flex items-center gap-2 bg-white text-[#2d3a8c] px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-all duration-300 transform hover:scale-105"
-                                    >
-                                        <School className="w-4 h-4" />
-                                        Profil Sekolah
-                                    </Link>
-                                </div>
+                                {userRole === 'admin' && (
+                                    <div className="flex gap-4">
+                                        <Link
+                                            href={route('school-profile.index')}
+                                            className="inline-flex items-center gap-2 bg-white text-[#2d3a8c] px-6 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-all duration-300 transform hover:scale-105"
+                                        >
+                                            <School className="w-4 h-4" />
+                                            Profil Sekolah
+                                        </Link>
+                                    </div>
+                                )}
                             </CardContent>
                         </Card>
                     </div>
@@ -152,22 +157,24 @@ export default function Dashboard() {
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="p-6 space-y-4">
-                                <Link
-                                    href={route('students.index')}
-                                    className="block p-4 rounded-lg bg-[#f5f6fa] hover:bg-[#e6e9f5] transition-all duration-300 group"
-                                >
-                                    <div className="flex items-center gap-3">
-                                        <div className="bg-[#2d3a8c] text-white rounded-lg p-2 group-hover:bg-[#4f5bd5] transition-colors">
-                                            <Users className="w-5 h-5" />
-                                        </div>
-                                        <div>
-                                            <p className="font-semibold text-[#2d3a8c]">Data Siswa</p>
-                                            <p className="text-sm text-[#5a5a89]">Kelola siswa</p>
-                                        </div>
-                                    </div>
-                                </Link>
+                                {userRole === 'admin' && (
+                                    <Link
+                                        href={route('students.index')}
+                                        className="block p-4 rounded-lg bg-[#f5f6fa] hover:bg-[#e6e9f5] transition-all duration-300 group"
+                                    >
+                                            <div className="flex items-center gap-3">
+                                                <div className="bg-[#2d3a8c] text-white rounded-lg p-2 group-hover:bg-[#4f5bd5] transition-colors">
+                                                    <Users className="w-5 h-5" />
+                                                </div>
+                                                <div>
+                                                    <p className="font-semibold text-[#2d3a8c]">Data Siswa</p>
+                                                    <p className="text-sm text-[#5a5a89]">Kelola siswa</p>
+                                                </div>
+                                            </div>
+                                    </Link>
+                                )}
 
-                                 <Link
+                                <Link
                                     href={route('nilai.index')}
                                     className="block p-4 rounded-lg bg-[#f5f6fa] hover:bg-[#e6e9f5] transition-all duration-300 group"
                                 >
