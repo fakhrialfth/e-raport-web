@@ -72,10 +72,8 @@ interface PageProps {
 
 export default function Index({students, kelas, selected_kelas}: PageProps) {
 
-    console.log("selected", students, selected_kelas);
-
-
-    const { flash, errors } = usePage().props as PageProps;
+    const pageProps = usePage().props as unknown;
+    const { flash, errors } = pageProps as PageProps;
 
     console.log("students", students);
 

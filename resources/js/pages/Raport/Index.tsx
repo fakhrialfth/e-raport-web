@@ -34,6 +34,7 @@ interface PageProps {
     kelas: ClassRoom[];
     semester_id?: number;
     kelas_id?: number;
+    [key: string]: any; // Add index signature for Inertia.js PageProps constraint
 }
 
 export default function RaportIndex() {

@@ -67,7 +67,8 @@ interface PageProps {
 }
 
 export default function Edit({ capaianPembelajaran, semesters, kelas }: PageProps) {
-    const { flash } = usePage().props as PageProps;
+    const pageProps = usePage().props as unknown;
+    const { flash } = pageProps as PageProps;
 
     // Initialize sub capaian from existing data or empty array
     const existingSubCapaian = capaianPembelajaran.sub_capaian_pembelajaran?.map(sub => sub.nama_sub_capaian) || [];

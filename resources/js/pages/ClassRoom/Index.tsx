@@ -42,8 +42,8 @@ interface PageProps {
 }
 
 export default function Index() {
-
-    const { kelas, flash } = usePage().props as PageProps;
+    const pageProps = usePage().props as unknown;
+    const { kelas, flash } = pageProps as PageProps;
 
     const {processing, delete: destroy} = useForm();
 

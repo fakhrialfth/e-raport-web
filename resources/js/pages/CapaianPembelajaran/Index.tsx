@@ -76,7 +76,8 @@ interface PageProps {
 }
 
 export default function Index({ capaianPembelajaran, semesters, kelas, selected_semester, selected_kelas }: PageProps) {
-    const { flash } = usePage().props as PageProps;
+    const pageProps = usePage().props as unknown;
+    const { flash } = pageProps as PageProps;
 
     const { data, setData, post, processing, delete: destroy } = useForm<{ file: File | null }>({
         file: null,

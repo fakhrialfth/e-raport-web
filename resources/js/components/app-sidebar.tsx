@@ -2,7 +2,7 @@ import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
-import { type NavItem } from '@/types';
+import { type NavItem, type Auth } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { BookOpen, Folder, LayoutGrid, PackageSearch, School, IdCard, PersonStanding, Presentation, ClipboardList, BookOpenCheck, FileText, Eye, Calendar, Users, Shield } from 'lucide-react';
 import AppLogo from './app-logo';
@@ -80,8 +80,8 @@ const allNavItems: NavItem[] = [
 const footerNavItems: NavItem[] = [];
 
 export function AppSidebar() {
-    const { auth } = usePage().props;
-    const userRole = auth.user?.role || 'guru'; // Default to guru for safety
+    const { auth } = usePage().props as { auth?: Auth };
+    const userRole = auth?.user?.role || 'guru'; // Default to guru for safety
 
     // Filter navigation items based on user role
     const filteredNavItems = allNavItems.filter(item =>

@@ -61,7 +61,8 @@ export default function SchoolProfile() {
     };
 
     // note: schoolProfile bisa juga disimpan di props atas
-    const { schoolProfile, flash } = usePage().props as PageProps;
+    const pageProps = usePage().props as unknown;
+    const { schoolProfile, flash } = pageProps as PageProps;
 
     // Use updated data from flash if available, otherwise use the regular schoolProfile
     const currentSchoolProfile = flash.schoolProfile || schoolProfile;

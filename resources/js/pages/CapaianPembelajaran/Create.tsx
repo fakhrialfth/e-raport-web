@@ -45,7 +45,8 @@ interface PageProps {
 }
 
 export default function Create({ semesters, kelas, selected_semester, selected_kelas }: PageProps) {
-    const { flash } = usePage().props as PageProps;
+    const pageProps = usePage().props as unknown;
+    const { flash } = pageProps as PageProps;
     const [subCapaianInputs, setSubCapaianInputs] = useState<string[]>(['']);
 
     const {data, setData, post, processing, errors } = useForm({
