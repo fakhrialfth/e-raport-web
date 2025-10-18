@@ -296,7 +296,15 @@
     <div style="position: absolute; top: 200px; left: 80px; width: 3px; height: 3px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.8;"></div>
     <div style="position: absolute; bottom: 100px; right: 80px; width: 4px; height: 4px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
 
-    {{-- <img src="{{ public_path('images/garuda.png') }}" alt="Garuda" class="garuda"> --}}
+    @if(file_exists(storage_path('app/public/photos/logo-garuda.png')))
+        @php
+            $imageData = base64_encode(file_get_contents(storage_path('app/public/photos/logo-garuda.png')));
+            $src = 'data:image/png;base64,' . $imageData;
+        @endphp
+        <div style="text-align: center; margin-bottom: 20px;">
+            <img src="{{ $src }}" alt="Garuda" style="width: 180px; height: auto; display: inline-block;">
+        </div>
+    @endif
     <h2>LAPORAN</h2>
     <h3>PENILAIAN PERKEMBANGAN ANAK DIDIK</h3>
     <h3>{{ $school_profile->nama_sekolah ?? 'TAMAN KANAK – KANAK IRSYADUL ATHFAL' }}</h3>
@@ -875,10 +883,26 @@
                             </table>
                         @else
                             <div style="text-align: center; color: #666; font-style: italic; padding: 25px;">
-                                <div style="width: 120px; height: 120px; border: 2px dashed #ccc; margin: 0 auto 10px auto; background-color: #f9f9f9; line-height: 120px; color: #999; font-size: 12px; text-align: center;">
-                                    Belum Ada Foto
-                                </div>
-                                <p>Belum ada foto kegiatan untuk {{ strtolower($capaian['nama_capaian']) }}</p>
+                                <table style="margin: 0 auto; border-collapse: collapse;">
+                                    <tr>
+                                        <td style="padding: 0 10px 0 0;">
+                                            <div style="width: 120px; height: 120px; border: 2px dashed #ccc; background-color: #f9f9f9; line-height: 120px; color: #999; font-size: 12px; text-align: center;">
+                                                Belum Ada Foto
+                                            </div>
+                                        </td>
+                                        <td style="padding: 0 10px 0 0;">
+                                            <div style="width: 120px; height: 120px; border: 2px dashed #ccc; background-color: #f9f9f9; line-height: 120px; color: #999; font-size: 12px; text-align: center;">
+                                                Belum Ada Foto
+                                            </div>
+                                        </td>
+                                        <td style="padding: 0;">
+                                            <div style="width: 120px; height: 120px; border: 2px dashed #ccc; background-color: #f9f9f9; line-height: 120px; color: #999; font-size: 12px; text-align: center;">
+                                                Belum Ada Foto
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                                <p style="margin-top: 20px;">Belum ada foto kegiatan untuk {{ strtolower($capaian['nama_capaian']) }}</p>
                             </div>
                         @endif
                     </div>
