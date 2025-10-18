@@ -268,6 +268,22 @@ class StudentController extends Controller
             'kecamatan'      => 'nullable|string|max:255',
             'kabupaten'      => 'nullable|string|max:255',
             'provinsi'       => 'nullable|string|max:255',
+        ], [
+            'foto.image' => 'File foto harus berupa gambar.',
+            'foto.mimes' => 'Format foto harus jpeg, png, atau jpg.',
+            'foto.max' => 'Ukuran foto maksimal 2MB.',
+            'nama_siswa.required' => 'Nama lengkap siswa wajib diisi.',
+            'nama_siswa.max' => 'Nama lengkap siswa maksimal 255 karakter.',
+            'id_kelas.required' => 'Kelas wajib dipilih.',
+            'id_kelas.exists' => 'Kelas yang dipilih tidak valid.',
+            'nisn.required' => 'NISN wajib diisi.',
+            'nisn.max' => 'NISN maksimal 255 karakter.',
+            'tempat_lahir.required' => 'Tempat lahir wajib diisi.',
+            'tempat_lahir.max' => 'Tempat lahir maksimal 255 karakter.',
+            'tanggal_lahir.required' => 'Tanggal lahir wajib diisi.',
+            'tanggal_lahir.max' => 'Tanggal lahir maksimal 255 karakter.',
+            'anak_ke.integer' => 'Anak ke harus berupa angka.',
+            'anak_ke.max' => 'Anak ke maksimal 255.',
         ]);
 
         // Handle photo upload

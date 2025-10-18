@@ -34,6 +34,7 @@ interface Teacher{
 
 interface Props {
     teacher: Teacher
+    errors: Record<string, string>;
 }
 
 export default function Edit({teacher} : Props) {
@@ -102,7 +103,7 @@ export default function Edit({teacher} : Props) {
         formData.append('_method', 'PUT');
 
         // Use router.post for FormData submission
-        router.post(route('teachers.update', teacher.id), formData);
+        put(route('teachers.update', teacher.id));
     }
 
     useEffect(() => {

@@ -48,8 +48,11 @@ export default function Create() {
             setData('foto', file);
         }
     };
-    
-    const {data, setData, post, processing, errors: formErrors } = useForm({
+
+    const pageProps = usePage().props as unknown;
+    const { errors } = pageProps as PageProps;
+
+    const {data, setData, processing } = useForm({
         foto: null as File | null,
         nama_guru: "",
         nip: "",
@@ -84,11 +87,11 @@ export default function Create() {
     useEffect(() => {
 
         // Show validation errors
-        if (Object.keys(formErrors).length > 0) {
-            const firstError = Object.values(formErrors)[0];
+        if (Object.keys(errors).length > 0) {
+            const firstError = Object.values(errors)[0];
             toast.error(firstError as string);
         }
-    }, [formErrors]);
+    }, [errors]);
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
@@ -185,7 +188,6 @@ export default function Create() {
                                                 value={data.nama_guru}
                                                 onChange={(e) => setData('nama_guru', e.target.value)}
                                                 className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
-                                                required
                                             />
                                         </div>
 
@@ -223,7 +225,6 @@ export default function Create() {
                                                 value={data.email}
                                                 onChange={(e) => setData('email', e.target.value)}
                                                 className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
-                                                required
                                             />
                                         </div>
 
@@ -236,7 +237,6 @@ export default function Create() {
                                                 value={data.no_telp}
                                                 onChange={(e) => setData('no_telp', e.target.value)}
                                                 className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
-                                                required
                                             />
                                         </div>
 

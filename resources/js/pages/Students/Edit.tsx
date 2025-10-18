@@ -47,7 +47,8 @@ interface Kelas {
 
 interface Props {
     student: Student,
-    kelas: Kelas[]
+    kelas: Kelas[],
+    errors: Record<string, string>;
 }
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -61,7 +62,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-export default function Edit({student, kelas} : Props) {
+export default function Edit({student, kelas, errors} : Props) {
     const [image, setImage] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -80,7 +81,7 @@ export default function Edit({student, kelas} : Props) {
         }
     };
 
-    const {data, setData, put, processing, errors} = useForm({
+    const {data, setData, processing} = useForm({
         foto: null as File | null,
         nama_siswa: student.nama_siswa,
         id_kelas: student.id_kelas,
@@ -255,7 +256,7 @@ export default function Edit({student, kelas} : Props) {
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div className="space-y-2">
                                             <Label htmlFor="nama_siswa" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
-                                                Nama Lengkap
+                                                Nama Lengkap *
                                             </Label>
                                             <Input
                                                 id="nama_siswa"
@@ -281,7 +282,7 @@ export default function Edit({student, kelas} : Props) {
 
                                         <div className="space-y-2">
                                             <Label htmlFor="id_kelas" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
-                                                Kelas
+                                                Kelas *
                                             </Label>
                                             <Select
                                                 value={String(data.id_kelas)}
@@ -305,7 +306,7 @@ export default function Edit({student, kelas} : Props) {
 
                                         <div className="space-y-2">
                                             <Label htmlFor="nisn" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
-                                                NISN
+                                                NISN *
                                             </Label>
                                             <Input
                                                 id="nisn"
@@ -353,7 +354,7 @@ export default function Edit({student, kelas} : Props) {
 
                                         <div className="space-y-2">
                                             <Label htmlFor="tempat_lahir" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
-                                                Tempat Lahir
+                                                Tempat Lahir *
                                             </Label>
                                             <Input
                                                 id="tempat_lahir"
@@ -366,7 +367,7 @@ export default function Edit({student, kelas} : Props) {
 
                                         <div className="space-y-2">
                                             <Label htmlFor="tanggal_lahir" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
-                                                Tanggal Lahir
+                                                Tanggal Lahir *
                                             </Label>
                                             <Input
                                                 id="tanggal_lahir"

@@ -62,12 +62,12 @@ export default function SchoolProfile() {
 
     // note: schoolProfile bisa juga disimpan di props atas
     const pageProps = usePage().props as unknown;
-    const { schoolProfile, flash } = pageProps as PageProps;
+    const { schoolProfile, flash, errors } = pageProps as PageProps;
 
     // Use updated data from flash if available, otherwise use the regular schoolProfile
     const currentSchoolProfile = flash.schoolProfile || schoolProfile;
 
-    const {data, setData, post, processing, errors } = useForm({
+    const {data, setData, processing } = useForm({
         logo: null as File | null,
         nama_sekolah: currentSchoolProfile?.nama_sekolah ?? '',
         npsn: currentSchoolProfile?.npsn ?? '',
@@ -87,17 +87,17 @@ export default function SchoolProfile() {
         // Create FormData for file upload
         const formData = new FormData();
 
-        // Add all form fields with fallbacks
-        formData.append('nama_sekolah', data.nama_sekolah || '');
-        formData.append('npsn', data.npsn || '');
-        formData.append('email', data.email || '');
-        formData.append('nama_kepala_sekolah', data.nama_kepala_sekolah || '');
-        formData.append('alamat_sekolah', data.alamat_sekolah || '');
-        formData.append('desa', data.desa || '');
-        formData.append('kecamatan', data.kecamatan || '');
-        formData.append('kabupaten', data.kabupaten || '');
-        formData.append('provinsi', data.provinsi || '');
-        formData.append('tahun_ajaran', data.tahun_ajaran || '');
+        // Add all form fields
+        formData.append('nama_sekolah', data.nama_sekolah);
+        formData.append('npsn', data.npsn);
+        formData.append('email', data.email);
+        formData.append('nama_kepala_sekolah', data.nama_kepala_sekolah);
+        formData.append('alamat_sekolah', data.alamat_sekolah);
+        formData.append('desa', data.desa);
+        formData.append('kecamatan', data.kecamatan);
+        formData.append('kabupaten', data.kabupaten);
+        formData.append('provinsi', data.provinsi);
+        formData.append('tahun_ajaran', data.tahun_ajaran);
 
         // Add file if exists
         if (data.logo instanceof File) {
@@ -105,6 +105,7 @@ export default function SchoolProfile() {
         }
 
         router.post(route('school-profile.store-or-update'), formData);
+        // window.location.reload();
     }
 
     useEffect(() => {
