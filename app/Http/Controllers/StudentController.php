@@ -158,16 +158,67 @@ class StudentController extends Controller
         }
     }
 
-    public function downloadFormat()
+    public function downloadFormat(Request $request)
     {
         try {
-            $filename = 'format_import_siswa'.'.xlsx';
+            // Get selected class from query parameter or session
+            $selectedKelas = $request->query('id_kelas') ?? session('selected_kelas');
+
+            // Get class info for filename and data
+            $kelasInfo = null;
+            if ($selectedKelas) {
+                $kelasInfo = ClassRoom::find($selectedKelas);
+            }
+
+            // Create dynamic filename based on class
+            if ($kelasInfo) {
+                $filename = 'format_import_siswa_kelas_' . $kelasInfo->nama_kelas . '-' . $kelasInfo->sub_kelas . '.xlsx';
+            } else {
+                $filename = 'format_import_siswa'.'.xlsx';
+            }
 
             // Create inline export class to avoid namespace issues
-            $export = new class implements FromArray, WithHeadings, WithTitle {
+            $export = new class($selectedKelas) implements FromArray, WithHeadings, WithTitle {
+                private $selectedKelas;
+
+                public function __construct($selectedKelas)
+                {
+                    $this->selectedKelas = $selectedKelas;
+                }
+
                 public function array(): array
                 {
-                    return [];
+                    // Return sample data with selected class ID pre-filled
+                    $sampleData = [];
+
+                    // Add 5 sample rows with the selected class ID
+                    for ($i = 1; $i <= 5; $i++) {
+                        $sampleData[] = [
+                            'nama_siswa' => '',
+                            'id_kelas' => $this->selectedKelas ?? '',
+                            'nisn' => '',
+                            'tempat_lahir' => '',
+                            'tanggal_lahir' => '',
+                            'panggilan' => '',
+                            'jenis_kelamin' => '',
+                            'tinggi' => '',
+                            'berat' => '',
+                            'agama' => '',
+                            'anak_ke' => '',
+                            'nama_ayah' => '',
+                            'nama_ibu' => '',
+                            'no_hp' => '',
+                            'pekerjaan_ayah' => '',
+                            'pekerjaan_ibu' => '',
+                            'alamat' => '',
+                            'desa' => '',
+                            'kecamatan' => '',
+                            'kabupaten' => '',
+                            'provinsi' => '',
+                        ];
+                    }
+
+                    return $sampleData;
                 }
 
                 public function headings(): array

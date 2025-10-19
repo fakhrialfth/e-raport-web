@@ -18,7 +18,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectTrigger, SelectValue, SelectLabel, SelectItem } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { router } from '@inertiajs/react';
 
@@ -75,8 +75,7 @@ export default function Index({students, kelas, selected_kelas}: PageProps) {
     const pageProps = usePage().props as unknown;
     const { flash, errors } = pageProps as PageProps;
 
-    console.log("students", students);
-
+    const fileInputRef = useRef<HTMLInputElement>(null);
     const { data, setData, post, processing, delete: destroy } = useForm<{ file: File | null }>({
         file: null,
     });
@@ -123,6 +122,11 @@ export default function Index({students, kelas, selected_kelas}: PageProps) {
         // If all validations pass, proceed with import
         post(route("students.import"));
         setData('file', null);
+
+         // Clear the file input visually
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
     };
 
     const handleDelete = (id: number, name: string) => {
@@ -203,6 +207,7 @@ export default function Index({students, kelas, selected_kelas}: PageProps) {
                                         id="students-file"
                                         type="file"
                                         accept='.xlsx,.xls,.csv'
+                                        ref={fileInputRef}
                                         onChange={(e) =>
                                             setData("file", e.target.files ? e.target.files[0] : null)
                                         }
@@ -268,13 +273,17 @@ export default function Index({students, kelas, selected_kelas}: PageProps) {
                                 variant="outline"
                                 className="bg-green-600 hover:bg-green-500 text-white hover:text-white h-11 px-6 font-semibold flex items-center gap-2"
                                 onClick={() => {
+                                    const url = selected_kelas
+                                        ? route('students.download-format', { id_kelas: selected_kelas })
+                                        : route('students.download-format');
                                     const link = document.createElement('a');
-                                    link.href = route('students.download-format');
+                                    link.href = url;
                                     link.download = '';
                                     document.body.appendChild(link);
                                     link.click();
                                     document.body.removeChild(link);
                                 }}
+                                disabled={!selected_kelas}
                             >
                                 <Download className="w-4 h-4" />
                                 Download Format

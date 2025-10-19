@@ -111,7 +111,22 @@ class CapaianPembelajaranController extends Controller
         $request->validate([
             'semester_id' => 'required|exists:semesters,id',
             'kelas_id' => 'nullable|exists:class_rooms,id',
-            'nama_capaian' => 'required|string|max:1000',
+            'nama_capaian' => [
+                'required',
+                'string',
+                'max:1000',
+                // Unique per semester and kelas combination
+                function ($attribute, $value, $fail) use ($request) {
+                    $existingCapaian = CapaianPembelajaran::where('nama_capaian', $value)
+                        ->where('semester_id', $request->semester_id)
+                        ->where('kelas_id', $request->kelas_id)
+                        ->first();
+
+                    if ($existingCapaian) {
+                        $fail('Nama capaian pembelajaran sudah ada untuk semester dan kelas ini.');
+                    }
+                }
+            ],
             'sub_capaian' => 'nullable|array|max:100',
             'sub_capaian.*' => 'nullable|string|max:1000'
         ], [
@@ -228,16 +243,70 @@ class CapaianPembelajaranController extends Controller
         }
     }
 
-    public function downloadFormat()
+    public function downloadFormat(Request $request)
     {
         try {
-            $filename = 'format_import_capaian_pembelajaran'.'.xlsx';
+            // Get selected semester and class from query parameters
+            $selectedSemester = $request->query('semester_id');
+            $selectedKelas = $request->query('kelas_id');
+
+            // Get info for filename
+            $semesterInfo = null;
+            $kelasInfo = null;
+
+            if ($selectedSemester) {
+                $semesterInfo = Semester::find($selectedSemester);
+            }
+
+            if ($selectedKelas) {
+                $kelasInfo = ClassRoom::find($selectedKelas);
+            }
+
+            // Create dynamic filename based on semester and class
+            if ($semesterInfo && $kelasInfo) {
+                $filename = 'format_import_capaian_pembelajaran_' . $semesterInfo->nama_semester . '_kelas_' . $kelasInfo->nama_kelas . '-' . $kelasInfo->sub_kelas . '.xlsx';
+            } elseif ($semesterInfo) {
+                $filename = 'format_import_capaian_pembelajaran_' . $semesterInfo->nama_semester . '.xlsx';
+            } else {
+                $filename = 'format_import_capaian_pembelajaran.xlsx';
+            }
 
             // Create inline export class to avoid namespace issues
-            $export = new class implements FromArray, WithHeadings, WithTitle {
+            $export = new class($selectedSemester, $selectedKelas) implements FromArray, WithHeadings, WithTitle {
+                private $selectedSemester;
+                private $selectedKelas;
+
+                public function __construct($selectedSemester, $selectedKelas)
+                {
+                    $this->selectedSemester = $selectedSemester;
+                    $this->selectedKelas = $selectedKelas;
+                }
+
                 public function array(): array
                 {
-                    return [];
+                    // Return sample data with selected semester and class IDs pre-filled
+                    $sampleData = [];
+
+                    // Add 5 sample rows with the selected IDs
+                    for ($i = 1; $i <= 1; $i++) {
+                        $sampleData[] = [
+                            'nama_capaian' => '',
+                            'semester_id' => $this->selectedSemester ?? '',
+                            'kelas_id' => $this->selectedKelas ?? '',
+                            'sub_capaian_1' => '',
+                            'sub_capaian_2' => '',
+                            'sub_capaian_3' => '',
+                            'sub_capaian_4' => '',
+                            'sub_capaian_5' => '',
+                            'sub_capaian_6' => '',
+                            'sub_capaian_7' => '',
+                            'sub_capaian_8' => '',
+                            'sub_capaian_9' => '',
+                            'sub_capaian_10' => ''
+                        ];
+                    }
+
+                    return $sampleData;
                 }
 
                 public function headings(): array
@@ -326,7 +395,23 @@ class CapaianPembelajaranController extends Controller
         $request->validate([
             'semester_id' => 'required|exists:semesters,id',
             'kelas_id' => 'nullable|exists:class_rooms,id',
-            'nama_capaian' => 'required|string|max:1000',
+            'nama_capaian' => [
+                'required',
+                'string',
+                'max:1000',
+                // Unique per semester and kelas combination (exclude current record)
+                function ($attribute, $value, $fail) use ($request, $capaianPembelajaran) {
+                    $existingCapaian = CapaianPembelajaran::where('nama_capaian', $value)
+                        ->where('semester_id', $request->semester_id)
+                        ->where('kelas_id', $request->kelas_id)
+                        ->where('id', '!=', $capaianPembelajaran->id)
+                        ->first();
+
+                    if ($existingCapaian) {
+                        $fail('Nama capaian pembelajaran sudah ada untuk semester dan kelas ini.');
+                    }
+                }
+            ],
             'sub_capaian' => 'nullable|array|max:100',
             'sub_capaian.*' => 'nullable|string|max:1000'
         ], [
