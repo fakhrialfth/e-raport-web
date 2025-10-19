@@ -352,7 +352,7 @@ export default function AttendanceIndex({ students, kehadirans, kelas_id, semest
                                             <TableHead className='text-white font-bold border-r border-white/20 w-40 text-center'>
                                                 Tanpa Keterangan
                                             </TableHead>
-                                            <TableHead className='text-white font-bold text-center w-32'>Aksi</TableHead>
+                                            {/* <TableHead className='text-white font-bold text-center w-32'>Aksi</TableHead> */}
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
@@ -414,7 +414,7 @@ export default function AttendanceIndex({ students, kehadirans, kelas_id, semest
                                                     </TableCell>
 
                                                     {/* Action Column */}
-                                                    <TableCell className="text-center w-32">
+                                                    {/* <TableCell className="text-center w-32">
                                                         <Button
                                                             onClick={() => handleSaveIndividual(student.id)}
                                                             size="sm"
@@ -422,14 +422,14 @@ export default function AttendanceIndex({ students, kehadirans, kelas_id, semest
                                                         >
                                                             Simpan
                                                         </Button>
-                                                    </TableCell>
+                                                    </TableCell> */}
                                                 </TableRow>
                                             );
                                         })}
                                         {/* Empty States */}
                                             {!selectedSemester || !selectedKelas ? (
                                                 <TableRow>
-                                                    <TableCell colSpan={6} className="text-center py-16">
+                                                    <TableCell colSpan={5} className="text-center py-16">
                                                         <div className="flex flex-col items-center space-y-4">
                                                             <div className="w-16 h-16 bg-[#e6e9f5] rounded-full flex items-center justify-center">
                                                                 <Calendar className="w-8 h-8 text-[#4f5bd5]" />
@@ -447,7 +447,7 @@ export default function AttendanceIndex({ students, kehadirans, kelas_id, semest
                                                 </TableRow>
                                             ) : students.length === 0 ? (
                                                 <TableRow>
-                                                    <TableCell colSpan={6} className="text-center py-16">
+                                                    <TableCell colSpan={5} className="text-center py-16">
                                                         <div className="flex flex-col items-center space-y-4">
                                                             <div className="w-16 h-16 bg-[#e6e9f5] rounded-full flex items-center justify-center">
                                                                 <Calendar className="w-8 h-8 text-[#4f5bd5]" />
