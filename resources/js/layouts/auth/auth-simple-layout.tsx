@@ -58,7 +58,7 @@ export default function AuthSimpleLayout({ children, title, description }: Props
                         </div>
                         <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4 text-center">
                             <FileText className="w-8 h-8 mx-auto mb-2" />
-                            <p className="text-sm">Cetak Raport</p>
+                            <p className="text-sm">Cetak Rapor</p>
                         </div>
                         
                     </div>

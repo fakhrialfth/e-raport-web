@@ -58,7 +58,7 @@ const allNavItems: NavItem[] = [
         roles: ['admin', 'guru'], // Both roles can access
     },
     {
-        title: 'Cetak Raport',
+        title: 'Cetak Rapor',
         href: '/raport',
         icon: FileText,
         roles: ['admin', 'guru'], // Both roles can access
