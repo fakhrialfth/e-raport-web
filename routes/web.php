@@ -85,6 +85,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // input nilai management
         Route::prefix('nilai-siswa')->group(function () {
             Route::get('/', [NilaiSiswaController::class, 'index'])->name('nilai.index');
+            Route::get('/input', [NilaiSiswaController::class, 'input'])->name('nilai.input');
             Route::post('/store', [NilaiSiswaController::class, 'storeOrUpdate'])->name('nilai.store');
             Route::post('/bulk-store', [NilaiSiswaController::class, 'bulkStore'])->name('nilai.bulk-store');
             Route::delete('/{id}', [NilaiSiswaController::class, 'destroy'])->name('nilai.destroy');
@@ -111,6 +112,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::prefix('raport')->group(function () {
             Route::get('/', [RaportController::class, 'index'])->name('raport.index');
             Route::get('/{student_id}/download', [RaportController::class, 'download'])->name('raport.download');
+            // Route::get('/{student_id}/download-doc', [RaportController::class, 'downloadDoc'])->name('raport.download-doc');
             Route::get('/{student_id}/preview', [RaportController::class, 'previewPdf'])->name('raport.preview');
             Route::get('/download-all', [RaportController::class, 'downloadAll'])->name('raport.download-all');
         });

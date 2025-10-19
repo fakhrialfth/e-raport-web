@@ -15,6 +15,101 @@ use Inertia\Inertia;
 class NilaiSiswaController extends Controller
 {
     /**
+     * Tampilkan halaman input nilai per siswa dan capaian.
+     */
+    public function input(Request $request)
+    {
+        $user = auth()->user();
+        $studentId = $request->get('student_id');
+        $semesterId = $request->get('semester_id');
+        $kelasId = $request->get('kelas_id');
+
+        // Validate required parameters
+        if (!$studentId || !$semesterId || !$kelasId) {
+            abort(400, 'Parameter tidak lengkap');
+        }
+
+        // Validate if user has access to requested class
+        if ($kelasId && !$user->isAdmin()) {
+            $kelas = ClassRoom::where('id', $kelasId)
+                ->when(!$user->isAdmin(), function ($query) use ($user) {
+                    return $query->where('wali_kelas_id', $user->teacher->id);
+                })
+                ->first();
+
+            if (!$kelas) {
+                abort(403, 'Unauthorized action.');
+            }
+        }
+
+        // Get student information
+        $student = Student::find($studentId);
+        if (!$student) {
+            abort(404, 'Siswa tidak ditemukan');
+        }
+
+        // Get all capaian pembelajaran for this kelas and semester
+        $capaians = CapaianPembelajaran::where('kelas_id', $kelasId)
+            ->where('semester_id', $semesterId)
+            ->with(['sub_capaian_pembelajaran' => function ($query) {
+                $query->orderBy('nama_sub_capaian', 'asc');
+            }])
+            ->orderBy('id', 'asc')
+            ->get();
+
+        if ($capaians->isEmpty()) {
+            abort(404, 'Capaian pembelajaran tidak ditemukan untuk kelas dan semester ini');
+        }
+
+        // Get semester information
+        $semester = Semester::find($semesterId);
+        if (!$semester) {
+            abort(404, 'Semester tidak ditemukan');
+        }
+
+        // Get kelas information
+        $kelas = ClassRoom::find($kelasId);
+        if (!$kelas) {
+            abort(404, 'Kelas tidak ditemukan');
+        }
+
+        // Get all sub_capaian_ids for this kelas and semester
+        $allSubCapaianIds = $capaians->flatMap(function ($capaian) {
+            return $capaian->sub_capaian_pembelajaran->pluck('id');
+        });
+
+        // Get existing nilai for this student and all capaians
+        $nilaiSiswa = NilaiSiswa::where('student_id', $studentId)
+            ->where('semester_id', $semesterId)
+            ->where('kelas_id', $kelasId)
+            ->whereIn('sub_capaian_id', $allSubCapaianIds)
+            ->get();
+
+        // Get existing photos for this student and all capaians
+        $fotoKegiatan = FotoKegiatanSiswa::where('siswa_id', $studentId)
+            ->whereIn('nama_capaian_id', $capaians->pluck('id'))
+            ->get()
+            ->map(function ($foto) {
+                return [
+                    'id' => $foto->id,
+                    'siswa_id' => $foto->siswa_id,
+                    'nama_capaian_id' => $foto->nama_capaian_id,
+                    'path' => $foto->path,
+                    'foto_url' => $foto->fotoUrl,
+                ];
+            });
+
+        return Inertia::render('Nilai/Input', [
+            'student' => $student,
+            'capaians' => $capaians,
+            'semester' => $semester,
+            'kelas' => $kelas,
+            'nilai_siswa' => $nilaiSiswa,
+            'foto_kegiatan' => $fotoKegiatan,
+        ]);
+    }
+
+    /**
      * Tampilkan daftar nilai siswa per kelas dan semester.
      */
     public function index(Request $request)
@@ -51,8 +146,10 @@ class NilaiSiswaController extends Controller
 
         // Jika kelas dan semester sudah dipilih, ambil data nilai
         if ($kelasId && $semesterId) {
-            // Ambil semua siswa di kelas tersebut
-            $students = Student::where('id_kelas', $kelasId)->get();
+            // Ambil semua siswa di kelas tersebut diurutkan berdasarkan nama
+            $students = Student::where('id_kelas', $kelasId)
+                ->orderBy('nama_siswa', 'asc')
+                ->get();
 
             // Ambil capaian pembelajaran yang sesuai dengan kelas & semester
             $capaians = CapaianPembelajaran::where('kelas_id', $kelasId)
@@ -176,7 +273,22 @@ class NilaiSiswaController extends Controller
 
         // Check authorization for kelas access
         if ($request->get('kelas_id') && !$user->isAdmin()) {
-            if (!$user->teacher || !$user->teacher->classRooms->contains('id', $request->get('kelas_id'))) {
+            // Check if user is guru and has access to the class
+            if (!$user->isGuru() || !$user->teacher) {
+                abort(403, 'Unauthorized action.');
+            }
+
+            // Check if teacher is wali_kelas for this class
+            $hasAccess = ClassRoom::where('id', $request->get('kelas_id'))
+                ->where('wali_kelas_id', $user->teacher->id)
+                ->exists();
+
+            \Log::info('Teacher ID: ' . $user->teacher->id);
+            \Log::info('Requested kelas_id: ' . $request->get('kelas_id'));
+            \Log::info('Has access: ' . ($hasAccess ? 'Yes' : 'No'));
+
+            if (!$hasAccess) {
+                \Log::warning('Teacher ' . $user->teacher->id . ' tried to access kelas ' . $request->get('kelas_id') . ' but is not wali_kelas');
                 abort(403, 'Unauthorized action.');
             }
         }
@@ -184,9 +296,11 @@ class NilaiSiswaController extends Controller
         try {
             // Debug log
             \Log::info('Bulk store called with method: ' . $request->method());
+            \Log::info('Bulk store called with user: ' . ($user ? $user->email : 'No user'));
             \Log::info('Bulk store called with raw request data: ' . json_encode($request->all()));
             \Log::info('Request headers: ' . json_encode($request->headers->all()));
             \Log::info('CSRF token present: ' . ($request->header('X-CSRF-TOKEN') ? 'Yes' : 'No'));
+            \Log::info('Session ID: ' . session()->getId());
 
             $validated = $request->validate([
                 'semester_id' => 'required|exists:semesters,id',
@@ -253,15 +367,24 @@ class NilaiSiswaController extends Controller
             return response()->json([
                 'message' => 'Nilai siswa berhasil disimpan.',
                 'data' => $results,
+                'session_id' => session()->getId(),
             ]);
 
         } catch (\Exception $e) {
             \Log::error('Bulk store error: ' . $e->getMessage());
             \Log::error('Request data: ' . json_encode($request->all()));
+            \Log::error('Session ID: ' . session()->getId());
+            \Log::error('CSRF Token: ' . ($request->header('X-CSRF-TOKEN') ?: 'None'));
 
             return response()->json([
                 'message' => 'Terjadi kesalahan saat menyimpan nilai: ' . $e->getMessage(),
                 'error' => $e->getMessage(),
+                'session_id' => session()->getId(),
+                'debug_info' => [
+                    'csrf_token_present' => $request->header('X-CSRF-TOKEN') ? true : false,
+                    'session_id' => session()->getId(),
+                    'user_authenticated' => auth()->check(),
+                ]
             ], 500);
         }
     }
