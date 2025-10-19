@@ -64,11 +64,15 @@ interface PageProps {
     capaianPembelajaran: CapaianPembelajaran,
     semesters: Semester[],
     kelas: Kelas[],
+    selected_semester?: string,
+    selected_kelas?: string,
 }
 
-export default function Edit({ capaianPembelajaran, semesters, kelas }: PageProps) {
+export default function Edit({ capaianPembelajaran, semesters, kelas, selected_kelas, selected_semester }: PageProps) {
     const pageProps = usePage().props as unknown;
     const { flash } = pageProps as PageProps;
+    const currentSemester = selected_semester || capaianPembelajaran.semester_id || null;
+    const currentKelas = selected_kelas || capaianPembelajaran.kelas_id || null;
 
     // Initialize sub capaian from existing data or empty array
     const existingSubCapaian = capaianPembelajaran.sub_capaian_pembelajaran?.map(sub => sub.nama_sub_capaian) || [];
@@ -306,7 +310,7 @@ export default function Edit({ capaianPembelajaran, semesters, kelas }: PageProp
                                     </div>
 
                                     <div className="pt-6 flex justify-end gap-3">
-                                        <Link href={route("capaian-pembelajaran.index")}>
+                                        <Link href={route("capaian-pembelajaran.index", { semester_id: currentSemester, kelas_id: currentKelas })}>
                                             <Button
                                                 variant="outline"
                                                 className="px-6 py-3 border-[#e6e9f5] text-[#2d3a8c] hover:bg-[#e6e9f5] font-semibold"

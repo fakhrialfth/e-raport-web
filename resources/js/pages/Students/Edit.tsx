@@ -5,7 +5,7 @@ import { SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, Sel
 import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { Pencil, UserRound, GraduationCap, Calendar, MapPin, Phone, Users, Home, User } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -49,6 +49,7 @@ interface Props {
     student: Student,
     kelas: Kelas[],
     errors: Record<string, string>;
+    selected_kelas?: string;
 }
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -62,9 +63,10 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-export default function Edit({student, kelas, errors} : Props) {
+export default function Edit({student, kelas, errors, selected_kelas} : Props) {
     const [image, setImage] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const currentKelas = selected_kelas || student.id_kelas || null;
 
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
@@ -568,7 +570,7 @@ export default function Edit({student, kelas, errors} : Props) {
 
                                     <div className="pt-6 flex justify-end gap-3">
                                         <Link
-                                            href={route('students.index')}
+                                            href={route('students.index', { id_kelas: currentKelas })}
                                         >
                                             <Button
                                                 variant="outline"

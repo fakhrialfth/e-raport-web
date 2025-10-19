@@ -283,7 +283,7 @@ export default function Create({ semesters, kelas, selected_semester, selected_k
                                     </div>
 
                                     <div className="pt-6 flex justify-end gap-3">
-                                        <Link href={route("capaian-pembelajaran.index")}>
+                                        <Link href={route("capaian-pembelajaran.index", { semester_id: data.semester_id, kelas_id: data.kelas_id })}>
                                             <Button
                                                 variant="outline"
                                                 className="px-6 py-3 border-[#e6e9f5] text-[#2d3a8c] hover:bg-[#e6e9f5] font-semibold"

@@ -298,11 +298,15 @@ class StudentController extends Controller
             }
         }
 
+        // Get selected_kelas from session or use student's current class
+        $selected_kelas = session('selected_kelas') ?? $student->id_kelas;
+
         // Add foto_url to student data for frontend
         $student->foto_url = $student->fotoUrl;
         return Inertia::render('Students/Edit', [
             'student' => $student,
             'kelas'  => $classRoom,
+            'selected_kelas' => $selected_kelas,
         ]);
     }
     public function update(Request $request, Student $student){
