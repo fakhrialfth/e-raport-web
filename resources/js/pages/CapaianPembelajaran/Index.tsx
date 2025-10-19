@@ -205,14 +205,6 @@ export default function Index({ capaianPembelajaran, semesters, kelas, selected_
                             {/* Import Form */}
                             <form onSubmit={handleImportSubmit} className='flex items-center gap-2 flex-1 lg:flex-initial lg:min-w-0'>
                                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 w-full lg:w-auto flex-1">
-                                    <Button
-                                        type="submit"
-                                        disabled={processing || !data.file}
-                                        className="h-10 px-4 bg-[#2d3a8c] hover:bg-[#4f5bd5] font-semibold flex items-center gap-2 w-full sm:w-auto text-sm whitespace-nowrap"
-                                    >
-                                        <Upload className="w-4 h-4" />
-                                        {processing ? 'Mengimport...' : 'Import Excel'}
-                                    </Button>
                                     <Input
                                         id="import-file"
                                         type="file"
@@ -224,7 +216,14 @@ export default function Index({ capaianPembelajaran, semesters, kelas, selected_
                                         className="h-10 border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] w-full sm:w-64 flex-1"
                                         placeholder="Pilih file Excel..."
                                     />
-                                    
+                                     <Button
+                                        type="submit"
+                                        disabled={processing || !data.file}
+                                        className="h-10 px-4 bg-[#2d3a8c] hover:bg-[#4f5bd5] font-semibold flex items-center gap-2 w-full sm:w-auto text-sm whitespace-nowrap"
+                                    >
+                                        <Upload className="w-4 h-4" />
+                                        {processing ? 'Mengimport...' : 'Import Excel'}
+                                    </Button>
                                 </div>
                             </form> 
 

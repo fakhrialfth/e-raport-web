@@ -13,6 +13,7 @@ class StudentsImport implements ToModel, WithHeadingRow
     protected $importErrors = [];
     protected $warnings = [];
     protected $currentRow = 0;
+    protected $importedCount = 0;
 
     /**
     * @param array $row
@@ -21,7 +22,8 @@ class StudentsImport implements ToModel, WithHeadingRow
     */
     public function model(array $row)
     {
-        
+        $this->currentRow++;
+
         // Validasi required fields
         $requiredFields = ['nama_siswa', 'id_kelas', 'nisn', 'tempat_lahir', 'tanggal_lahir'];
         $missingFields = [];
@@ -33,7 +35,7 @@ class StudentsImport implements ToModel, WithHeadingRow
         }
 
         if (!empty($missingFields)) {
-            $this->warnings[] = "Baris " . ($this->currentRow + 1) . ": Field berikut wajib diisi: " . implode(', ', $missingFields) . " (baris dilewati)";
+            $this->warnings[] = "Baris " . $this->currentRow . ": Field berikut wajib diisi: " . implode(', ', $missingFields) . " (baris dilewati)";
             return null; // Skip this row
         }
 
@@ -41,10 +43,13 @@ class StudentsImport implements ToModel, WithHeadingRow
         if (!empty($row['id_kelas'])) {
             $kelasExists = \DB::table('class_rooms')->where('id', $row['id_kelas'])->exists();
             if (!$kelasExists) {
-                $this->warnings[] = "Baris " . ($this->currentRow + 1) . ": ID kelas '{$row['id_kelas']}' tidak valid atau tidak ditemukan di database (baris dilewati)";
+                $this->warnings[] = "Baris " . $this->currentRow . ": ID kelas '{$row['id_kelas']}' tidak valid atau tidak ditemukan di database (baris dilewati)";
                 return null;
             }
         }
+
+        // If we get here, increment the successful import count
+        $this->importedCount++;
 
         return new Student([
             'nama_siswa'     => trim($row['nama_siswa']),
@@ -85,6 +90,38 @@ class StudentsImport implements ToModel, WithHeadingRow
     public function hasErrors(): bool
     {
         return !empty($this->importErrors);
+    }
+
+    /**
+     * Mendapatkan semua warning message
+     */
+    public function getImportWarnings(): array
+    {
+        return $this->warnings;
+    }
+
+    /**
+     * Cek apakah ada warning
+     */
+    public function hasWarnings(): bool
+    {
+        return !empty($this->warnings);
+    }
+
+    /**
+     * Mendapatkan jumlah data yang berhasil diimport
+     */
+    public function getImportedCount(): int
+    {
+        return $this->importedCount;
+    }
+
+    /**
+     * Mendapatkan total baris yang diproses
+     */
+    public function getTotalRows(): int
+    {
+        return $this->currentRow;
     }
 
     /**

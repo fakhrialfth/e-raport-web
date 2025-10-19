@@ -84,7 +84,7 @@ class StudentController extends Controller
             if (empty($dataArray) || empty($dataArray[0])) {
                 return redirect()->back()
                     ->withErrors(['import_errors' => ['File kosong atau tidak dapat dibaca']])
-                    ->with('error', 'File Excel tidak valid atau kosong.');
+                    ->with('error', 'Format Excel tidak sesuai, harap periksa kembali file Anda.');
             }
 
             // Flexible validation - check if file has any data
@@ -100,6 +100,10 @@ class StudentController extends Controller
             // If columns are valid, proceed with import
             Excel::import($import, $request->file('file'));
 
+            // Get import statistics
+            $importedCount = $import->getImportedCount();
+            $warnings = $import->getImportWarnings();
+
             // Check if there are validation errors
             if ($import->hasErrors()) {
                 $errors = $import->getImportErrors();
@@ -112,10 +116,23 @@ class StudentController extends Controller
                     ->with('error', 'Terjadi kesalahan saat import data. Silakan periksa kembali file Anda.');
             }
 
+            // Check if no data was imported successfully
+            if ($importedCount === 0) {
+                return redirect()->back()
+                    ->withErrors(['import_errors' => $warnings])
+                    ->with('error', 'Tidak ada data siswa yang berhasil diimport. Pastikan data yang Anda masukkan sesuai dan lengkap.');
+            }
+
             // Get the current selected class from query parameter or session
             $selectedKelas = $request->query('id_kelas') ?? session('selected_kelas');
 
-            return redirect()->route('students.index', ['id_kelas' => $selectedKelas])->with('message', 'Data siswa berhasil diimport!');
+            // Prepare success message with details
+            $message = "Berhasil mengimport {$importedCount} data siswa";
+            // if (!empty($warnings)) {
+            //     $message .= " (" . count($warnings) . " baris dilewati karena data tidak lengkap)";
+            // }
+
+            return redirect()->route('students.index', ['id_kelas' => $selectedKelas])->with('message', $message);
 
         } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {
             $errors = [];

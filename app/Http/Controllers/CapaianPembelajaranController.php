@@ -210,13 +210,13 @@ class CapaianPembelajaranController extends Controller
                 ])->with('message', $message);
             } else {
                 return redirect()->back()
-                    ->with('error', 'Format Excel tidak sesuai! Pastikan semua kolom wajib (nama_capaian, semester_id, kelas_id) terisi dengan benar.')
+                    ->with('error', 'Tidak ada capaian pembelajaran yang berhasil diimport. Pastikan data yang Anda masukkan sesuai dan lengkap.')
                     ->withInput();
             }
 
         } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {
             return redirect()->back()
-                ->with('error', 'Format Excel tidak sesuai! Pastikan semua kolom wajib (nama_capaian, semester_id, kelas_id) terisi dengan benar dan ada di file.')
+                ->with('error', 'Format Excel Tidak Sesuai, harap periksa kembali file Anda.')
                 ->withInput();
         } catch (\Illuminate\Database\QueryException $e) {
             // Log the actual error for debugging
