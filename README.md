@@ -11,6 +11,8 @@ This project is a CRUD (Create, Read, Update, Delete) application built using La
 - Composer
 - Node.js >= 14.x
 - npm or yarn
+- electron = 29.3.0
+- electron packger (npm install electron-packager --save-dev)
 
 ## Installation
 
@@ -38,7 +40,7 @@ This project is a CRUD (Create, Read, Update, Delete) application built using La
 
 5. Configure your database in the `.env` file and run seeders:
     ```bash
-    php artisan db:seed --class=SemesterSeeder
+    php artisan db:seed
     ```
 
 6. Install frontend dependencies:
