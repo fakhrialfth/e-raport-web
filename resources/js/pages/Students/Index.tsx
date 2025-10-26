@@ -4,7 +4,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/h
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { Megaphone, Upload, FileText, AlertTriangle, Info, Plus, GraduationCap, Users, Download } from 'lucide-react';
+import { Megaphone, Upload, FileText, AlertTriangle, Info, Plus, GraduationCap, Users, Download, Edit, Trash2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     Table,
@@ -364,6 +364,7 @@ export default function Index({students, kelas, selected_kelas}: PageProps) {
                                                         size="sm"
                                                         className="bg-[#2d3a8c] hover:bg-[#4f5bd5] font-medium"
                                                     >
+                                                        <Edit className="w-[15px] h-[15px]" />
                                                         Edit
                                                     </Button>
                                                 </Link>
@@ -374,6 +375,7 @@ export default function Index({students, kelas, selected_kelas}: PageProps) {
                                                     onClick={() => handleDelete(student.id, student.nama_siswa)}
                                                     className="bg-red-500 hover:bg-red-600 font-medium"
                                                 >
+                                                    <Trash2 className="w-3 h-3" />
                                                     Hapus
                                                 </Button>
                                             </div>
@@ -381,24 +383,24 @@ export default function Index({students, kelas, selected_kelas}: PageProps) {
                                     </TableRow>
                                 ))}
                                 {students.length === 0 && (
-                                        <TableRow>
-                                            <TableCell colSpan={9} className="text-center py-16">
-                                                <div className="flex flex-col items-center space-y-4">
-                                                    <div className="w-16 h-16 bg-[#e6e9f5] rounded-full flex items-center justify-center">
-                                                        <Users className="w-8 h-8 text-[#4f5bd5]" />
+                                    <TableRow>
+                                        <TableCell colSpan={9} className="text-center py-16">
+                                            <div className="flex flex-col items-center space-y-4">
+                                                <div className="w-16 h-16 bg-[#e6e9f5] rounded-full flex items-center justify-center">
+                                                    <Users className="w-8 h-8 text-[#4f5bd5]" />
+                                                </div>
+                                                <div>
+                                                    <div className="text-[#2d3a8c] font-semibold text-lg mb-1">
+                                                        Belum ada data siswa
                                                     </div>
-                                                    <div>
-                                                        <div className="text-[#2d3a8c] font-semibold text-lg mb-1">
-                                                            Belum ada data siswa
-                                                        </div>
-                                                        <div className="text-[#5a5a89] text-sm">
-                                                            Pilih kelas terlebih dahulu untuk melihat data atau import siswa baru
-                                                        </div>
+                                                    <div className="text-[#5a5a89] text-sm">
+                                                        Pilih kelas terlebih dahulu untuk melihat data atau import siswa baru
                                                     </div>
                                                 </div>
-                                            </TableCell>
-                                        </TableRow>
-                                    )}
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                )}
                             </TableBody>
                         </Table>
                     </div>
