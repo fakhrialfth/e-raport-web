@@ -485,11 +485,41 @@
 <div>
     <!-- Header Kops Surat -->
     <div class="header-kops">
-        <div class="judul-header">DINAS PENDIDIKAN KABUPATEN SUKABUMI</div>
-        <div class="judul-header-tk">{{ $school_profile->nama_sekolah ?? '' }}</div>
-        <div class="sub-judul">{{ $school_profile->alamat_sekolah ?? '' }} {{ $school_profile->desa ?? 'Bojong Asih' }} {{ $school_profile->kecamatan ?? 'Parakansalak' }}</div>
-        <div class="sub-judul">Kabupaten {{ $school_profile->kabupaten ?? 'Sukabumi' }} {{ $school_profile->provinsi ?? 'Jawa Barat' }}</div>
-        <div class="email">Email : {{ $school_profile->email ?? 'tkirsyadulathfal@gmail.com' }}</div>
+        <table style="width: 100%; border-collapse: collapse;">
+            <tr>
+                <!-- Logo Kiri -->
+                <td style="width: 15%; text-align: center; vertical-align: middle;">
+                    @if(file_exists(storage_path('app/public/photos/dinas-pendidikan-sukabumi.png')))
+                        @php
+                            $imageData = base64_encode(file_get_contents(storage_path('app/public/photos/dinas-pendidikan-sukabumi.png')));
+                            $src = 'data:image/png;base64,' . $imageData;
+                        @endphp
+                        <img src="{{ $src }}" alt="Logo Kiri" style="width: 80px; height: auto;">
+                    @endif
+                </td>
+
+                <!-- Tengah - Judul Header -->
+                <td style="width: 70%; text-align: center; vertical-align: middle;">
+                    <div class="judul-header">DINAS PENDIDIKAN KABUPATEN SUKABUMI</div>
+                    <div class="judul-header-tk">{{ $school_profile->nama_sekolah ?? '' }}</div>
+                    <div class="sub-judul">{{ $school_profile->alamat_sekolah ?? '' }} {{ $school_profile->desa ?? 'Bojong Asih' }} {{ $school_profile->kecamatan ?? 'Parakansalak' }}</div>
+                    <div class="sub-judul">Kabupaten {{ $school_profile->kabupaten ?? 'Sukabumi' }} {{ $school_profile->provinsi ?? 'Jawa Barat' }}</div>
+                    <div class="email">Email : {{ $school_profile->email ?? 'tkirsyadulathfal@gmail.com' }}</div>
+                </td>
+
+                <!-- Logo Kanan -->
+                <td style="width: 15%; text-align: center; vertical-align: middle;">
+                    @if(!empty($school_profile->logo) && file_exists(public_path('storage/' . $school_profile->logo)))
+                        @php
+                            $imageData = base64_encode(file_get_contents(public_path('storage/' . $school_profile->logo)));
+                            $imageType = pathinfo(public_path('storage/' . $school_profile->logo), PATHINFO_EXTENSION);
+                            $src = 'data:image/' . $imageType . ';base64,' . $imageData;
+                        @endphp
+                        <img src="{{ $src }}" alt="Logo Sekolah" style="width: 80px; height: auto;">
+                    @endif
+                </td>
+            </tr>
+        </table>
     </div>
 
     <!-- Pola Dekoratif Halaman 5 -->
@@ -606,11 +636,41 @@
              <!-- Header Kops Surat - hanya tampil dari index 1 ke atas -->
             @if($index > 0)
             <div class="header-kops">
-                <div class="judul-header">DINAS PENDIDIKAN KABUPATEN SUKABUMI</div>
-                <div class="judul-header-tk">{{ $school_profile->nama_sekolah ?? '' }}</div>
-                <div class="sub-judul">{{ $school_profile->alamat_sekolah ?? '' }} {{ $school_profile->desa ?? 'Bojong Asih' }} {{ $school_profile->kecamatan ?? 'Parakansalak' }}</div>
-                <div class="sub-judul">Kabupaten {{ $school_profile->kabupaten ?? 'Sukabumi' }} {{ $school_profile->provinsi ?? 'Jawa Barat' }}</div>
-                <div class="email">Email : {{ $school_profile->email ?? 'tkirsyadulathfal@gmail.com' }}</div>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                        <!-- Logo Kiri -->
+                        <td style="width: 15%; text-align: center; vertical-align: middle;">
+                            @if(file_exists(storage_path('app/public/photos/dinas-pendidikan-sukabumi.png')))
+                                @php
+                                    $imageData = base64_encode(file_get_contents(storage_path('app/public/photos/dinas-pendidikan-sukabumi.png')));
+                                    $src = 'data:image/png;base64,' . $imageData;
+                                @endphp
+                                <img src="{{ $src }}" alt="Logo Kiri" style="width: 80px; height: auto;">
+                            @endif
+                        </td>
+
+                        <!-- Tengah - Judul Header -->
+                        <td style="width: 70%; text-align: center; vertical-align: middle;">
+                            <div class="judul-header">DINAS PENDIDIKAN KABUPATEN SUKABUMI</div>
+                            <div class="judul-header-tk">{{ $school_profile->nama_sekolah ?? '' }}</div>
+                            <div class="sub-judul">{{ $school_profile->alamat_sekolah ?? '' }} {{ $school_profile->desa ?? 'Bojong Asih' }} {{ $school_profile->kecamatan ?? 'Parakansalak' }}</div>
+                            <div class="sub-judul">Kabupaten {{ $school_profile->kabupaten ?? 'Sukabumi' }} {{ $school_profile->provinsi ?? 'Jawa Barat' }}</div>
+                            <div class="email">Email : {{ $school_profile->email ?? 'tkirsyadulathfal@gmail.com' }}</div>
+                        </td>
+
+                        <!-- Logo Kanan -->
+                        <td style="width: 15%; text-align: center; vertical-align: middle;">
+                            @if(!empty($school_profile->logo) && file_exists(public_path('storage/' . $school_profile->logo)))
+                                @php
+                                    $imageData = base64_encode(file_get_contents(public_path('storage/' . $school_profile->logo)));
+                                    $imageType = pathinfo(public_path('storage/' . $school_profile->logo), PATHINFO_EXTENSION);
+                                    $src = 'data:image/' . $imageType . ';base64,' . $imageData;
+                                @endphp
+                                <img src="{{ $src }}" alt="Logo Sekolah" style="width: 80px; height: auto;">
+                            @endif
+                        </td>
+                    </tr>
+                </table>
             </div>
             @endif
             
@@ -925,11 +985,41 @@
 <div>
     <!-- Header Kops Surat -->
     <div class="header-kops">
-        <div class="judul-header">DINAS PENDIDIKAN KABUPATEN SUKABUMI</div>
-        <div class="judul-header-tk">{{ $school_profile->nama_sekolah ?? '' }}</div>
-        <div class="sub-judul">{{ $school_profile->alamat_sekolah ?? '' }} {{ $school_profile->desa ?? 'Bojong Asih' }} {{ $school_profile->kecamatan ?? 'Parakansalak' }}</div>
-        <div class="sub-judul">Kabupaten {{ $school_profile->kabupaten ?? 'Sukabumi' }} {{ $school_profile->provinsi ?? 'Jawa Barat' }}</div>
-        <div class="email">Email : {{ $school_profile->email ?? 'tkirsyadulathfal@gmail.com' }}</div>
+        <table style="width: 100%; border-collapse: collapse;">
+            <tr>
+                <!-- Logo Kiri -->
+                <td style="width: 15%; text-align: center; vertical-align: middle;">
+                    @if(file_exists(storage_path('app/public/photos/dinas-pendidikan-sukabumi.png')))
+                        @php
+                            $imageData = base64_encode(file_get_contents(storage_path('app/public/photos/dinas-pendidikan-sukabumi.png')));
+                            $src = 'data:image/png;base64,' . $imageData;
+                        @endphp
+                        <img src="{{ $src }}" alt="Logo Kiri" style="width: 80px; height: auto;">
+                    @endif
+                </td>
+
+                <!-- Tengah - Judul Header -->
+                <td style="width: 70%; text-align: center; vertical-align: middle;">
+                    <div class="judul-header">DINAS PENDIDIKAN KABUPATEN SUKABUMI</div>
+                    <div class="judul-header-tk">{{ $school_profile->nama_sekolah ?? '' }}</div>
+                    <div class="sub-judul">{{ $school_profile->alamat_sekolah ?? '' }} {{ $school_profile->desa ?? 'Bojong Asih' }} {{ $school_profile->kecamatan ?? 'Parakansalak' }}</div>
+                    <div class="sub-judul">Kabupaten {{ $school_profile->kabupaten ?? 'Sukabumi' }} {{ $school_profile->provinsi ?? 'Jawa Barat' }}</div>
+                    <div class="email">Email : {{ $school_profile->email ?? 'tkirsyadulathfal@gmail.com' }}</div>
+                </td>
+
+                <!-- Logo Kanan -->
+                <td style="width: 15%; text-align: center; vertical-align: middle;">
+                    @if(!empty($school_profile->logo) && file_exists(public_path('storage/' . $school_profile->logo)))
+                        @php
+                            $imageData = base64_encode(file_get_contents(public_path('storage/' . $school_profile->logo)));
+                            $imageType = pathinfo(public_path('storage/' . $school_profile->logo), PATHINFO_EXTENSION);
+                            $src = 'data:image/' . $imageType . ';base64,' . $imageData;
+                        @endphp
+                        <img src="{{ $src }}" alt="Logo Sekolah" style="width: 80px; height: auto;">
+                    @endif
+                </td>
+            </tr>
+        </table>
     </div>
 
     <!-- Pola Dekoratif Halaman 6 -->
