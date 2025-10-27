@@ -56,7 +56,7 @@ export default function Edit({teacher} : Props) {
         }
     };
 
-    const {data, setData, put, processing, errors} = useForm({
+    const {data, setData, processing, errors} = useForm({
         foto: null as File | null,
         nama_guru: teacher.nama_guru,
         nip: teacher.nip,
@@ -103,7 +103,7 @@ export default function Edit({teacher} : Props) {
         formData.append('_method', 'PUT');
 
         // Use router.post for FormData submission
-        put(route('teachers.update', teacher.id));
+        router.post(route('teachers.update', teacher.id), formData);
     }
 
     useEffect(() => {
