@@ -20,8 +20,8 @@ This project is TK e-Rapor platform makes it easier for teachers and schools to 
 
 1. Clone the repository:
     ```bash
-    git clone https://github.com/your-username/lara-react-crud.git
-    cd lara-react-crud
+    git clone https://github.com/fakhrialfth/e-raport
+    cd e-raport
     ```
 
 2. Install backend dependencies:
