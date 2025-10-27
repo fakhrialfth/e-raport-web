@@ -1,9 +1,9 @@
-# Lara-React-CRUD
+# e-raportk
 
-This project is a CRUD (Create, Read, Update, Delete) application built using Laravel for the backend and React for the frontend. Learn how to create this project from https://youtu.be/VdYfBzOFPUQ
+This project is TK e-Rapor platform makes it easier for teachers and schools to manage, complete, and share student report cards digitally. Practical, efficient, and integrated!
 
 ## Features
-- Create, read, update, and delete records.
+- Profile School, Manage Students, Input Learning Achievements, Export Rapor, etc.
 - Seamless integration between Laravel and React, Tailwind CSS, and Shadcn/ui.
 
 ## Requirements
@@ -11,6 +11,8 @@ This project is a CRUD (Create, Read, Update, Delete) application built using La
 - Composer
 - Node.js >= 14.x
 - npm or yarn
+
+## if build as desktop app
 - electron = 29.3.0
 - electron packger (npm install electron-packager --save-dev)
 
@@ -36,6 +38,7 @@ This project is a CRUD (Create, Read, Update, Delete) application built using La
 4. Configure your database in the `.env` file and run migrations:
     ```bash
     php artisan migrate
+    php artisan storage:links
     ```
 
 5. Configure your database in the `.env` file and run seeders:
@@ -55,8 +58,7 @@ This project is a CRUD (Create, Read, Update, Delete) application built using La
 
 ## Usage
 - Access the application at `http://localhost:8000`.
-- Use the interface to perform CRUD operations.
-
+- Server running on `http://127.0.0.1:8000`.
 ## Contributing
 Contributions are welcome! Please fork the repository and submit a pull request.
 
