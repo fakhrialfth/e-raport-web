@@ -277,7 +277,7 @@ export default function SchoolProfile() {
                                                 className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
                                                 value={data.alamat_sekolah}
                                                 onChange={(e) => setData('alamat_sekolah', e.target.value)}
-                                                placeholder="Jl. Contoh No. 123"
+                                                placeholder="Masukan alamat"
                                             />
                                         </div>
 
