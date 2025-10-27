@@ -23,6 +23,9 @@ Route::get('/', function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     // dashboard
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/csrf-token', function () {
+      return response()->json(['token' => csrf_token()]);
+    });
 
     // user management (admin only)
     Route::middleware('admin')->prefix('user-management')->name('user-management.')->group(function () {
@@ -115,6 +118,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
             // Route::get('/{student_id}/download-doc', [RaportController::class, 'downloadDoc'])->name('raport.download-doc');
             Route::get('/{student_id}/preview', [RaportController::class, 'previewPdf'])->name('raport.preview');
             Route::get('/download-all', [RaportController::class, 'downloadAll'])->name('raport.download-all');
+        });
+
+        // crf token refresh
+        Route::get('/csrf-token', function () {
+            return response()->json(['token' => csrf_token()]);
         });
     });
 
