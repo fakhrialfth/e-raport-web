@@ -29,6 +29,62 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
+// Utility function untuk mendapatkan CSRF token yang lebih robust
+const getCSRFToken = async (): Promise<string> => {
+    // 1. Coba dari meta tag terlebih dahulu
+    let csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+
+    // 2. Jika meta tag kosong, refresh token dari server
+    if (!csrfToken || csrfToken.trim() === '') {
+        try {
+            // Panggil endpoint CSRF refresh
+            const response = await fetch('/csrf-token', {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json',
+                    'Cache-Control': 'no-cache',
+                },
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                csrfToken = data.token;
+
+                // Update meta tag dengan token baru
+                const metaTag = document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement;
+                if (metaTag && csrfToken) {
+                    metaTag.setAttribute('content', csrfToken);
+                }
+            }
+        } catch (error) {
+            console.error('Failed to refresh CSRF token:', error);
+        }
+    }
+
+    // 3. Coba dari window object (fallback)
+    if (!csrfToken && (window as any).Laravel?.csrfToken) {
+        csrfToken = (window as any).Laravel.csrfToken;
+    }
+
+    // 4. Coba dari cookie XSRF-TOKEN (fallback)
+    if (!csrfToken) {
+        const cookies = document.cookie.split(';');
+        for (const cookie of cookies) {
+            const [name, value] = cookie.trim().split('=');
+            if (name === 'XSRF-TOKEN') {
+                csrfToken = decodeURIComponent(value);
+                break;
+            }
+        }
+    }
+
+    if (!csrfToken) {
+        throw new Error('CSRF token not found. Please refresh the page.');
+    }
+
+    return csrfToken;
+};
+
 interface SubCapaian {
     id: number;
     nama_sub_capaian: string;
@@ -227,10 +283,11 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
 
     const handleDeleteExistingPhoto = async (photoId: number, studentId: number, capaianId: number) => {
         try {
+            const csrfToken = await getCSRFToken();
             const response = await fetch(`/foto-kegiatan-siswa/${photoId}`, {
                 method: 'DELETE',
                 headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                    'X-CSRF-TOKEN': csrfToken,
                     'Accept': 'application/json',
                 }
             });
@@ -273,10 +330,11 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
             formData.append('siswa_id', studentId.toString());
             formData.append('nama_capaian_id', capaianId.toString());
 
-            const response = await fetch('/foto-kegiatan-siswa/upload', {
+            const csrfToken = await getCSRFToken();
+      const response = await fetch('/foto-kegiatan-siswa/upload', {
                 method: 'POST',
                 headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                    'X-CSRF-TOKEN': csrfToken,
                     'Accept': 'application/json',
                 },
                 body: formData
@@ -320,29 +378,8 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
         setSaving(true);
 
         try {
-            // Coba dapatkan CSRF token dari meta tag
-            let csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-
-            // Jika tidak ada, coba dari window.Laravel
-            if (!csrfToken && (window as any).Laravel?.csrfToken) {
-                csrfToken = (window as any).Laravel.csrfToken;
-            }
-
-            // Jika masih tidak ada, coba dari cookie
-            if (!csrfToken) {
-                const cookies = document.cookie.split(';');
-                for (const cookie of cookies) {
-                    const [name, value] = cookie.trim().split('=');
-                    if (name === 'XSRF-TOKEN') {
-                        csrfToken = decodeURIComponent(value);
-                        break;
-                    }
-                }
-            }
-
-            if (!csrfToken) {
-                throw new Error('CSRF token not found. Please refresh the page.');
-            }
+            // Dapatkan CSRF token dengan function yang lebih robust
+            const csrfToken = await getCSRFToken();
 
             const nilaiData: Array<{
                 student_id: number;
@@ -378,6 +415,22 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
             if (!response.ok) {
                 // Handle error responses
                 const contentType = response.headers.get('content-type');
+
+                // Special handling for CSRF token mismatch
+                if (response.status === 419 || response.status === 403) {
+                    const errorText = await response.text();
+                    if (errorText.includes('CSRF token mismatch') || errorText.includes('page expired')) {
+                        toast.error('Session telah expired. Mohon refresh halaman dan coba lagi.', {
+                            duration: 5000,
+                            action: {
+                                label: 'Refresh',
+                                onClick: () => window.location.reload()
+                            }
+                        });
+                        return;
+                    }
+                }
+
                 if (contentType && contentType.includes('application/json')) {
                     result = await response.json();
                     const errorMessage = result.message || result.error || `HTTP ${response.status}: ${response.statusText}`;
@@ -416,27 +469,8 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
         setSavingCatatan(true);
 
         try {
-            // Get CSRF token
-            let csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-
-            if (!csrfToken && (window as any).Laravel?.csrfToken) {
-                csrfToken = (window as any).Laravel.csrfToken;
-            }
-
-            if (!csrfToken) {
-                const cookies = document.cookie.split(';');
-                for (const cookie of cookies) {
-                    const [name, value] = cookie.trim().split('=');
-                    if (name === 'XSRF-TOKEN') {
-                        csrfToken = decodeURIComponent(value);
-                        break;
-                    }
-                }
-            }
-
-            if (!csrfToken) {
-                throw new Error('CSRF token not found. Please refresh the page.');
-            }
+            // Dapatkan CSRF token dengan function yang lebih robust
+            const csrfToken = await getCSRFToken();
 
             const response = await fetch('/catatan-siswa/store-or-update', {
                 method: 'POST',
@@ -453,13 +487,30 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
                 })
             });
 
-            const result = await response.json();
-
-            if (response.ok && result.success) {
-                toast.success(result.message);
-            } else {
-                toast.error(result.message || 'Gagal menyimpan catatan');
+            if (!response.ok) {
+            // Special handling for CSRF token mismatch
+            if (response.status === 419 || response.status === 403) {
+                const errorText = await response.text();
+                if (errorText.includes('CSRF token mismatch') || errorText.includes('page expired')) {
+                    toast.error('Session telah expired. Mohon refresh halaman dan coba lagi.', {
+                        duration: 5000,
+                        action: {
+                            label: 'Refresh',
+                            onClick: () => window.location.reload()
+                        }
+                    });
+                    return;
+                }
             }
+        }
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+            toast.success(result.message);
+        } else {
+            toast.error(result.message || 'Gagal menyimpan catatan');
+        }
         } catch (error) {
             const errorMessage = error instanceof Error ? error.message : 'Terjadi kesalahan saat menyimpan catatan';
             toast.error(errorMessage);
