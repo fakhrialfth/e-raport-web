@@ -490,13 +490,13 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
                         <Table className='table-fixed w-full'>
                             <TableHeader className="bg-gradient-to-r from-[#2d3a8c] to-[#4f5bd5]">
                                 <TableRow className="hover:bg-transparent">
-                                    <TableHead className='text-white font-bold border-r border-white/20 items-center gap-2 w-1/3'>
+                                    <TableHead className='text-white font-bold border-r border-white/20 items-center gap-2 w-70'>
                                         Sudah Tercapai
                                     </TableHead>
-                                    <TableHead className='text-white font-bold border-r border-white/20 items-center gap-2 whitespace-normal w-1/3'>
+                                    <TableHead className='text-white font-bold border-r border-white/20 items-center gap-2 whitespace-normal w-70'>
                                         Perlu ditingkatkan Guru
                                     </TableHead>
-                                    <TableHead className='text-white font-bold border-r border-white/20 items-center gap-2 whitespace-normal w-1/3'>
+                                    <TableHead className='text-white font-bold border-r border-white/20 items-center gap-2 whitespace-normal w-70'>
                                         Perlu ditingkatkan Orang Tua
                                     </TableHead>
                                     <TableHead className='text-white font-bold gap-2 w-40 text-center'>
@@ -532,7 +532,7 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
                                             <TableRow>
                                                 {/* Show kolom capaian sudah tercapai with checkboxes */}
                                                 <TableCell className="border-r border-[#e6e9f5] align-top">
-                                                    <div className="space-y-2 max-h-[500px] overflow-y-auto pr-2">
+                                                    <div className="space-y-2 pr-2">
                                                         {selectedCapaianData.sub_capaian_pembelajaran.map((sub) => {
                                                             const currentStatus = nilai_siswa.find(n => n.sub_capaian_id === sub.id)?.status_capaian;
                                                             return (
@@ -566,7 +566,7 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
 
                                             {/* Show kolom capaian yang perlu ditingkatkan guru with checkboxes */}
                                             <TableCell className="border-r border-[#e6e9f5] align-top">
-                                                <div className="space-y-2 max-h-[500px] overflow-y-auto pr-2">
+                                                <div className="space-y-2 pr-2">
                                                     {selectedCapaianData.sub_capaian_pembelajaran.map((sub) => {
                                                         const currentStatus = nilai_siswa.find(n => n.sub_capaian_id === sub.id)?.status_capaian;
                                                         return (
@@ -600,7 +600,7 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
 
                                             {/* Show kolom capaian yang perlu ditingkatkan orangtua with checkboxes */}
                                             <TableCell className="border-r border-[#e6e9f5] align-top">
-                                                <div className="space-y-2 max-h-[500px] overflow-y-auto pr-2">
+                                                <div className="space-y-2 pr-2">
                                                     {selectedCapaianData.sub_capaian_pembelajaran.map((sub) => {
                                                         const currentStatus = nilai_siswa.find(n => n.sub_capaian_id === sub.id)?.status_capaian;
                                                         return (
