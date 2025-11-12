@@ -151,7 +151,7 @@ export default function SchoolProfile() {
                                         </div>
                                         <button
                                             type="button"
-                                            className="absolute bottom-1 right-[120px] translate-x-1/2 bg-white text-[#2d3a8c] rounded-full p-2 shadow-lg hover:bg-gray-100 transition-all duration-300 cursor-pointer"
+                                            className="absolute bottom-1 left-1/2 translate-x-6 bg-white text-[#2d3a8c] rounded-full p-2 shadow-lg hover:bg-gray-100 transition-all duration-300 cursor-pointer"
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 fileInputRef.current?.click();
