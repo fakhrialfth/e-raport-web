@@ -1101,21 +1101,32 @@
 
     <h3 class="center">Catatan Perkembangan</h3>
     <!-- Buatkan table disini untuk mengisi catatan secara manual dengan kolom nya di isi titik-titik -->
-     <table class="table-bordered" style="width:100%; border: 1px solid #000; margin-bottom: 10px;">
-          <thead>
-              <tr>
-                  <th style="background:#6cc66c;">Catatan</th>
-              </tr>
-          </thead>
-          <tbody>
-              <tr>
-                  <td style="height: 80px; vertical-align: top;">
-                    ............................................................................................................................................................................
-                    ............................................................................................................................................................................
-                    ............................................................................................................................................................................
-                  </td>
-              </tr>
-          </tbody>
+     {{-- Catatan Siswa --}}
+    <table style="width:100%; margin-top: 10px; margin-bottom: 10px; border: 1px solid #000;">
+        <tr>
+            <td style="padding: 4px; font-weight: bold; background:#6cc66c; text-align: center; border-bottom: 1px solid #000;">
+                Catatan
+            </td>
+        </tr>
+        <tr>
+            <td style="padding: 15px; text-align: justify; line-height: 1.6; vertical-align: top;">
+                @if($catatan_siswa && $catatan_siswa->catatan)
+                    {!! nl2br(e($catatan_siswa->catatan)) !!}
+                @else
+                    <!-- <span style="font-style: italic; color: #000;">..............</span> -->
+                    ..............................................................................................................................................................
+                    ..............................................................................................................................................................
+                    ..............................................................................................................................................................
+                @endif
+            </td>
+        </tr>
+        @if($catatan_siswa && $catatan_siswa->teacher)
+        <tr>
+            <td style="padding: 8px; text-align: right; font-style: italic; color: #666; font-size: 12px;">
+                (Catatan oleh: {{ $catatan_siswa->teacher->nama_guru }})
+            </td>
+        </tr>
+        @endif
     </table>
 
     <table class="attendance-table" style="width:40%;">

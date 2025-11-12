@@ -9,6 +9,7 @@ use App\Models\CapaianPembelajaran;
 use App\Models\Semester;
 use App\Models\ClassRoom;
 use App\Models\FotoKegiatanSiswa;
+use App\Models\CatatanSiswa;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -99,14 +100,23 @@ class NilaiSiswaController extends Controller
                 ];
             });
 
-        return Inertia::render('Nilai/Input', [
-            'student' => $student,
-            'capaians' => $capaians,
-            'semester' => $semester,
-            'kelas' => $kelas,
-            'nilai_siswa' => $nilaiSiswa,
-            'foto_kegiatan' => $fotoKegiatan,
-        ]);
+        // Get existing catatan for this student
+            $catatanSiswa = CatatanSiswa::forStudentSemesterKelas(
+                $studentId,
+                $semesterId,
+                $kelasId
+            )->with(['teacher'])
+            ->first();
+
+            return Inertia::render('Nilai/Input', [
+                'student' => $student,
+                'capaians' => $capaians,
+                'semester' => $semester,
+                'kelas' => $kelas,
+                'nilai_siswa' => $nilaiSiswa,
+                'foto_kegiatan' => $fotoKegiatan,
+                'catatan_siswa' => $catatanSiswa,
+            ]);
     }
 
     /**

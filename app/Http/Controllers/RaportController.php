@@ -11,6 +11,7 @@ use App\Models\SubCapaianPembelajaran;
 use App\Models\Kehadiran;
 use App\Models\SchoolProfile;
 use App\Models\FotoKegiatanSiswa;
+use App\Models\CatatanSiswa;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -217,6 +218,11 @@ class RaportController extends Controller
                 throw new \Exception('Data kelas tidak ditemukan.');
             }
 
+            // Ambil data catatan siswa
+            $catatanSiswa = CatatanSiswa::forStudentSemesterKelas($student_id, $semesterId, $kelasId)
+                ->with('teacher')
+                ->first();
+
             // Siapkan data untuk PDF
             $data = [
                 'student' => $student,
@@ -224,6 +230,7 @@ class RaportController extends Controller
                 'kelas' => $kelas,
                 'capaian_data' => $capaianData,
                 'kehadiran' => $kehadiran,
+                'catatan_siswa' => $catatanSiswa,
                 'school_profile' => $schoolProfile,
                 'foto_kegiatan' => $fotoKegiatan,
                 'tanggal_cetak' => now()->format('d F Y'),
@@ -512,6 +519,11 @@ class RaportController extends Controller
                 ->get()
                 ->groupBy('nama_capaian_id');
 
+            // Ambil data catatan siswa
+            $catatanSiswa = CatatanSiswa::forStudentSemesterKelas($student_id, $semesterId, $kelasId)
+                ->with('teacher')
+                ->first();
+
             // Siapkan data untuk PDF
             $data = [
                 'student' => $student,
@@ -519,6 +531,7 @@ class RaportController extends Controller
                 'kelas' => $kelas,
                 'capaian_data' => $capaianData,
                 'kehadiran' => $kehadiran,
+                'catatan_siswa' => $catatanSiswa,
                 'school_profile' => $schoolProfile,
                 'foto_kegiatan' => $fotoKegiatan,
                 'tanggal_cetak' => now()->format('d F Y'),

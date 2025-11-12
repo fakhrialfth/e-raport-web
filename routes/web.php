@@ -13,6 +13,7 @@ use App\Http\Controllers\RaportController;
 use App\Http\Controllers\DebugController;
 use App\Http\Controllers\FotoKegiatanSiswaController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\CatatanSiswaController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -109,6 +110,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/bulk-store', [AttendanceController::class, 'bulkStore'])->name('attendance.bulk-store');
             Route::delete('/{id}', [AttendanceController::class, 'destroy'])->name('attendance.destroy');
             Route::get('/{studentId}', [AttendanceController::class, 'show'])->name('attendance.show');
+        });
+
+        // catatan siswa management
+        Route::prefix('catatan-siswa')->group(function () {
+            Route::get('/', [CatatanSiswaController::class, 'show'])->name('catatan-siswa.show');
+            Route::post('/store-or-update', [CatatanSiswaController::class, 'storeOrUpdate'])->name('catatan-siswa.store-or-update');
+            Route::delete('/{id}', [CatatanSiswaController::class, 'destroy'])->name('catatan-siswa.destroy');
         });
 
         // raport management
