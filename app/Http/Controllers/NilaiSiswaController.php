@@ -336,18 +336,26 @@ class NilaiSiswaController extends Controller
 
             \Log::info('Bulk store validation passed with data: ', $validated);
 
-            // Extract student_ids and sub_capaian_ids from the current batch to avoid conflicts
-            $currentStudentIds = collect($validated['nilai'])->pluck('student_id')->unique();
-            $currentSubCapaianIds = collect($validated['nilai'])->pluck('sub_capaian_id')->unique();
+            // Get all existing nilai records for this student/semester/kelas
+            $studentIds = collect($validated['nilai'])->pluck('student_id')->unique();
+            $existingRecords = NilaiSiswa::where('semester_id', $validated['semester_id'])
+                ->where('kelas_id', $validated['kelas_id'])
+                ->whereIn('student_id', $studentIds)
+                ->get();
 
-            // Delete only the existing nilai records for the current batch of students and sub-capaians
-            // This prevents deleting nilai for other students that are not in the current batch
-            if ($currentStudentIds->isNotEmpty() && $currentSubCapaianIds->isNotEmpty()) {
-                NilaiSiswa::where('semester_id', $validated['semester_id'])
-                    ->where('kelas_id', $validated['kelas_id'])
-                    ->whereIn('student_id', $currentStudentIds)
-                    ->whereIn('sub_capaian_id', $currentSubCapaianIds)
-                    ->delete();
+            // Create a set of combinations that should exist (from frontend)
+            $shouldBeExisting = [];
+            foreach ($validated['nilai'] as $data) {
+                $shouldBeExisting[] = $data['student_id'] . '-' . $data['sub_capaian_id'];
+            }
+
+            // Delete records that are not in the frontend data (unchecked items)
+            foreach ($existingRecords as $record) {
+                $key = $record->student_id . '-' . $record->sub_capaian_id;
+                if (!in_array($key, $shouldBeExisting)) {
+                    $record->delete();
+                    \Log::info("Deleted unchecked record: {$key}");
+                }
             }
 
             $results = [];
