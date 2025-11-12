@@ -844,7 +844,7 @@
                 <div style='padding: 10px;'>
                     <!-- Paragraf 1: Capaian yang sudah tercapai -->
                     <span style="text-align: justify;">
-                        &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Alhamdulillah di semester ini <span>{{ $student->nama_siswa ?? 'NAMA SISWA' }}</span> sudah mampu,<span>
+                        &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Alhamdulillah di semester ini <span>{{ $student->nama_siswa ?? 'NAMA SISWA' }}</span> sudah mampu<span>
                             @php
                                 $capaian_tercapai = collect($capaian['sub_capaian'])->filter(function($sub) {
                                     return isset($sub['status_capaian']) &&
@@ -863,7 +863,7 @@
 
                     <!-- Paragraf 2: Capaian yang perlu ditingkatkan guru -->
                     <span style="text-align: justify;">
-                        &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Di Semester depan, saya akan membantu ananda untuk, 
+                        &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Di Semester depan, saya akan membantu ananda untuk 
                         <span style="text-align: justify;">
                             @php
                                 $perlu_ditingkatkan_guru = collect($capaian['sub_capaian'])->filter(function($sub) {
