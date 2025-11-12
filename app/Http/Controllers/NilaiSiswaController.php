@@ -188,6 +188,7 @@ class NilaiSiswaController extends Controller
             $nilaiSiswa = NilaiSiswa::whereIn('student_id', $students->pluck('id'))
                 ->where('semester_id', $semesterId)
                 ->where('kelas_id', $kelasId)
+                ->with(['subCapaian.capaianPembelajaran'])
                 ->get();
 
             // Ambil foto kegiatan siswa jika sudah ada
@@ -203,12 +204,33 @@ class NilaiSiswaController extends Controller
                         'foto_url' => $foto->fotoUrl,
                     ];
                 });
+
+            // Group nilai siswa per student dan kumpulkan nama capaian yang sudah diinput
+            $studentCapaians = $students->map(function ($student) use ($nilaiSiswa, $capaians) {
+                // Get all unique capaian pembelajaran yang sudah diinput untuk student ini
+                $inputtedCapaians = $nilaiSiswa
+                    ->where('student_id', $student->id)
+                    ->map(function ($nilai) {
+                        return $nilai->subCapaian->capaianPembelajaran->nama_capaian ?? null;
+                    })
+                    ->filter() // Remove null values
+                    ->unique() // Get unique values
+                    ->values(); // Reset array keys
+
+                return [
+                    'student_id' => $student->id,
+                    'inputted_capaians' => $inputtedCapaians->toArray(),
+                    'inputted_count' => $inputtedCapaians->count(),
+                    'total_capaians' => $capaians->count(),
+                ];
+            })->keyBy('student_id');
         } else {
             $students = [];
             $subCapaians = [];
             $nilaiSiswa = [];
             $groupedCapaians = [];
             $fotoKegiatan = [];
+            $studentCapaians = [];
         }
 
         return Inertia::render('Nilai/Index', [
@@ -217,6 +239,7 @@ class NilaiSiswaController extends Controller
             'grouped_capaians' => $groupedCapaians ?? [],
             'nilai_siswa' => $nilaiSiswa,
             'foto_kegiatan' => $fotoKegiatan,
+            'student_capaians' => $studentCapaians ?? [],
             'kelas_id' => $kelasId ? (int)$kelasId : null,
             'semester_id' => $semesterId ? (int)$semesterId : null,
             'semesters' => $semesters,
@@ -313,19 +336,17 @@ class NilaiSiswaController extends Controller
 
             \Log::info('Bulk store validation passed with data: ', $validated);
 
-            // Get all students and sub-capaians for this semester and class
-            $allStudents = Student::where('id_kelas', $validated['kelas_id'])->pluck('id');
-            $allSubCapaians = SubCapaianPembelajaran::whereHas('capaianPembelajaran', function($query) use ($validated) {
-                $query->where('semester_id', $validated['semester_id'])
-                      ->where('kelas_id', $validated['kelas_id']);
-            })->pluck('id');
+            // Extract student_ids and sub_capaian_ids from the current batch to avoid conflicts
+            $currentStudentIds = collect($validated['nilai'])->pluck('student_id')->unique();
+            $currentSubCapaianIds = collect($validated['nilai'])->pluck('sub_capaian_id')->unique();
 
-            // Delete ALL existing nilai records for all students in this class/semester
-            if ($allStudents->isNotEmpty() && $allSubCapaians->isNotEmpty()) {
+            // Delete only the existing nilai records for the current batch of students and sub-capaians
+            // This prevents deleting nilai for other students that are not in the current batch
+            if ($currentStudentIds->isNotEmpty() && $currentSubCapaianIds->isNotEmpty()) {
                 NilaiSiswa::where('semester_id', $validated['semester_id'])
                     ->where('kelas_id', $validated['kelas_id'])
-                    ->whereIn('student_id', $allStudents)
-                    ->whereIn('sub_capaian_id', $allSubCapaians)
+                    ->whereIn('student_id', $currentStudentIds)
+                    ->whereIn('sub_capaian_id', $currentSubCapaianIds)
                     ->delete();
             }
 
@@ -346,16 +367,21 @@ class NilaiSiswaController extends Controller
                         throw new \Exception("Invalid reference data for item {$index}");
                     }
 
-                    $nilai = NilaiSiswa::create([
-                        'student_id' => $data['student_id'],
-                        'sub_capaian_id' => $data['sub_capaian_id'],
-                        'semester_id' => $validated['semester_id'],
-                        'kelas_id' => $validated['kelas_id'],
-                        'status_capaian' => $data['status_capaian'],
-                    ]);
+                    // Use updateOrCreate to prevent duplicates and preserve existing data
+                    $nilai = NilaiSiswa::updateOrCreate(
+                        [
+                            'student_id' => $data['student_id'],
+                            'sub_capaian_id' => $data['sub_capaian_id'],
+                            'semester_id' => $validated['semester_id'],
+                            'kelas_id' => $validated['kelas_id'],
+                        ],
+                        [
+                            'status_capaian' => $data['status_capaian'],
+                        ]
+                    );
                     $results[] = $nilai;
 
-                    \Log::info("Successfully created item {$index} with ID: {$nilai->id}");
+                    \Log::info("Successfully created/updated item {$index} with ID: {$nilai->id}");
                 } catch (\Exception $e) {
                     \Log::error("Error creating NilaiSiswa at item {$index}: " . $e->getMessage());
                     \Log::error("Data: " . json_encode($data));

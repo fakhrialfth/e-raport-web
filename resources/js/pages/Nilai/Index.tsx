@@ -79,6 +79,13 @@ interface FotoKegiatan {
     foto_url?: string;
 }
 
+interface StudentCapaian {
+    student_id: number;
+    inputted_capaians: string[];
+    inputted_count: number;
+    total_capaians: number;
+}
+
 interface PageProps {
     flash: {
         message?: string;
@@ -90,13 +97,14 @@ interface PageProps {
     grouped_capaians: GroupedCapaian[];
     nilai_siswa: NilaiSiswa[];
     foto_kegiatan: FotoKegiatan[];
+    student_capaians: { [key: number]: StudentCapaian };
     kelas_id?: number;
     semester_id?: number;
     semesters: Semester[];
     kelas: Kelas[];
     }
 
-export default function Index({ students, sub_capaians, grouped_capaians, nilai_siswa, foto_kegiatan, kelas_id, semester_id, semesters, kelas }: PageProps) {
+export default function Index({ students, sub_capaians, grouped_capaians, nilai_siswa, foto_kegiatan, student_capaians, kelas_id, semester_id, semesters, kelas }: PageProps) {
     const { flash } = usePage().props as any;
     const [selectedSemester, setSelectedSemester] = useState<string>(semester_id ? String(semester_id) : '');
     const [selectedKelas, setSelectedKelas] = useState<string>(kelas_id ? String(kelas_id) : '');
@@ -219,9 +227,10 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
                             <Table className='table-fixed w-full'>
                                 <TableHeader className="bg-gradient-to-r from-[#2d3a8c] to-[#4f5bd5]">
                                     <TableRow className="hover:bg-transparent">
-                                        <TableHead className='text-white font-bold border-r border-white/20 w-4 text-center'>No</TableHead>
+                                        <TableHead className='text-white font-bold border-r border-white/20 w-8 text-center'>No</TableHead>
                                         <TableHead className='text-white font-bold border-r border-white/20 w-60'>Nama Siswa</TableHead>
-                                        <TableHead className='text-white font-bold text-center w-72'>Aksi</TableHead>
+                                        <TableHead className='text-white font-bold border-r border-white/20 w-80'>Nilai yang sudah diinput</TableHead>
+                                        <TableHead className='text-white font-bold text-center w-40'>Aksi</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -243,6 +252,36 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
                                                     </div>
                                                 </TableCell>
 
+                                                {/* CP yang sudah di input Column */}
+                                                <TableCell className="border-r border-[#e6e9f5]">
+                                                    {student_capaians[student.id] ? (
+                                                        <div className="space-y-1">
+                                                            {student_capaians[student.id].inputted_capaians.length > 0 ? (
+                                                                <div className="flex flex-wrap gap-1">
+                                                                    {student_capaians[student.id].inputted_capaians.map((capaian, index) => {
+                                                                        return (
+                                                                            <span
+                                                                                key={index}
+                                                                                className="inline-block px-2 py-1 bg-[#e6e9f5] text-[#2d3a8c] text-xs font-medium rounded-md"
+                                                                                // className={`inline-block px-2 py-1 ${color.bg} ${color.text} text-xs font-medium rounded-md`}
+                                                                            >
+                                                                                {capaian}
+                                                                            </span>
+                                                                        );
+                                                                    })}
+                                                                </div>
+                                                            ) : (
+                                                                <span className="text-[#5a5a89] text-sm italic">Belum ada nilai</span>
+                                                            )}
+                                                            <div className="text-[11px] text-[#5a5a89] mt-2 flex items-center gap-1">
+                                                                {student_capaians[student.id].inputted_count} dari {student_capaians[student.id].total_capaians} CP
+                                                            </div>
+                                                        </div>
+                                                    ) : (
+                                                        <span className="text-[#5a5a89] text-sm italic">Belum ada nilai</span>
+                                                    )}
+                                                </TableCell>
+
                                                 {/* Aksi Column */}
                                                 <TableCell className="text-center">
                                                     <Button
@@ -257,7 +296,7 @@ export default function Index({ students, sub_capaians, grouped_capaians, nilai_
                                         ))
                                     ) : (
                                         <TableRow>
-                                            <TableCell colSpan={3} className="text-center py-16">
+                                            <TableCell colSpan={4} className="text-center py-16">
                                                 <div className="flex flex-col items-center space-y-4">
                                                     <div className="w-16 h-16 bg-[#e6e9f5] rounded-full flex items-center justify-center">
                                                         <BookOpenCheck className="w-8 h-8 text-[#4f5bd5]" />
