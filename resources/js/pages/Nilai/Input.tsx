@@ -534,13 +534,15 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
                                                 <TableCell className="border-r border-[#e6e9f5] align-top">
                                                     <div className="space-y-2 pr-2">
                                                         {selectedCapaianData.sub_capaian_pembelajaran.map((sub) => {
-                                                            const currentStatus = nilai_siswa.find(n => n.sub_capaian_id === sub.id)?.status_capaian;
+                                                            const key = `${student.id}-${sub.id}`;
+                                                            const currentState = nilaiState.get(key);
+                                                            const isTercapai = currentState === 'tercapai';
                                                             return (
                                                                 <div
                                                                     key={sub.id}
                                                                     className={`flex items-start space-x-2 p-2 rounded-lg border w-full transition-colors ${
-                                                                        currentStatus === 'tercapai'
-                                                                            ? 'bg-green-100 border-green-200 hover:bg-green-100'
+                                                                        isTercapai
+                                                                            ? 'bg-green-100 border-green-200'
                                                                             : 'bg-[#f5f6fa] border-[#e6e9f5]'
                                                                     }`}
                                                                 >
@@ -550,7 +552,9 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
                                                                             handleCheckboxChange(student.id, sub.id, 'tercapai', checked as boolean)
                                                                         }
                                                                         className={`h-4 w-4 mt-0.5 flex-shrink-0 ${
-                                                                            isCheckboxChecked(student.id, sub.id, 'tercapai') ? 'border-green-600' : 'border-[#4f5bd5]'
+                                                                            isTercapai
+                                                                                ? 'border-green-600 bg-green-600 data-[state=checked]:bg-green-600'
+                                                                                : 'border-[#4f5bd5] hover:border-[#4f5bd5]'
                                                                         }`}
                                                                     />
                                                                     <div className="flex-1 min-w-0 overflow-hidden">
@@ -568,13 +572,15 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
                                             <TableCell className="border-r border-[#e6e9f5] align-top">
                                                 <div className="space-y-2 pr-2">
                                                     {selectedCapaianData.sub_capaian_pembelajaran.map((sub) => {
-                                                        const currentStatus = nilai_siswa.find(n => n.sub_capaian_id === sub.id)?.status_capaian;
+                                                        const key = `${student.id}-${sub.id}`;
+                                                        const currentState = nilaiState.get(key);
+                                                        const isPerluDitingkatkanGuru = currentState === 'perlu_ditingkatkan_guru';
                                                         return (
                                                             <div
                                                                 key={sub.id}
                                                                 className={`flex items-start space-x-2 p-2 rounded-lg border w-full transition-colors ${
-                                                                    currentStatus === 'perlu_ditingkatkan_guru'
-                                                                        ? 'bg-orange-100 border-orange-200 hover:bg-orange-100'
+                                                                    isPerluDitingkatkanGuru
+                                                                        ? 'bg-orange-100 border-orange-200'
                                                                         : 'bg-[#f5f6fa] border-[#e6e9f5]'
                                                                 }`}
                                                             >
@@ -584,7 +590,9 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
                                                                         handleCheckboxChange(student.id, sub.id, 'perlu_ditingkatkan_guru', checked as boolean)
                                                                     }
                                                                     className={`h-4 w-4 mt-0.5 flex-shrink-0 ${
-                                                                        isCheckboxChecked(student.id, sub.id, 'perlu_ditingkatkan_guru') ? 'border-orange-600' : 'border-[#4f5bd5]'
+                                                                        isPerluDitingkatkanGuru
+                                                                            ? 'border-orange-600 bg-orange-600 data-[state=checked]:bg-orange-600'
+                                                                            : 'border-[#4f5bd5] hover:border-[#4f5bd5]'
                                                                     }`}
                                                                 />
                                                                 <div className="flex-1 min-w-0 overflow-hidden">
@@ -602,13 +610,15 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
                                             <TableCell className="border-r border-[#e6e9f5] align-top">
                                                 <div className="space-y-2 pr-2">
                                                     {selectedCapaianData.sub_capaian_pembelajaran.map((sub) => {
-                                                        const currentStatus = nilai_siswa.find(n => n.sub_capaian_id === sub.id)?.status_capaian;
+                                                        const key = `${student.id}-${sub.id}`;
+                                                        const currentState = nilaiState.get(key);
+                                                        const isPerluDitingkatkanOrangTua = currentState === 'perlu_ditingkatkan_orangtua';
                                                         return (
                                                             <div
                                                                 key={sub.id}
                                                                 className={`flex items-start space-x-2 p-2 rounded-lg border w-full transition-colors ${
-                                                                    currentStatus === 'perlu_ditingkatkan_orangtua'
-                                                                        ? 'bg-purple-100 border-purple-200 hover:bg-purple-100'
+                                                                    isPerluDitingkatkanOrangTua
+                                                                        ? 'bg-purple-100 border-purple-200'
                                                                         : 'bg-[#f5f6fa] border-[#e6e9f5]'
                                                                 }`}
                                                             >
@@ -618,7 +628,9 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
                                                                         handleCheckboxChange(student.id, sub.id, 'perlu_ditingkatkan_orangtua', checked as boolean)
                                                                     }
                                                                     className={`h-4 w-4 mt-0.5 flex-shrink-0 ${
-                                                                        isCheckboxChecked(student.id, sub.id, 'perlu_ditingkatkan_orangtua') ? 'border-purple-600' : 'border-[#4f5bd5]'
+                                                                        isPerluDitingkatkanOrangTua
+                                                                            ? 'border-purple-600 bg-purple-600 data-[state=checked]:bg-purple-600'
+                                                                            : 'border-[#4f5bd5] hover:border-[#4f5bd5]'
                                                                     }`}
                                                                 />
                                                                 <div className="flex-1 min-w-0 overflow-hidden">
