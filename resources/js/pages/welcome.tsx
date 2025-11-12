@@ -526,15 +526,11 @@ export default function Welcome() {
                                 <ul className="space-y-3 text-gray-300">
                                     <li className="flex items-center gap-2">
                                         <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
-                                        support@eraportk.com
+                                        fiqrihasan41@guru.sma.belajar.id
                                     </li>
                                     <li className="flex items-center gap-2">
                                         <div className="w-2 h-2 bg-green-400 rounded-full"></div>
-                                        +62 812-3456-7890
-                                    </li>
-                                    <li className="flex items-center gap-2">
-                                        <div className="w-2 h-2 bg-purple-400 rounded-full"></div>
-                                        (021) 1234-5678
+                                        +62 857-7588-8873
                                     </li>
                                 </ul>
                             </div>
