@@ -1120,13 +1120,6 @@
                 @endif
             </td>
         </tr>
-        @if($catatan_siswa && $catatan_siswa->teacher)
-        <tr>
-            <td style="padding: 8px; text-align: right; font-style: italic; color: #666; font-size: 12px;">
-                (Catatan oleh: {{ $catatan_siswa->teacher->nama_guru }})
-            </td>
-        </tr>
-        @endif
     </table>
 
     <table class="attendance-table" style="width:40%;">
