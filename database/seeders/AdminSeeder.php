@@ -15,17 +15,17 @@ class AdminSeeder extends Seeder
     public function run(): void
     {
         User::updateOrCreate(
-            ['email' => 'admin@e-raport.com'],
+            ['email' => 'admin@e-rapor.com'],
             [
                 'name' => 'Admin',
-                'email' => 'admin@e-raport.com',
+                'email' => 'admin@e-rapor.com',
                 'password' => Hash::make('admin123'),
                 'role' => 'admin',
             ]
         );
 
         $this->command->info('✓ Admin account created successfully!');
-        $this->command->info('Email: admin@e-raport.com');
+        $this->command->info('Email: admin@e-rapor.com');
         $this->command->info('Password: admin123');
     }
 }
