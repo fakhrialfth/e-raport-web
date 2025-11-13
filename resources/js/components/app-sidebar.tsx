@@ -4,7 +4,7 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem, type Auth } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, Folder, LayoutGrid, PackageSearch, School, IdCard, PersonStanding, Presentation, ClipboardList, BookOpenCheck, FileText, Eye, Calendar, Users, Shield } from 'lucide-react';
+import { BookOpen, Folder, LayoutGrid, PackageSearch, School, IdCard, PersonStanding, Presentation, ClipboardList, BookOpenCheck, FileText, Eye, Calendar, Users, Shield, MessageSquare } from 'lucide-react';
 import AppLogo from './app-logo';
 
 // All navigation items
@@ -49,6 +49,12 @@ const allNavItems: NavItem[] = [
         title: 'Input Nilai Siswa',
         href: '/nilai-siswa',
         icon: BookOpenCheck,
+        roles: ['admin', 'guru'], // Both roles can access
+    },
+    {
+        title: 'Catatan Siswa',
+        href: '/catatan-siswa',
+        icon: MessageSquare,
         roles: ['admin', 'guru'], // Both roles can access
     },
     {

@@ -114,7 +114,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // catatan siswa management
         Route::prefix('catatan-siswa')->group(function () {
-            Route::get('/', [CatatanSiswaController::class, 'show'])->name('catatan-siswa.show');
+            Route::get('/', [CatatanSiswaController::class, 'index'])->name('catatan-siswa.index');
+            Route::post('/bulk-store', [CatatanSiswaController::class, 'bulkStore'])->name('catatan-siswa.bulk-store');
+            Route::get('/show', [CatatanSiswaController::class, 'show'])->name('catatan-siswa.show');
             Route::post('/store-or-update', [CatatanSiswaController::class, 'storeOrUpdate'])->name('catatan-siswa.store-or-update');
             Route::delete('/{id}', [CatatanSiswaController::class, 'destroy'])->name('catatan-siswa.destroy');
         });

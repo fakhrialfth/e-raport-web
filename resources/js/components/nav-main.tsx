@@ -46,6 +46,11 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
             return true;
         }
 
+        // Special handling for catatan-siswa with query parameters
+        if (itemHref === '/catatan-siswa' && currentUrl.startsWith('/catatan-siswa')) {
+            return true;
+        }
+
         return false;
     };
 

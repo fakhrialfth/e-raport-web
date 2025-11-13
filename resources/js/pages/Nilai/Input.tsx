@@ -16,7 +16,7 @@ import {
     TableRow,
 } from "@/components/ui/table"
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, FileCheck, BookOpenCheck, Camera, Image, Upload, X, Plus, Users, GraduationCap, Calendar, User, Presentation, FileText, Save, MessageSquare } from 'lucide-react';
+import { ArrowLeft, FileCheck, BookOpenCheck, Camera, Image, Upload, X, Plus, Users, GraduationCap, Calendar, User, Presentation, FileText } from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -133,19 +133,6 @@ interface FotoKegiatan {
     foto_url?: string;
 }
 
-interface CatatanSiswa {
-    id: number;
-    student_id: number;
-    semester_id: number;
-    kelas_id: number;
-    catatan: string | null;
-    guru_id: number | null;
-    teacher?: {
-        id: number;
-        nama_guru: string;
-    };
-}
-
 interface PageProps {
     flash: {
         message?: string;
@@ -158,10 +145,9 @@ interface PageProps {
     kelas: Kelas;
     nilai_siswa: NilaiSiswa[];
     foto_kegiatan: FotoKegiatan[];
-    catatan_siswa?: CatatanSiswa | null;
 }
 
-export default function Input({ student, capaians, semester, kelas, nilai_siswa, foto_kegiatan, catatan_siswa }: PageProps) {
+export default function Input({ student, capaians, semester, kelas, nilai_siswa, foto_kegiatan }: PageProps) {
     const { flash } = usePage().props as any;
     const [saving, setSaving] = useState(false);
     const [selectedCapaian, setSelectedCapaian] = useState<string>('');
@@ -169,8 +155,6 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
     const [photoState, setPhotoState] = useState<Map<string, File[]>>(new Map());
     const [existingPhotos, setExistingPhotos] = useState<Map<string, FotoKegiatan[]>>(new Map());
     const [uploadingPhotos, setUploadingPhotos] = useState<Set<string>>(new Set());
-    const [catatanState, setCatatanState] = useState<string>(catatan_siswa?.catatan || '');
-    const [savingCatatan, setSavingCatatan] = useState(false);
 
     // Initialize nilai state from existing data
     useEffect(() => {
@@ -465,60 +449,7 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
         });
     };
 
-    const handleSaveCatatan = async () => {
-        setSavingCatatan(true);
-
-        try {
-            // Dapatkan CSRF token dengan function yang lebih robust
-            const csrfToken = await getCSRFToken();
-
-            const response = await fetch('/catatan-siswa/store-or-update', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': csrfToken,
-                    'Accept': 'application/json',
-                },
-                body: JSON.stringify({
-                    student_id: student.id,
-                    semester_id: semester.id,
-                    kelas_id: kelas.id,
-                    catatan: catatanState || null
-                })
-            });
-
-            if (!response.ok) {
-            // Special handling for CSRF token mismatch
-            if (response.status === 419 || response.status === 403) {
-                const errorText = await response.text();
-                if (errorText.includes('CSRF token mismatch') || errorText.includes('page expired')) {
-                    toast.error('Session telah expired. Mohon refresh halaman dan coba lagi.', {
-                        duration: 5000,
-                        action: {
-                            label: 'Refresh',
-                            onClick: () => window.location.reload()
-                        }
-                    });
-                    return;
-                }
-            }
-        }
-
-        const result = await response.json();
-
-        if (response.ok && result.success) {
-            toast.success(result.message);
-        } else {
-            toast.error(result.message || 'Gagal menyimpan catatan');
-        }
-        } catch (error) {
-            const errorMessage = error instanceof Error ? error.message : 'Terjadi kesalahan saat menyimpan catatan';
-            toast.error(errorMessage);
-        } finally {
-            setSavingCatatan(false);
-        }
-    };
-
+    
     const getSelectedCapaian = () => {
         if (!selectedCapaian) return null;
         return capaians.find(c => String(c.id) === selectedCapaian);
@@ -880,52 +811,6 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
                             </TableBody>
                         </Table>
                     </div>
-                </Card>
-
-                {/* Card Catatan Siswa */}
-                <Card className="bg-white border-[#e6e9f5] shadow-lg rounded-lg overflow-hidden mt-6">
-                    <CardContent className="">
-                        <div className="space-y-4">
-                            <div>
-                                <Label htmlFor="catatan" className="text-sm font-bold text-[#2d3a8c] mb-2 block">
-                                    Catatan Perkembangan Siswa
-                                </Label>
-                                <textarea
-                                    id="catatan"
-                                    value={catatanState}
-                                    onChange={(e) => setCatatanState(e.target.value)}
-                                    placeholder="Masukkan catatan mengenai perkembangan siswa secara garis besar..."
-                                    className="w-full min-h-[120px] p-3 border border-[#e6e9f5] rounded-lg focus:ring-2 focus:ring-[#4f5bd5] focus:border-[#4f5bd5] resize-none text-sm"
-                                    maxLength={2000}
-                                />
-                                <div className="flex justify-between items-center mt-2">
-                                    <p className="text-xs text-[#5a5a89]">
-                                        {catatanState.length}/2000 karakter
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="flex justify-end">
-                                <Button
-                                    onClick={handleSaveCatatan}
-                                    disabled={savingCatatan}
-                                    className="px-6 py-2 bg-[#2d3a8c] hover:bg-[#4f5bd5] text-white font-medium shadow-md hover:shadow-lg transition-all duration-300 flex items-center gap-2"
-                                >
-                                    {savingCatatan ? (
-                                        <>
-                                            <div className="w-4 h-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                                            Menyimpan...
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Save className="w-4 h-4" />
-                                            Simpan Catatan
-                                        </>
-                                    )}
-                                </Button>
-                            </div>
-                        </div>
-                    </CardContent>
                 </Card>
             </div>
         </AppLayout>
