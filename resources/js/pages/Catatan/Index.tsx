@@ -9,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { MessageSquare, Save, Users, GraduationCap, Calendar, AlertCircle, FileText } from 'lucide-react';
+import { csrfTokenManager } from '@/utils/csrf-token-manager';
 
 interface Student {
     id: number;
@@ -44,55 +45,6 @@ interface PageProps {
     [key: string]: any; // Add index signature for Inertia.js PageProps constraint
 }
 
-// Utility function untuk mendapatkan CSRF token
-const getCSRFToken = async (): Promise<string> => {
-    let csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-
-    if (!csrfToken || csrfToken.trim() === '') {
-        try {
-            const response = await fetch('/csrf-token', {
-                method: 'GET',
-                headers: {
-                    'Accept': 'application/json',
-                    'Cache-Control': 'no-cache',
-                },
-            });
-
-            if (response.ok) {
-                const data = await response.json();
-                csrfToken = data.token;
-
-                const metaTag = document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement;
-                if (metaTag && csrfToken) {
-                    metaTag.setAttribute('content', csrfToken);
-                }
-            }
-        } catch (error) {
-            console.error('Failed to refresh CSRF token:', error);
-        }
-    }
-
-    if (!csrfToken && (window as any).Laravel?.csrfToken) {
-        csrfToken = (window as any).Laravel.csrfToken;
-    }
-
-    if (!csrfToken) {
-        const cookies = document.cookie.split(';');
-        for (const cookie of cookies) {
-            const [name, value] = cookie.trim().split('=');
-            if (name === 'XSRF-TOKEN') {
-                csrfToken = decodeURIComponent(value);
-                break;
-            }
-        }
-    }
-
-    if (!csrfToken) {
-        throw new Error('CSRF token not found. Please refresh the page.');
-    }
-
-    return csrfToken;
-};
 
 export default function CatatanIndex() {
     const { students, catatanSiswa, semesters, kelas, semester_id, kelas_id } = usePage<PageProps>().props;
@@ -169,83 +121,11 @@ export default function CatatanIndex() {
                 catatan: catatanData[student.id] || ''
             }));
 
-            const csrfToken = await getCSRFToken();
-            const response = await fetch('/catatan-siswa/bulk-store', {
+            // Use enhanced fetch with automatic CSRF handling
+            const response = await csrfTokenManager.enhancedFetch('/catatan-siswa/bulk-store', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRF-TOKEN': csrfToken,
-                    'Accept': 'application/json'
-                },
                 body: JSON.stringify({ catatan: payload }),
             });
-
-            if (!response.ok) {
-                let errorMessage = `Server error: ${response.status}`;
-
-                try {
-                    // Try to get detailed error message from JSON response
-                    const errorData = await response.json();
-
-                    if (errorData.message) {
-                        errorMessage = errorData.message;
-                    } else if (errorData.error) {
-                        errorMessage = errorData.error;
-                    }
-
-                    // Special handling for authentication errors
-                    if (response.status === 403) {
-                        if (errorMessage.includes('Akun guru tidak terhubung') || errorMessage.includes('Guru tidak ditemukan')) {
-                            errorMessage = 'Akun Anda belum terhubung dengan data guru. Silakan hubungi administrator untuk menghubungkan akun guru Anda.';
-                            toast.error(errorMessage, {
-                                duration: 8000,
-                                action: {
-                                    label: 'Hubungi Admin',
-                                    onClick: () => {
-                                        // Navigate to admin contact or help page
-                                        window.location.href = '/dashboard';
-                                    }
-                                }
-                            });
-                            return;
-                        }
-                    }
-
-                    // Special handling for CSRF token mismatch
-                    if (response.status === 419 || errorMessage.includes('CSRF token mismatch') || errorMessage.includes('page expired')) {
-                        errorMessage = 'Session telah expired. Mohon refresh halaman dan coba lagi.';
-                        toast.error(errorMessage, {
-                            duration: 5000,
-                            action: {
-                                label: 'Refresh',
-                                onClick: () => window.location.reload()
-                            }
-                        });
-                        return;
-                    }
-
-                    toast.error(errorMessage);
-                    return;
-
-                } catch (parseError) {
-                    console.error('Failed to parse error response:', parseError);
-
-                    // Fallback to text response if JSON parsing fails
-                    try {
-                        const textError = await response.clone().text();
-                        if (textError.includes('forbidden') || textError.includes('unauthorized')) {
-                            errorMessage = 'Akses ditolak. Periksa kembali izin Anda.';
-                        } else if (textError.includes('CSRF')) {
-                            errorMessage = 'Token CSRF tidak valid. Silakan refresh halaman.';
-                        }
-                        toast.error(errorMessage);
-                    } catch {
-                        toast.error(errorMessage);
-                    }
-                    return;
-                }
-            }
 
             const result = await response.json();
 
@@ -272,15 +152,15 @@ export default function CatatanIndex() {
         } catch (error) {
             console.error('Error saving catatan:', error);
 
-            // Handle network errors
-            if (error instanceof TypeError) {
-                if (error.message.includes('Failed to fetch')) {
-                    toast.error('Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
-                } else if (error.message.includes('body stream already read')) {
-                    toast.error('Terjadi kesalahan pada response server. Silakan coba lagi.');
-                } else {
-                    toast.error('Terjadi kesalahan saat menyimpan catatan: ' + error.message);
-                }
+            // Handle errors (CSRF errors are already handled by enhancedFetch)
+            if (error instanceof Error && error.message.includes('Failed to fetch')) {
+                toast.error('Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
+            } else if (error instanceof Error && error.message.includes('session keamanan telah expired')) {
+                // Auto-refresh will be handled by enhancedFetch, no additional action needed
+                return;
+            } else if (error instanceof Error && error.message.includes('CSRF token still invalid after refresh')) {
+                // This will trigger auto-refresh in enhancedFetch
+                return;
             } else {
                 toast.error('Terjadi kesalahan saat menyimpan catatan');
             }

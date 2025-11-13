@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/table"
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft, FileCheck, BookOpenCheck, Camera, Image, Upload, X, Plus, Users, GraduationCap, Calendar, User, Presentation, FileText } from 'lucide-react';
+import { csrfTokenManager } from '@/utils/csrf-token-manager';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -29,61 +30,6 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-// Utility function untuk mendapatkan CSRF token yang lebih robust
-const getCSRFToken = async (): Promise<string> => {
-    // 1. Coba dari meta tag terlebih dahulu
-    let csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-
-    // 2. Jika meta tag kosong, refresh token dari server
-    if (!csrfToken || csrfToken.trim() === '') {
-        try {
-            // Panggil endpoint CSRF refresh
-            const response = await fetch('/csrf-token', {
-                method: 'GET',
-                headers: {
-                    'Accept': 'application/json',
-                    'Cache-Control': 'no-cache',
-                },
-            });
-
-            if (response.ok) {
-                const data = await response.json();
-                csrfToken = data.token;
-
-                // Update meta tag dengan token baru
-                const metaTag = document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement;
-                if (metaTag && csrfToken) {
-                    metaTag.setAttribute('content', csrfToken);
-                }
-            }
-        } catch (error) {
-            console.error('Failed to refresh CSRF token:', error);
-        }
-    }
-
-    // 3. Coba dari window object (fallback)
-    if (!csrfToken && (window as any).Laravel?.csrfToken) {
-        csrfToken = (window as any).Laravel.csrfToken;
-    }
-
-    // 4. Coba dari cookie XSRF-TOKEN (fallback)
-    if (!csrfToken) {
-        const cookies = document.cookie.split(';');
-        for (const cookie of cookies) {
-            const [name, value] = cookie.trim().split('=');
-            if (name === 'XSRF-TOKEN') {
-                csrfToken = decodeURIComponent(value);
-                break;
-            }
-        }
-    }
-
-    if (!csrfToken) {
-        throw new Error('CSRF token not found. Please refresh the page.');
-    }
-
-    return csrfToken;
-};
 
 interface SubCapaian {
     id: number;
@@ -267,13 +213,9 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
 
     const handleDeleteExistingPhoto = async (photoId: number, studentId: number, capaianId: number) => {
         try {
-            const csrfToken = await getCSRFToken();
-            const response = await fetch(`/foto-kegiatan-siswa/${photoId}`, {
+            // Use enhanced fetch with automatic CSRF handling
+            const response = await csrfTokenManager.enhancedFetch(`/foto-kegiatan-siswa/${photoId}`, {
                 method: 'DELETE',
-                headers: {
-                    'X-CSRF-TOKEN': csrfToken,
-                    'Accept': 'application/json',
-                }
             });
 
             if (response.ok) {
@@ -291,10 +233,24 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
                 });
                 toast.success('Foto berhasil dihapus');
             } else {
-                toast.error('Gagal menghapus foto');
+                const error = await response.json();
+                toast.error(error.message || 'Gagal menghapus foto');
             }
         } catch (error) {
-            toast.error('Terjadi kesalahan saat menghapus foto');
+            console.error('Error deleting photo:', error);
+
+            // Handle errors (CSRF errors are already handled by enhancedFetch)
+            if (error instanceof Error && error.message.includes('Failed to fetch')) {
+                toast.error('Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
+            } else if (error instanceof Error && error.message.includes('session keamanan telah expired')) {
+                // Auto-refresh will be handled by enhancedFetch, no additional action needed
+                return;
+            } else if (error instanceof Error && error.message.includes('CSRF token still invalid after refresh')) {
+                // This will trigger auto-refresh in enhancedFetch
+                return;
+            } else {
+                toast.error('Terjadi kesalahan saat menghapus foto');
+            }
         }
     };
 
@@ -314,13 +270,18 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
             formData.append('siswa_id', studentId.toString());
             formData.append('nama_capaian_id', capaianId.toString());
 
-            const csrfToken = await getCSRFToken();
-      const response = await fetch('/foto-kegiatan-siswa/upload', {
+            // Use enhanced fetch with automatic CSRF handling
+            // For FormData, we need to get token separately to not set Content-Type
+            const csrfToken = await csrfTokenManager.getToken();
+            const response = await fetch('/foto-kegiatan-siswa/upload', {
                 method: 'POST',
                 headers: {
                     'X-CSRF-TOKEN': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
                     'Accept': 'application/json',
+                    // Don't set Content-Type for FormData (browser will set it with boundary)
                 },
+                credentials: 'same-origin',
                 body: formData
             });
 
@@ -348,7 +309,16 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
                 toast.error(error.message || 'Gagal upload foto');
             }
         } catch (error) {
-            toast.error('Terjadi kesalahan saat upload foto');
+            console.error('Error uploading photos:', error);
+
+            // Handle errors
+            if (error instanceof Error && error.message.includes('Failed to fetch')) {
+                toast.error('Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
+            } else if (error instanceof Error && error.message.includes('CSRF token')) {
+                toast.error('Session keamanan telah expired. Silakan coba lagi.');
+            } else {
+                toast.error('Terjadi kesalahan saat upload foto');
+            }
         } finally {
             setUploadingPhotos(prev => {
                 const newSet = new Set(prev);
@@ -362,9 +332,6 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
         setSaving(true);
 
         try {
-            // Dapatkan CSRF token dengan function yang lebih robust
-            const csrfToken = await getCSRFToken();
-
             const nilaiData: Array<{
                 student_id: number;
                 sub_capaian_id: number;
@@ -381,13 +348,9 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
                 });
             });
 
-            const response = await fetch('/nilai-siswa/bulk-store', {
+            // Use enhanced fetch with automatic CSRF handling
+            const response = await csrfTokenManager.enhancedFetch('/nilai-siswa/bulk-store', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': csrfToken,
-                    'Accept': 'application/json',
-                },
                 body: JSON.stringify({
                     semester_id: semester.id,
                     kelas_id: kelas.id,
@@ -395,48 +358,30 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
                 })
             });
 
-            let result;
-            if (!response.ok) {
-                // Handle error responses
-                const contentType = response.headers.get('content-type');
+            const result = await response.json();
 
-                // Special handling for CSRF token mismatch
-                if (response.status === 419 || response.status === 403) {
-                    const errorText = await response.text();
-                    if (errorText.includes('CSRF token mismatch') || errorText.includes('page expired')) {
-                        toast.error('Session telah expired. Mohon refresh halaman dan coba lagi.', {
-                            duration: 5000,
-                            action: {
-                                label: 'Refresh',
-                                onClick: () => window.location.reload()
-                            }
-                        });
-                        return;
-                    }
-                }
-
-                if (contentType && contentType.includes('application/json')) {
-                    result = await response.json();
-                    const errorMessage = result.message || result.error || `HTTP ${response.status}: ${response.statusText}`;
-                    toast.error(errorMessage);
-                } else {
-                    const errorText = await response.text();
-                    toast.error(`HTTP ${response.status}: ${response.statusText}`);
-                }
+            if (result.success) {
+                toast.success(result.message || 'Nilai siswa berhasil disimpan');
+                router.reload({ only: ['nilai_siswa'] });
             } else {
-                // Handle success responses
-                try {
-                    result = await response.json();
-                    toast.success(result.message);
-                    router.reload({ only: ['nilai_siswa'] });
-                } catch (e) {
-                    const errorText = await response.text();
-                    toast.error('Server returned invalid JSON response');
-                }
+                toast.error(result.message || 'Terjadi kesalahan saat menyimpan nilai');
             }
         } catch (error) {
-            const errorMessage = error instanceof Error ? error.message : 'Terjadi kesalahan saat menyimpan nilai';
-            toast.error(errorMessage);
+            console.error('Error saving nilai:', error);
+
+            // Handle errors (CSRF errors are already handled by enhancedFetch)
+            if (error instanceof Error && error.message.includes('Failed to fetch')) {
+                toast.error('Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
+            } else if (error instanceof Error && error.message.includes('session keamanan telah expired')) {
+                // Auto-refresh will be handled by enhancedFetch, no additional action needed
+                return;
+            } else if (error instanceof Error && error.message.includes('CSRF token still invalid after refresh')) {
+                // This will trigger auto-refresh in enhancedFetch
+                return;
+            } else {
+                const errorMessage = error instanceof Error ? error.message : 'Terjadi kesalahan saat menyimpan nilai';
+                toast.error(errorMessage);
+            }
         } finally {
             setSaving(false);
         }
