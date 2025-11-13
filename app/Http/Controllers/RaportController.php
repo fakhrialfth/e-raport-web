@@ -17,6 +17,7 @@ use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
 use ZipArchive;
 use Illuminate\Support\Facades\File;
+use Carbon\Carbon;
 
 class RaportController extends Controller
 {
@@ -233,7 +234,7 @@ class RaportController extends Controller
                 'catatan_siswa' => $catatanSiswa,
                 'school_profile' => $schoolProfile,
                 'foto_kegiatan' => $fotoKegiatan,
-                'tanggal_cetak' => now()->format('d F Y'),
+                'tanggal_cetak' => Carbon::now('Asia/Jakarta')->format('d F Y'),
                 'tahun_ajaran' => $this->getTahunAjaran($semester),
             ];
 
@@ -241,7 +242,9 @@ class RaportController extends Controller
                 'data_keys' => array_keys($data),
                 'student_name' => $student->nama_siswa,
                 'semester_name' => $semester->nama_semester,
-                'class_name' => $kelas->nama_kelas
+                'class_name' => $kelas->nama_kelas,
+                'tahun_ajaran' => $data['tahun_ajaran'],
+                'tanggal_cetak' => $data['tanggal_cetak']
             ]);
 
             // Generate PDF with error handling
@@ -534,7 +537,7 @@ class RaportController extends Controller
                 'catatan_siswa' => $catatanSiswa,
                 'school_profile' => $schoolProfile,
                 'foto_kegiatan' => $fotoKegiatan,
-                'tanggal_cetak' => now()->format('d F Y'),
+                'tanggal_cetak' => Carbon::now('Asia/Jakarta')->format('d F Y'),
                 'tahun_ajaran' => $this->getTahunAjaran($semester),
             ];
 
@@ -571,12 +574,33 @@ class RaportController extends Controller
     }
 
     /**
-     * Dapatkan tahun ajaran dari semester.
+     * Dapatkan tahun ajaran dari semester atau school profile.
      */
     private function getTahunAjaran($semester)
     {
-        // Logic ini bisa disesuaikan dengan struktur data semester Anda
-        // Misalnya, jika semester memiliki field tahun_ajaran
-        return $semester->tahun_ajaran ?? '2024/2025';
+        \Log::info('Getting tahun ajaran', [
+            'semester_id' => $semester?->id,
+            'semester_tahun_ajaran' => $semester?->tahun_ajaran
+        ]);
+
+        // Prioritas 1: Gunakan tahun_ajaran dari semester jika ada
+        if ($semester && $semester->tahun_ajaran) {
+            \Log::info('Using tahun ajaran from semester: ' . $semester->tahun_ajaran);
+            return $semester->tahun_ajaran;
+        }
+
+        // Prioritas 2: Gunakan tahun_ajaran dari school profile
+        $schoolProfile = \App\Models\SchoolProfile::first();
+        if ($schoolProfile && $schoolProfile->tahun_ajaran) {
+            \Log::info('Using tahun ajaran from school profile: ' . $schoolProfile->tahun_ajaran);
+            return $schoolProfile->tahun_ajaran;
+        }
+
+        // Fallback: Jika tidak ada di database, gunakan tahun sekarang + 1
+        $currentYear = Carbon::now('Asia/Jakarta')->year;
+        $nextYear = $currentYear + 1;
+        $fallback = $currentYear . '/' . $nextYear;
+        \Log::info('Using fallback tahun ajaran: ' . $fallback);
+        return $fallback;
     }
 }

@@ -469,7 +469,7 @@
             </td>
             <td style="width: 60%; text-align: left; vertical-align: bottom;">
                 <!-- <p style="margin: 0;"> -->
-                    {{ $school_profile->kecamatan ?? 'Parakansalak' }}, {{ $tanggal_cetak ?? now()->format('d F Y') }} </br>
+                    {{ $school_profile->kecamatan ?? 'N/A' }}, {{ $tanggal_cetak }} </br>
                     Kepala {{ $school_profile->nama_sekolah ?? 'TK IRSYADUL ATHFAL' }} <br><br><br><br>
                     <b><u>{{ $school_profile->nama_kepala_sekolah ?? 'Siti Djulaiha, S.Pd' }}</u></b>
                 <!-- </p> -->
@@ -615,7 +615,7 @@
         </tr>
         <tr>
             <td style="border: 1px solid #000; padding: 3px;">Semester / TA</td>
-            <td style="border: 1px solid #000; padding: 3px;">{{ $semester->nama_semester ?? 'N/A' }} / {{ $tahun_ajaran ?? '2024/2025' }}</td>
+            <td style="border: 1px solid #000; padding: 3px;">{{ $semester->nama_semester ?? 'N/A' }} / {{ $tahun_ajaran ?? 'N/A'}}</td>
             <td style="border: 1px solid #000; padding: 3px;">Tinggi Badan</td>
             <td style="border: 1px solid #000; padding: 3px;">{{ $student->tinggi ?? 'N/A' }} cm</td>
         </tr>
@@ -1130,7 +1130,7 @@
     </table>
 
     <p style="text-align:right;">
-        {{ $school_profile->kecamatan ?? 'Parakansalak' }}, {{ $tanggal_cetak ?? now()->format('d F Y') }} <br><br>
+        {{ $school_profile->kecamatan ?? 'N/A' }}, {{ $tanggal_cetak }} <br><br>
         <!-- Guru Kelas <br><b><u>{{ $kelas->waliKelas->nama_guru ?? 'NAMA GURU' }}</u></b><br><br>
         Kepala {{ $school_profile->nama_sekolah ?? 'TK IRSYADUL ATHFAL' }} <br><b><u>{{ $school_profile->nama_kepala_sekolah ?? 'Siti Djulaiha, S.Pd' }}</u></b> -->
     </p>
