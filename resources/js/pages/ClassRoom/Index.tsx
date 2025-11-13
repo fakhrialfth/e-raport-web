@@ -56,6 +56,9 @@ export default function Index() {
     useEffect(() => {
         if (flash.message) {
             toast.success(flash.message as string);
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
         }
         if (flash.error) {
             toast.error(flash.error as string);
