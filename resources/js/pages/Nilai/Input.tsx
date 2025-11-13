@@ -539,11 +539,16 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
                                                             return (
                                                                 <div
                                                                     key={sub.id}
-                                                                    className={`flex items-start space-x-2 p-2 rounded-lg border w-full transition-colors ${
+                                                                    className={`flex items-start space-x-2 p-2 rounded-lg border w-full transition-colors cursor-pointer ${
                                                                         isTercapai
                                                                             ? 'bg-green-100 border-green-200'
                                                                             : 'bg-[#f5f6fa] border-[#e6e9f5]'
                                                                     }`}
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        const currentChecked = isCheckboxChecked(student.id, sub.id, 'tercapai');
+                                                                        handleCheckboxChange(student.id, sub.id, 'tercapai', !currentChecked);
+                                                                    }}
                                                                 >
                                                                     <Checkbox
                                                                         checked={isCheckboxChecked(student.id, sub.id, 'tercapai')}
@@ -577,11 +582,16 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
                                                         return (
                                                             <div
                                                                 key={sub.id}
-                                                                className={`flex items-start space-x-2 p-2 rounded-lg border w-full transition-colors ${
+                                                                className={`flex items-start space-x-2 p-2 rounded-lg border w-full transition-colors cursor-pointer ${
                                                                     isPerluDitingkatkanGuru
                                                                         ? 'bg-orange-100 border-orange-200'
                                                                         : 'bg-[#f5f6fa] border-[#e6e9f5]'
                                                                 }`}
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    const currentChecked = isCheckboxChecked(student.id, sub.id, 'perlu_ditingkatkan_guru');
+                                                                    handleCheckboxChange(student.id, sub.id, 'perlu_ditingkatkan_guru', !currentChecked);
+                                                                }}
                                                             >
                                                                 <Checkbox
                                                                     checked={isCheckboxChecked(student.id, sub.id, 'perlu_ditingkatkan_guru')}
@@ -615,11 +625,16 @@ export default function Input({ student, capaians, semester, kelas, nilai_siswa,
                                                         return (
                                                             <div
                                                                 key={sub.id}
-                                                                className={`flex items-start space-x-2 p-2 rounded-lg border w-full transition-colors ${
+                                                                className={`flex items-start space-x-2 p-2 rounded-lg border w-full transition-colors cursor-pointer ${
                                                                     isPerluDitingkatkanOrangTua
                                                                         ? 'bg-purple-100 border-purple-200'
                                                                         : 'bg-[#f5f6fa] border-[#e6e9f5]'
                                                                 }`}
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    const currentChecked = isCheckboxChecked(student.id, sub.id, 'perlu_ditingkatkan_orangtua');
+                                                                    handleCheckboxChange(student.id, sub.id, 'perlu_ditingkatkan_orangtua', !currentChecked);
+                                                                }}
                                                             >
                                                                 <Checkbox
                                                                     checked={isCheckboxChecked(student.id, sub.id, 'perlu_ditingkatkan_orangtua')}
