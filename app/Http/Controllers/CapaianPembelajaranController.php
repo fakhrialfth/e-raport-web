@@ -45,19 +45,15 @@ class CapaianPembelajaranController extends Controller
         }
 
         $capaianPembelajaran = collect();
-        if ($semesterId) {
+
+        // Only show data if BOTH semester and kelas are selected
+        if ($semesterId && $kelasId) {
             $query = CapaianPembelajaran::with(['semester', 'classRoom', 'sub_capaian_pembelajaran'])
-                ->where('semester_id', $semesterId)->orderBy('id');
+                ->where('semester_id', $semesterId)
+                ->where('kelas_id', $kelasId)
+                ->orderBy('id');
 
-            if ($kelasId) {
-                $query->where('kelas_id', $kelasId);
-            } elseif (!$user->isAdmin() && $user->teacher) {
-                // Jika guru dan tidak memilih kelas spesifik, filter berdasarkan kelas yang dia wakili
-                $managedClassIds = $user->teacher->classRooms->pluck('id');
-                $query->whereIn('kelas_id', $managedClassIds);
-            }
-
-            $capaianPembelajaran = $query->orderBy('nama_capaian')->get();
+            $capaianPembelajaran = $query->get();
         }
 
         return Inertia::render('CapaianPembelajaran/Index', [

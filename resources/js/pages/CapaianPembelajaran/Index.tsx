@@ -193,7 +193,10 @@ export default function Index({ capaianPembelajaran, semesters, kelas, selected_
                             </div>
 
                             <Link href={route('capaian-pembelajaran.create', { semester_id: selected_semester, kelas_id: selected_kelas })}>
-                                <Button className="bg-[#2d3a8c] hover:bg-[#4f5bd5] h-10 px-4 font-semibold flex items-center gap-2 text-sm">
+                                <Button
+                                    disabled={!selected_semester || !selected_kelas}
+                                    className="bg-[#2d3a8c] hover:bg-[#4f5bd5] disabled:bg-gray-400 disabled:cursor-not-allowed h-10 px-4 font-semibold flex items-center gap-2 text-sm"
+                                >
                                     <Plus className="w-4 h-4" />
                                     Buat Capaian
                                 </Button>
@@ -232,7 +235,7 @@ export default function Index({ capaianPembelajaran, semesters, kelas, selected_
                                 <Button
                                     type="button"
                                     variant="outline"
-                                    className="bg-green-600 hover:bg-green-500 text-white hover:text-white h-10 px-4 font-semibold flex items-center gap-2 border-green-500 text-sm"
+                                    className="bg-green-600 hover:bg-green-500 disabled:bg-gray-400 disabled:cursor-not-allowed text-white hover:text-white h-10 px-4 font-semibold flex items-center gap-2 border-green-500 text-sm"
                                     onClick={() => {
                                         const params: any = {};
 
@@ -255,7 +258,7 @@ export default function Index({ capaianPembelajaran, semesters, kelas, selected_
                                         link.click();
                                         document.body.removeChild(link);
                                     }}
-                                    disabled={(!selected_semester || !selected_kelas)}
+                                    disabled={!selected_semester || !selected_kelas}
                                 >
                                     <Download className="w-4 h-4" />
                                     Download Format
