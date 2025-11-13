@@ -23,7 +23,29 @@ class CatatanSiswaController extends Controller
         $kelasId = $request->get('kelas_id');
 
         $semesters = Semester::orderBy('created_at', 'desc')->get();
-        $kelas = ClassRoom::orderBy('nama_kelas')->get();
+
+        // Filter kelas berdasarkan role
+        if ($user->isAdmin()) {
+            $kelas = ClassRoom::orderBy('nama_kelas')->orderBy('sub_kelas')->get();
+        } else {
+            // Guru hanya bisa lihat kelas yang dia wakili
+            if ($user->teacher) {
+                $kelas = ClassRoom::where('wali_kelas_id', $user->teacher->id)
+                    ->orderBy('nama_kelas')
+                    ->orderBy('sub_kelas')
+                    ->get();
+            } else {
+                $kelas = collect();
+            }
+        }
+
+        // Validate if user has access to requested class
+        if ($kelasId && !$user->isAdmin()) {
+            $hasAccess = $kelas->contains('id', $kelasId);
+            if (!$hasAccess) {
+                abort(403, 'Unauthorized action.');
+            }
+        }
 
         $students = [];
         $catatanSiswa = [];
@@ -108,6 +130,31 @@ class CatatanSiswaController extends Controller
                     'success' => false,
                     'message' => 'Unauthorized - only admin and guru can create catatan'
                 ], 403);
+            }
+
+            // Additional validation: check if guru has access to the requested kelas
+            if (!$user->isAdmin() && isset($catatanData[0])) {
+                $requestedKelasId = $catatanData[0]['kelas_id'];
+
+                if ($user->teacher) {
+                    $hasAccess = ClassRoom::where('id', $requestedKelasId)
+                        ->where('wali_kelas_id', $user->teacher->id)
+                        ->exists();
+
+                    if (!$hasAccess) {
+                        \Log::warning('Teacher ' . $user->teacher->id . ' tried to save catatan for kelas ' . $requestedKelasId . ' but is not wali_kelas');
+                        return response()->json([
+                            'success' => false,
+                            'message' => 'Anda tidak memiliki akses untuk mengelola catatan di kelas ini.'
+                        ], 403);
+                    }
+                } else {
+                    \Log::error('Guru user has no teacher relationship for class access validation');
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Akun guru tidak terhubung dengan data guru. Hubungi administrator.'
+                    ], 403);
+                }
             }
 
             $catatanData = $request->input('catatan', []);
