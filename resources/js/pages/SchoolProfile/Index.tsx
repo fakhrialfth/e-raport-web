@@ -198,12 +198,6 @@ export default function SchoolProfile() {
                                             <span>Kepala Sekolah: {data.nama_kepala_sekolah}</span>
                                         </div>
                                     )}
-
-                                    {data.kode_pos && (
-                                        <div className="flex items-center gap-3 text-sm text-[#5a5a89]">
-                                            <span>Kode Pos: {data.kode_pos}</span>
-                                        </div>
-                                    )}
                                 </div>
                             </CardContent>
                         </Card>
