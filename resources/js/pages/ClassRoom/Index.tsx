@@ -94,7 +94,7 @@ export default function Index() {
                                 <Table className='px-2'>
                                     <TableHeader>
                                         <TableRow className="bg-[#f8f9fa] border-b border-[#e6e9f5]">
-                                            <TableHead className="text-[#2d3a8c] font-semibold">Id Kelas</TableHead>
+                                            {/* <TableHead className="text-[#2d3a8c] font-semibold">Id Kelas</TableHead> */}
                                             <TableHead className="text-[#2d3a8c] font-semibold">Kelas</TableHead>
                                             <TableHead className="text-[#2d3a8c] font-semibold">Sub Kelas</TableHead>
                                             <TableHead className="text-[#2d3a8c] font-semibold text-center">Jumlah Siswa</TableHead>
@@ -108,13 +108,13 @@ export default function Index() {
                                                 key={data.id}
                                                 className={index % 2 === 0 ? "bg-white hover:bg-[#f0f1f3]" : "bg-[#f8f9fa] hover:bg-[#f0f1f3]"}
                                             >
-                                                <TableCell>
+                                                {/* <TableCell>
                                                     <div className="flex items-center gap-3">
                                                         <div className='text-center'>
                                                             <p className="font-semibold text-[#2d3a8c] text-center">{data.id}</p>
                                                         </div>
                                                     </div>
-                                                </TableCell>
+                                                </TableCell> */}
                                                 <TableCell>
                                                     <div className="flex items-center gap-3">
                                                         <div className='text-center'>
