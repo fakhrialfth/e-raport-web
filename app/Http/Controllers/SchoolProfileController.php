@@ -34,6 +34,7 @@ class SchoolProfileController extends Controller
             'kecamatan' => 'required|string|max:255',
             'kabupaten' => 'required|string|max:255',
             'provinsi' => 'required|string|max:255',
+            'kode_pos' => 'nullable|string|max:10',
             'tahun_ajaran' => 'required|string|max:255',
         ], [
             'logo.image' => 'File harus berupa gambar.',
@@ -58,6 +59,7 @@ class SchoolProfileController extends Controller
             'kabupaten.max' => 'Kabupaten maksimal 255 karakter.',
             'provinsi.required' => 'Provinsi wajib diisi.',
             'provinsi.max' => 'Provinsi maksimal 255 karakter.',
+            'kode_pos.max' => 'Kode pos maksimal 10 karakter.',
             'tahun_ajaran.required' => 'Tahun ajaran wajib diisi.',
             'tahun_ajaran.string' => 'Tahun ajaran harus berupa teks.',
             'tahun_ajaran.max' => 'Tahun ajaran maksimal 255 karakter.',
@@ -100,6 +102,7 @@ class SchoolProfileController extends Controller
                 'kecamatan' => $request->input('kecamatan'),
                 'kabupaten' => $request->input('kabupaten'),
                 'provinsi' => $request->input('provinsi'),
+                'kode_pos' => $request->input('kode_pos'),
                 'email' => $request->input('email'),
                 'nama_kepala_sekolah' => $request->input('nama_kepala_sekolah')
             ]);
@@ -118,6 +121,7 @@ class SchoolProfileController extends Controller
                 'kecamatan' => $request->input('kecamatan'),
                 'kabupaten' => $request->input('kabupaten'),
                 'provinsi' => $request->input('provinsi'),
+                'kode_pos' => $request->input('kode_pos'),
                 'email' => $request->input('email'),
                 'nama_kepala_sekolah' => $request->input('nama_kepala_sekolah')
             ]);
@@ -146,6 +150,7 @@ class SchoolProfileController extends Controller
             'kecamatan' => 'required|string|max:255',
             'kabupaten' => 'required|string|max:255',
             'provinsi' => 'required|string|max:255',
+            'kode_pos' => 'nullable|string|max:10',
             'email' => 'required|email|max:255',
             'nama_kepala_sekolah' => 'required|string|max:255'
         ], [
@@ -187,6 +192,7 @@ class SchoolProfileController extends Controller
             'kecamatan' => $request->input('kecamatan'),
             'kabupaten' => $request->input('kabupaten'),
             'provinsi' => $request->input('provinsi'),
+            'kode_pos' => $request->input('kode_pos'),
             'email' => $request->input('email'),
             'nama_kepala_sekolah' => $request->input('nama_kepala_sekolah')
         ]);

@@ -27,6 +27,7 @@ interface SchoolProfile {
     kecamatan: string;
     kabupaten: string;
     provinsi: string;
+    kode_pos?: string;
     tahun_ajaran: string;
     email?: string;
     nama_kepala_sekolah?: string;
@@ -78,6 +79,7 @@ export default function SchoolProfile() {
         kecamatan: currentSchoolProfile?.kecamatan ?? '',
         kabupaten: currentSchoolProfile?.kabupaten ?? '',
         provinsi: currentSchoolProfile?.provinsi ?? '',
+        kode_pos: currentSchoolProfile?.kode_pos ?? '',
         tahun_ajaran: currentSchoolProfile?.tahun_ajaran ?? '',
     });
 
@@ -97,6 +99,7 @@ export default function SchoolProfile() {
         formData.append('kecamatan', data.kecamatan);
         formData.append('kabupaten', data.kabupaten);
         formData.append('provinsi', data.provinsi);
+        formData.append('kode_pos', data.kode_pos);
         formData.append('tahun_ajaran', data.tahun_ajaran);
 
         // Add file if exists
@@ -193,6 +196,12 @@ export default function SchoolProfile() {
                                     {data.nama_kepala_sekolah && (
                                         <div className="flex items-center gap-3 text-sm text-[#5a5a89]">
                                             <span>Kepala Sekolah: {data.nama_kepala_sekolah}</span>
+                                        </div>
+                                    )}
+
+                                    {data.kode_pos && (
+                                        <div className="flex items-center gap-3 text-sm text-[#5a5a89]">
+                                            <span>Kode Pos: {data.kode_pos}</span>
                                         </div>
                                     )}
                                 </div>
@@ -334,6 +343,21 @@ export default function SchoolProfile() {
                                                 value={data.provinsi}
                                                 onChange={(e) => setData('provinsi', e.target.value)}
                                                 placeholder="Masukkan provinsi"
+                                            />
+                                        </div>
+
+                                        <div className="space-y-2">
+                                            <Label htmlFor="kode_pos" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
+                                                Kode Pos
+                                            </Label>
+                                            <Input
+                                                id="kode_pos"
+                                                type="text"
+                                                className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
+                                                value={data.kode_pos}
+                                                onChange={(e) => setData('kode_pos', e.target.value)}
+                                                placeholder="Masukkan kode pos"
+                                                maxLength={5}
                                             />
                                         </div>
 

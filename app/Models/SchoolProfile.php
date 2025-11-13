@@ -18,6 +18,7 @@ class SchoolProfile extends Model
         'kecamatan',
         'kabupaten',
         'provinsi',
+        'kode_pos',
         'email',
         'nama_kepala_sekolah'
     ];
