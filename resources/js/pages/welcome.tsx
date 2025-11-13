@@ -494,7 +494,7 @@ export default function Welcome() {
                                     Platform digital terpercaya untuk mengelola rapor TK dengan mudah, cepat, dan profesional. Mendukung pendidikan anak Indonesia menuju masa depan yang lebih baik.
                                 </p>
                                 <div className="flex gap-4">
-                                    <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center hover:bg-blue-600 transition cursor-pointer">
+                                    {/* <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center hover:bg-blue-600 transition cursor-pointer">
                                         <span className="text-sm font-bold">f</span>
                                     </div>
                                     <div className="w-10 h-10 bg-pink-500 rounded-full flex items-center justify-center hover:bg-pink-600 transition cursor-pointer">
@@ -505,6 +505,10 @@ export default function Welcome() {
                                     </div>
                                     <div className="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center hover:bg-red-600 transition cursor-pointer">
                                         <span className="text-sm font-bold">yt</span>
+                                    </div> */}
+                                    <div className='flex items-center gap-2'>
+                                        <img src="/storage/photos/Logo-IGTKI.png" alt="logo-tk" className="w-12 h-12" />
+                                        <p>IGTK Kab Sukabumi</p>
                                     </div>
                                 </div>
                             </div>
