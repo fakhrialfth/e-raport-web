@@ -314,7 +314,7 @@ export default function Index({ capaianPembelajaran, semesters, kelas, selected_
                                         </TableCell>
                                         <TableCell className="border-r border-[#e6e9f5] w-96">
                                             {cp.sub_capaian_pembelajaran && cp.sub_capaian_pembelajaran.length > 0 ? (
-                                                <div className="space-y-2 max-h-40 overflow-y-auto pr-2">
+                                                <div className="space-y-2 max-h-80 overflow-y-auto pr-2">
                                                     {cp.sub_capaian_pembelajaran.map((sub, subIndex) => (
                                                         <div key={sub.id} className="flex items-start space-x-2 group">
                                                             <span className="inline-flex items-center justify-center w-6 h-6 text-xs font-bold text-white bg-[#4f5bd5] rounded-full flex-shrink-0 mt-0.5">
