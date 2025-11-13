@@ -409,6 +409,7 @@ class NilaiSiswaController extends Controller
             }
 
             return response()->json([
+                'success' => true,
                 'message' => 'Nilai siswa berhasil disimpan.',
                 'data' => $results,
                 'session_id' => session()->getId(),
@@ -421,6 +422,7 @@ class NilaiSiswaController extends Controller
             \Log::error('CSRF Token: ' . ($request->header('X-CSRF-TOKEN') ?: 'None'));
 
             return response()->json([
+                'success' => false,
                 'message' => 'Terjadi kesalahan saat menyimpan nilai: ' . $e->getMessage(),
                 'error' => $e->getMessage(),
                 'session_id' => session()->getId(),
@@ -441,6 +443,9 @@ class NilaiSiswaController extends Controller
         $nilai = NilaiSiswa::findOrFail($id);
         $nilai->delete();
 
-        return response()->json(['message' => 'Nilai siswa berhasil dihapus.']);
+        return response()->json([
+                'success' => true,
+                'message' => 'Nilai siswa berhasil dihapus.'
+            ]);
     }
 }
