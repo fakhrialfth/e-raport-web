@@ -529,12 +529,34 @@ export default function Welcome() {
                                 <h4 className="font-bold text-lg mb-4">Hubungi Kami</h4>
                                 <ul className="space-y-3 text-gray-300">
                                     <li className="flex items-center gap-2">
-                                        <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
-                                        fiqrihasan41@guru.sma.belajar.id
+                                        <div className="w-2 h-2 bg-red-400 rounded-full flex-shrink-0"></div>
+                                        <span>fiqrihasan41@guru.sma.belajar.id</span>
                                     </li>
                                     <li className="flex items-center gap-2">
                                         <div className="w-2 h-2 bg-green-400 rounded-full"></div>
                                         +62 857-7588-8873
+                                    </li>
+                                </ul>
+                            </div>
+
+                            {/* Developer Info */}
+                            <div>
+                                <h4 className="font-bold text-lg mb-4">Developer</h4>
+                                <div className="text-sm text-gray-400 mb-3">Aplikasi oleh:</div>
+                                <ul className="space-y-3 text-gray-300">
+                                    <li className="flex items-center gap-2">
+                                        {/* <div className="w-2 h-2 bg-purple-400 rounded-full"></div> */}
+                                        <img src="/storage/photos/gmail.png" alt="logo-tk" className="w-[30px] h-[30px]" />
+                                        <a href="mailto:devrumahkita@gmail.com" className="hover:text-white transition">
+                                            devrumahkita@gmail.com
+                                        </a>
+                                    </li>
+                                    <li className="flex items-center gap-2">
+                                        {/* <div className="w-2 h-2 bg-pink-400 rounded-full"></div> */}
+                                        <img src="/storage/photos/instagram.png" alt="logo-tk" className="w-[33px] h-[32px]" />
+                                        <a href="https://www.instagram.com/rumahkita_dev/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">
+                                            @rumahkita_dev
+                                        </a>
                                     </li>
                                 </ul>
                             </div>
