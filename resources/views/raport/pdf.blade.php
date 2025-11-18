@@ -119,9 +119,18 @@
 </style>
 </head>
 <body>
+@php
+    // Tentukan apakah menggunakan pola dekoratif
+    $use_template_background = false;
+
+    if (isset($raport_template_setting) && $raport_template_setting) {
+        $use_template_background = $raport_template_setting->menggunakan_template_background;
+    }
+@endphp
 
 <!-- ================= PAGE 1 ================= -->
 <div>
+    @if($use_template_background)
     <!-- Pola Dekoratif Halaman 1 -->
     <!-- Lingkaran besar -->
     <div style="position: absolute; top: -20px; left: -20px; width: 80px; height: 80px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
@@ -159,6 +168,7 @@
     <!-- Bentuk segitiga (menggunakan border trick) -->
     <div style="position: absolute; top: 350px; left: -10px; width: 0; height: 0; border-left: 20px solid transparent; border-right: 20px solid transparent; border-bottom: 35px solid #fde6a2; opacity: 0.4; z-index: -1;"></div>
     <div style="position: absolute; top: 380px; right: -15px; width: 0; height: 0; border-left: 18px solid transparent; border-right: 18px solid transparent; border-bottom: 30px solid #d9c7f1; opacity: 0.4; z-index: -1;"></div>
+    @endif
 
     <h2>PETUNJUK PENGGUNAAN</h2>
     <ol>
@@ -176,6 +186,7 @@
 
 <!-- ================= PAGE 2 ================= -->
 <div>
+    @if($use_template_background)
     <!-- Pola Dekoratif Halaman 2 -->
     <!-- Lingkaran besar -->
     <div style="position: absolute; top: -25px; right: -25px; width: 85px; height: 85px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
@@ -219,6 +230,7 @@
     <!-- Bentuk diamond -->
     <div style="position: absolute; top: 280px; left: 20px; width: 30px; height: 30px; background-color: #d9c7f1; transform: rotate(45deg); opacity: 0.5; z-index: -1;"></div>
     <div style="position: absolute; bottom: 120px; right: 25px; width: 25px; height: 25px; background-color: #fde6a2; transform: rotate(45deg); opacity: 0.6; z-index: -1;"></div>
+    @endif
 
     <h2>KETERANGAN NILAI KUALITATIF</h2>
     <ol>
@@ -243,6 +255,7 @@
 
 <!-- ================= PAGE 3 ================= -->
 <div>
+    @if($use_template_background)
     <!-- Pola Dekoratif Halaman 3 -->
     <!-- Lingkaran besar -->
     <div style="position: absolute; top: -30px; left: 20px; width: 90px; height: 90px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
@@ -295,6 +308,7 @@
     <div style="position: absolute; top: 90px; right: 100px; width: 4px; height: 4px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
     <div style="position: absolute; top: 200px; left: 80px; width: 3px; height: 3px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.8;"></div>
     <div style="position: absolute; bottom: 100px; right: 80px; width: 4px; height: 4px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
+    @endif
 
     @php
         $logoSource = null;
@@ -364,6 +378,7 @@
 
 <!-- ================= PAGE 4 ================= -->
 <div>
+    @if($use_template_background)
     <!-- Pola Dekoratif Halaman 4 -->
     <!-- Lingkaran besar -->
     <div style="position: absolute; top: -20px; right: 30px; width: 95px; height: 95px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
@@ -434,6 +449,7 @@
     <div style="position: absolute; top: 30px; left: 170px; width: 4px; height: 4px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
     <div style="position: absolute; top: 40px; left: 180px; width: 3px; height: 3px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
     <div style="position: absolute; top: 20px; left: 185px; width: 4px; height: 4px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
+    @endif
 
     <h3 class="center">KETERANGAN DIRI ANAK DIDIK</h3>
     <table>
@@ -604,6 +620,7 @@
         </table>
     </div>
 
+    @if($use_template_background)
     <!-- Pola Dekoratif Halaman 5 -->
     <!-- Lingkaran besar -->
     <div style="position: absolute; top: -25px; left: 10px; width: 88px; height: 88px; background-color: #f9c5d1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
@@ -676,6 +693,7 @@
     <div style="position: absolute; top: 95px; left: 215px; width: 3px; height: 3px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
     <div style="position: absolute; top: 90px; left: 225px; width: 3px; height: 3px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
     <div style="position: absolute; top: 80px; left: 235px; width: 3px; height: 3px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
+    @endif
 
     <table style="border-collapse: collapse; width: 100%; margin-bottom: 10px;">
         <tr>
@@ -802,7 +820,8 @@
             
             <div style="border: 1px solid #000;">
                 <!-- Pola Dekoratif untuk Halaman Capaian {{ $index + 1 }} -->
-                @if($index == 1)
+                @if($use_template_background)
+                    @if($index == 1)
                     <!-- Pola untuk halaman capaian kedua -->
                     <div style="position: absolute; top: -20px; left: -15px; width: 75px; height: 75px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.6;"></div>
                     <div style="position: absolute; top: 40px; right: -25px; width: 90px; height: 90px; background-color: #fde6a2; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
@@ -957,6 +976,7 @@
                     <div style="position: absolute; top: 185px; right: 168px; width: 2px; height: 10px; background-color: #f9c5d1; transform: rotate(40deg); opacity: 0.6; z-index: -1;"></div>
                     <div style="position: absolute; top: 178px; right: 176px; width: 2px; height: 14px; background-color: #a7d8f0; transform: rotate(10deg); opacity: 0.7; z-index: -1;"></div>
 
+                  @endif
                 @endif
                 @php
                     $color_class = 'section-title-green';
@@ -1185,6 +1205,7 @@
         </table>
     </div>
 
+    @if($use_template_background)
     <!-- Pola Dekoratif Halaman 6 -->
     <!-- Lingkaran besar -->
     <div style="position: absolute; top: -20px; right: -20px; width: 86px; height: 86px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.5;"></div>
@@ -1261,6 +1282,7 @@
     <!-- Bentuk diamond -->
     <div style="position: absolute; bottom: 200px; left: 140px; width: 28px; height: 28px; background-color: #fde6a2; transform: rotate(45deg); opacity: 0.5; z-index: -1;"></div>
     <div style="position: absolute; top: 300px; right: 140px; width: 22px; height: 22px; background-color: #a7d8f0; transform: rotate(45deg); opacity: 0.6; z-index: -1;"></div>
+    @endif
 
     <h3 class="center">Catatan Perkembangan</h3>
     <!-- Buatkan table disini untuk mengisi catatan secara manual dengan kolom nya di isi titik-titik -->
