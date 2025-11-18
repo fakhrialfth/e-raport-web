@@ -843,62 +843,55 @@
                 @if(!empty($capaian['sub_capaian']))
                 <div style='padding: 10px;'>
                     <!-- Paragraf 1: Capaian yang sudah tercapai -->
-                    <span style="text-align: justify;">
-                        &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Alhamdulillah di semester ini <span>{{ $student->nama_siswa ?? 'NAMA SISWA' }}</span> sudah mampu<span>
-                            @php
-                                $capaian_tercapai = collect($capaian['sub_capaian'])->filter(function($sub) {
-                                    return isset($sub['status_capaian']) &&
-                                        in_array(strtolower($sub['status_capaian']), ['tercapai', 'sudah', 'ya', ' ✓', '✓']);
-                                })->pluck('nama_sub_capaian')->join(', ', ' dan ');
-                            @endphp
-                            @if(!empty($capaian_tercapai))
-                                {{ $capaian_tercapai }}.
-                            @else
-                                <!-- Jika tidak ada yang tercapai secara eksplisit -->
-                                .........................................................................
-                            @endif
-                        </span>
-                    </span>
-                    </br>
+                    <p style="text-align: justify; text-indent: 2em; line-height: 1.5; margin: 8px 0;">
+                        Alhamdulillah di semester ini <span>{{ $student->nama_siswa ?? 'NAMA SISWA' }}</span> sudah mampu
+                        @php
+                            $capaian_tercapai = collect($capaian['sub_capaian'])->filter(function($sub) {
+                                return isset($sub['status_capaian']) &&
+                                    in_array(strtolower($sub['status_capaian']), ['tercapai', 'sudah', 'ya', ' ✓', '✓']);
+                            })->pluck('nama_sub_capaian')->join(', ', ' dan ');
+                        @endphp
+                        @if(!empty($capaian_tercapai))
+                            {{ $capaian_tercapai }}.
+                        @else
+                            <!-- Jika tidak ada yang tercapai secara eksplisit -->
+                            .........................................................................
+                        @endif
+                    </p>
 
                     <!-- Paragraf 2: Capaian yang perlu ditingkatkan guru -->
-                    <span style="text-align: justify;">
-                        &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Di Semester depan, saya akan membantu ananda untuk 
-                        <span style="text-align: justify;">
-                            @php
-                                $perlu_ditingkatkan_guru = collect($capaian['sub_capaian'])->filter(function($sub) {
-                                    return isset($sub['status_capaian']) &&
-                                        in_array(strtolower($sub['status_capaian']), ['perlu_ditingkatkan_guru', 'belum', 'tidak', '✗', '×']);
-                                })->pluck('nama_sub_capaian')->join(', ', ' dan ');
-                            @endphp
-                            @if(!empty($perlu_ditingkatkan_guru))
-                                {{ $perlu_ditingkatkan_guru }}.
-                            @else
-                                <!-- Jika semua sudah tercapai, berikan motivasi -->
-                                terus mengasih kemampuan yang sudah dimiliki dan mengembangkan potensi baru.
-                            @endif
-                        </span>
-                    </span>
-                    </br>
+                    <p style="text-align: justify; text-indent: 2em; line-height: 1.5; margin: 8px 0;">
+                        Di Semester depan, saya akan membantu ananda untuk
+                        @php
+                            $perlu_ditingkatkan_guru = collect($capaian['sub_capaian'])->filter(function($sub) {
+                                return isset($sub['status_capaian']) &&
+                                    in_array(strtolower($sub['status_capaian']), ['perlu_ditingkatkan_guru', 'belum', 'tidak', '✗', '×']);
+                            })->pluck('nama_sub_capaian')->join(', ', ' dan ');
+                        @endphp
+                        @if(!empty($perlu_ditingkatkan_guru))
+                            {{ $perlu_ditingkatkan_guru }}.
+                        @else
+                            <!-- Jika semua sudah tercapai, berikan motivasi -->
+                            terus mengasih kemampuan yang sudah dimiliki dan mengembangkan potensi baru.
+                        @endif
+                    </p>
 
                     <!-- Paragraf 3: Capaian yang perlu ditingkatkan orangtua -->
-                    <span style="text-align: justify;">
-                        &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Di rumah, ayah dan bunda dapat membantu ananda untuk,
-                        <span style="text-align: justify;">
-                            @php
-                                $perlu_ditingkatkan_orangtua = collect($capaian['sub_capaian'])->filter(function($sub) {
-                                    return isset($sub['status_capaian']) &&
-                                        in_array(strtolower($sub['status_capaian']), ['perlu_ditingkatkan_orangtua', 'butuh dukungan', 'bantuan']);
-                                })->pluck('nama_sub_capaian')->join(', ', ' dan ');
-                            @endphp
-                            @if(!empty($perlu_ditingkatkan_orangtua))
-                                {{ $perlu_ditingkatkan_orangtua }}.
-                            @else
-                                <!-- Default bimbingan untuk orangtua -->
-                                memberikan dukungan dan motivasi positif dalam kegiatan sehari-hari, serta menciptakan lingkungan yang mendukung pertumbuhan dan perkembangan ananda.
-                            @endif
-                        </span>
-                    </span>
+                    <p style="text-align: justify; text-indent: 2em; line-height: 1.5; margin: 8px 0;">
+                        Di rumah, ayah dan bunda dapat membantu ananda untuk
+                        @php
+                            $perlu_ditingkatkan_orangtua = collect($capaian['sub_capaian'])->filter(function($sub) {
+                                return isset($sub['status_capaian']) &&
+                                    in_array(strtolower($sub['status_capaian']), ['perlu_ditingkatkan_orangtua', 'butuh dukungan', 'bantuan']);
+                            })->pluck('nama_sub_capaian')->join(', ', ' dan ');
+                        @endphp
+                        @if(!empty($perlu_ditingkatkan_orangtua))
+                            {{ $perlu_ditingkatkan_orangtua }}.
+                        @else
+                            <!-- Default bimbingan untuk orangtua -->
+                            memberikan dukungan dan motivasi positif dalam kegiatan sehari-hari, serta menciptakan lingkungan yang mendukung pertumbuhan dan perkembangan ananda.
+                        @endif
+                    </p>
                 </div>
 
                     <!-- Foto Kegiatan untuk capaian ini -->
