@@ -14,6 +14,7 @@ use App\Http\Controllers\DebugController;
 use App\Http\Controllers\FotoKegiatanSiswaController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\CatatanSiswaController;
+use App\Http\Controllers\RaportTemplateSettingController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -124,6 +125,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // raport management
         Route::prefix('raport')->group(function () {
             Route::get('/', [RaportController::class, 'index'])->name('raport.index');
+            Route::get('/settings', [RaportTemplateSettingController::class, 'index'])->name('raport.settings');
+            Route::post('/settings', [RaportTemplateSettingController::class, 'store'])->name('raport.settings.store');
             Route::get('/{student_id}/download', [RaportController::class, 'download'])->name('raport.download');
             // Route::get('/{student_id}/download-doc', [RaportController::class, 'downloadDoc'])->name('raport.download-doc');
             Route::get('/{student_id}/preview', [RaportController::class, 'previewPdf'])->name('raport.preview');

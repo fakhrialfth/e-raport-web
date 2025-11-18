@@ -12,6 +12,7 @@ use App\Models\Kehadiran;
 use App\Models\SchoolProfile;
 use App\Models\FotoKegiatanSiswa;
 use App\Models\CatatanSiswa;
+use App\Models\RaportTemplateSetting;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -202,6 +203,9 @@ class RaportController extends Controller
             // Ambil data profil sekolah
             $schoolProfile = SchoolProfile::first();
 
+            // Ambil data template setting raport
+            $raportTemplateSetting = RaportTemplateSetting::first();
+
             // Ambil data foto kegiatan siswa
             $fotoKegiatan = FotoKegiatanSiswa::where('siswa_id', $student_id)
                 ->whereIn('nama_capaian_id', $capaianPembelajaran->pluck('id'))
@@ -233,6 +237,7 @@ class RaportController extends Controller
                 'kehadiran' => $kehadiran,
                 'catatan_siswa' => $catatanSiswa,
                 'school_profile' => $schoolProfile,
+                'raport_template_setting' => $raportTemplateSetting,
                 'foto_kegiatan' => $fotoKegiatan,
                 'tanggal_cetak' => Carbon::now('Asia/Jakarta')->format('d F Y'),
                 'tahun_ajaran' => $this->getTahunAjaran($semester),
@@ -516,6 +521,9 @@ class RaportController extends Controller
             // Ambil data profil sekolah
             $schoolProfile = SchoolProfile::first();
 
+            // Ambil data template setting raport
+            $raportTemplateSetting = RaportTemplateSetting::first();
+
             // Ambil data foto kegiatan siswa
             $fotoKegiatan = FotoKegiatanSiswa::where('siswa_id', $student_id)
                 ->whereIn('nama_capaian_id', $capaianPembelajaran->pluck('id'))
@@ -536,6 +544,7 @@ class RaportController extends Controller
                 'kehadiran' => $kehadiran,
                 'catatan_siswa' => $catatanSiswa,
                 'school_profile' => $schoolProfile,
+                'raport_template_setting' => $raportTemplateSetting,
                 'foto_kegiatan' => $fotoKegiatan,
                 'tanggal_cetak' => Carbon::now('Asia/Jakarta')->format('d F Y'),
                 'tahun_ajaran' => $this->getTahunAjaran($semester),

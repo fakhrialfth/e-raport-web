@@ -296,13 +296,38 @@
     <div style="position: absolute; top: 200px; left: 80px; width: 3px; height: 3px; background-color: #a7d8f0; border-radius: 50%; z-index: -1; opacity: 0.8;"></div>
     <div style="position: absolute; bottom: 100px; right: 80px; width: 4px; height: 4px; background-color: #d9c7f1; border-radius: 50%; z-index: -1; opacity: 0.7;"></div>
 
-    @if(file_exists(storage_path('app/public/photos/logo-garuda.png')))
+    @php
+        $logoSource = null;
+        $logoType = 'png';
+
+        // Prioritaskan logo dari raport_template_setting
+        if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_biodata_sekolah)) {
+            $logoPath = storage_path('app/public/' . $raport_template_setting->logo_biodata_sekolah);
+            if (file_exists($logoPath)) {
+                $logoSource = $logoPath;
+                // Detect image type from file extension
+                $logoType = strtolower(pathinfo($logoPath, PATHINFO_EXTENSION));
+                if ($logoType == 'jpg') $logoType = 'jpeg';
+            }
+        }
+
+        // Jika tidak ada logo dari setting, gunakan logo garuda default
+        if (!$logoSource) {
+            $garudaPath = storage_path('app/public/photos/logo-garuda.jpeg');
+            if (file_exists($garudaPath)) {
+                $logoSource = $garudaPath;
+                $logoType = 'jpeg';
+            }
+        }
+    @endphp
+
+    @if($logoSource)
         @php
-            $imageData = base64_encode(file_get_contents(storage_path('app/public/photos/logo-garuda.png')));
-            $src = 'data:image/png;base64,' . $imageData;
+            $imageData = base64_encode(file_get_contents($logoSource));
+            $src = 'data:image/' . $logoType . ';base64,' . $imageData;
         @endphp
         <div style="text-align: center; margin-bottom: 20px;">
-            <img src="{{ $src }}" alt="Garuda" style="width: 180px; height: auto; display: inline-block;">
+            <img src="{{ $src }}" alt="Logo Sekolah" style="width: 180px; height: auto; display: inline-block;">
         </div>
     @endif
     <h2>LAPORAN</h2>
@@ -447,6 +472,19 @@
         <tr><td></td><td>Provinsi</td><td>: {{ $student->provinsi ?? 'N/A' }}</td></tr>
     </table>
 
+    @php
+        // Tentukan tanggal cetak - prioritaskan dari raport_template_setting
+        $tanggal_ttd = $tanggal_cetak; // fallback ke existing
+
+        if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->tanggal_penandatanganan)) {
+            try {
+                $tanggal_ttd = \Carbon\Carbon::parse($raport_template_setting->tanggal_penandatanganan)->format('d F Y');
+            } catch (\Exception $e) {
+                $tanggal_ttd = $tanggal_cetak; // fallback jika parsing gagal
+            }
+        }
+    @endphp
+
     <table style="width: 100%; margin-top: 25px;">
         <tr>
             <td style="width: 40%; text-align: center; vertical-align: bottom;">
@@ -469,7 +507,7 @@
             </td>
             <td style="width: 60%; text-align: left; vertical-align: bottom;">
                 <!-- <p style="margin: 0;"> -->
-                    {{ $school_profile->kecamatan ?? 'N/A' }}, {{ $tanggal_cetak }} </br>
+                    {{ $school_profile->kecamatan ?? 'N/A' }}, {{ $tanggal_ttd }} </br>
                     Kepala {{ $school_profile->nama_sekolah ?? 'TK IRSYADUL ATHFAL' }} <br><br><br><br>
                     <b><u>{{ $school_profile->nama_kepala_sekolah ?? 'Siti Djulaiha, S.Pd' }}</u></b>
                 <!-- </p> -->
@@ -489,11 +527,35 @@
             <tr>
                 <!-- Logo Kiri -->
                 <td style="width: 15%; text-align: center; vertical-align: middle;">
-                    @if(file_exists(storage_path('app/public/photos/dinas-pendidikan-sukabumi.png')))
-                        @php
-                            $imageData = base64_encode(file_get_contents(storage_path('app/public/photos/dinas-pendidikan-sukabumi.png')));
-                            $src = 'data:image/png;base64,' . $imageData;
-                        @endphp
+                    @php
+                                $logoKiriSource = null;
+                                $logoKiriType = 'png';
+
+                                // Prioritaskan logo dari raport_template_setting
+                                if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_kop_kiri)) {
+                                    $logoKiriPath = storage_path('app/public/' . $raport_template_setting->logo_kop_kiri);
+                                    if (file_exists($logoKiriPath)) {
+                                        $logoKiriSource = $logoKiriPath;
+                                        $logoKiriType = strtolower(pathinfo($logoKiriPath, PATHINFO_EXTENSION));
+                                        if ($logoKiriType == 'jpg') $logoKiriType = 'jpeg';
+                                    }
+                                }
+
+                                // Jika tidak ada logo dari setting, gunakan logo dinas-pendidikan-sukabumi default
+                                if (!$logoKiriSource) {
+                                    $defaultPath = storage_path('app/public/photos/dinas-pendidikan-sukabumi.png');
+                                    if (file_exists($defaultPath)) {
+                                        $logoKiriSource = $defaultPath;
+                                        $logoKiriType = 'png';
+                                    }
+                                }
+                            @endphp
+
+                            @if($logoKiriSource)
+                                @php
+                                    $imageData = base64_encode(file_get_contents($logoKiriSource));
+                                    $src = 'data:image/' . $logoKiriType . ';base64,' . $imageData;
+                                @endphp
                         <img src="{{ $src }}" alt="Logo Kiri" style="width: 80px; height: auto;">
                     @endif
                 </td>
@@ -509,13 +571,33 @@
 
                 <!-- Logo Kanan -->
                 <td style="width: 15%; text-align: center; vertical-align: middle;">
-                    @if(!empty($school_profile->logo) && file_exists(public_path('storage/' . $school_profile->logo)))
+                    @php
+                        $logoKananSource = null;
+                        $logoKananType = 'png';
+
+                        // Prioritaskan logo dari raport_template_setting
+                        if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_kop_kanan)) {
+                            $logoKananPath = storage_path('app/public/' . $raport_template_setting->logo_kop_kanan);
+                            if (file_exists($logoKananPath)) {
+                                $logoKananSource = $logoKananPath;
+                                $logoKananType = strtolower(pathinfo($logoKananPath, PATHINFO_EXTENSION));
+                                if ($logoKananType == 'jpg') $logoKananType = 'jpeg';
+                            }
+                        }
+
+                        // Jika tidak ada logo dari setting, gunakan logo sekolah dari school profile
+                        if (!$logoKananSource && !empty($school_profile->logo) && file_exists(public_path('storage/' . $school_profile->logo))) {
+                            $logoKananSource = public_path('storage/' . $school_profile->logo);
+                            $logoKananType = pathinfo($logoKananSource, PATHINFO_EXTENSION);
+                        }
+                    @endphp
+
+                    @if($logoKananSource)
                         @php
-                            $imageData = base64_encode(file_get_contents(public_path('storage/' . $school_profile->logo)));
-                            $imageType = pathinfo(public_path('storage/' . $school_profile->logo), PATHINFO_EXTENSION);
-                            $src = 'data:image/' . $imageType . ';base64,' . $imageData;
+                            $imageData = base64_encode(file_get_contents($logoKananSource));
+                            $src = 'data:image/' . $logoKananType . ';base64,' . $imageData;
                         @endphp
-                        <img src="{{ $src }}" alt="Logo Sekolah" style="width: 80px; height: auto;">
+                        <img src="{{ $src }}" alt="Logo Kanan" style="width: 80px; height: auto;">
                     @endif
                 </td>
             </tr>
@@ -640,10 +722,34 @@
                     <tr>
                         <!-- Logo Kiri -->
                         <td style="width: 15%; text-align: center; vertical-align: middle;">
-                            @if(file_exists(storage_path('app/public/photos/dinas-pendidikan-sukabumi.png')))
+                            @php
+                                $logoKiriSource = null;
+                                $logoKiriType = 'png';
+
+                                // Prioritaskan logo dari raport_template_setting
+                                if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_kop_kiri)) {
+                                    $logoKiriPath = storage_path('app/public/' . $raport_template_setting->logo_kop_kiri);
+                                    if (file_exists($logoKiriPath)) {
+                                        $logoKiriSource = $logoKiriPath;
+                                        $logoKiriType = strtolower(pathinfo($logoKiriPath, PATHINFO_EXTENSION));
+                                        if ($logoKiriType == 'jpg') $logoKiriType = 'jpeg';
+                                    }
+                                }
+
+                                // Jika tidak ada logo dari setting, gunakan logo dinas-pendidikan-sukabumi default
+                                if (!$logoKiriSource) {
+                                    $defaultPath = storage_path('app/public/photos/dinas-pendidikan-sukabumi.png');
+                                    if (file_exists($defaultPath)) {
+                                        $logoKiriSource = $defaultPath;
+                                        $logoKiriType = 'png';
+                                    }
+                                }
+                            @endphp
+
+                            @if($logoKiriSource)
                                 @php
-                                    $imageData = base64_encode(file_get_contents(storage_path('app/public/photos/dinas-pendidikan-sukabumi.png')));
-                                    $src = 'data:image/png;base64,' . $imageData;
+                                    $imageData = base64_encode(file_get_contents($logoKiriSource));
+                                    $src = 'data:image/' . $logoKiriType . ';base64,' . $imageData;
                                 @endphp
                                 <img src="{{ $src }}" alt="Logo Kiri" style="width: 80px; height: auto;">
                             @endif
@@ -660,13 +766,33 @@
 
                         <!-- Logo Kanan -->
                         <td style="width: 15%; text-align: center; vertical-align: middle;">
-                            @if(!empty($school_profile->logo) && file_exists(public_path('storage/' . $school_profile->logo)))
+                            @php
+                                $logoKananSource2 = null;
+                                $logoKananType2 = 'png';
+
+                                // Prioritaskan logo dari raport_template_setting
+                                if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_kop_kanan)) {
+                                    $logoKananPath2 = storage_path('app/public/' . $raport_template_setting->logo_kop_kanan);
+                                    if (file_exists($logoKananPath2)) {
+                                        $logoKananSource2 = $logoKananPath2;
+                                        $logoKananType2 = strtolower(pathinfo($logoKananPath2, PATHINFO_EXTENSION));
+                                        if ($logoKananType2 == 'jpg') $logoKananType2 = 'jpeg';
+                                    }
+                                }
+
+                                // Jika tidak ada logo dari setting, gunakan logo sekolah dari school profile
+                                if (!$logoKananSource2 && !empty($school_profile->logo) && file_exists(public_path('storage/' . $school_profile->logo))) {
+                                    $logoKananSource2 = public_path('storage/' . $school_profile->logo);
+                                    $logoKananType2 = pathinfo($logoKananSource2, PATHINFO_EXTENSION);
+                                }
+                            @endphp
+
+                            @if($logoKananSource2)
                                 @php
-                                    $imageData = base64_encode(file_get_contents(public_path('storage/' . $school_profile->logo)));
-                                    $imageType = pathinfo(public_path('storage/' . $school_profile->logo), PATHINFO_EXTENSION);
-                                    $src = 'data:image/' . $imageType . ';base64,' . $imageData;
+                                    $imageData2 = base64_encode(file_get_contents($logoKananSource2));
+                                    $src2 = 'data:image/' . $logoKananType2 . ';base64,' . $imageData2;
                                 @endphp
-                                <img src="{{ $src }}" alt="Logo Sekolah" style="width: 80px; height: auto;">
+                                <img src="{{ $src2 }}" alt="Logo Kanan" style="width: 80px; height: auto;">
                             @endif
                         </td>
                     </tr>
@@ -982,10 +1108,34 @@
             <tr>
                 <!-- Logo Kiri -->
                 <td style="width: 15%; text-align: center; vertical-align: middle;">
-                    @if(file_exists(storage_path('app/public/photos/dinas-pendidikan-sukabumi.png')))
+                    @php
+                        $logoKiriSource = null;
+                        $logoKiriType = 'png';
+
+                        // Prioritaskan logo dari raport_template_setting
+                        if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_kop_kiri)) {
+                            $logoKiriPath = storage_path('app/public/' . $raport_template_setting->logo_kop_kiri);
+                            if (file_exists($logoKiriPath)) {
+                                $logoKiriSource = $logoKiriPath;
+                                $logoKiriType = strtolower(pathinfo($logoKiriPath, PATHINFO_EXTENSION));
+                                if ($logoKiriType == 'jpg') $logoKiriType = 'jpeg';
+                            }
+                        }
+
+                        // Jika tidak ada logo dari setting, gunakan logo dinas-pendidikan-sukabumi default
+                        if (!$logoKiriSource) {
+                            $defaultPath = storage_path('app/public/photos/dinas-pendidikan-sukabumi.png');
+                            if (file_exists($defaultPath)) {
+                                $logoKiriSource = $defaultPath;
+                                $logoKiriType = 'png';
+                            }
+                        }
+                    @endphp
+
+                    @if($logoKiriSource)
                         @php
-                            $imageData = base64_encode(file_get_contents(storage_path('app/public/photos/dinas-pendidikan-sukabumi.png')));
-                            $src = 'data:image/png;base64,' . $imageData;
+                            $imageData = base64_encode(file_get_contents($logoKiriSource));
+                            $src = 'data:image/' . $logoKiriType . ';base64,' . $imageData;
                         @endphp
                         <img src="{{ $src }}" alt="Logo Kiri" style="width: 80px; height: auto;">
                     @endif
@@ -1002,13 +1152,33 @@
 
                 <!-- Logo Kanan -->
                 <td style="width: 15%; text-align: center; vertical-align: middle;">
-                    @if(!empty($school_profile->logo) && file_exists(public_path('storage/' . $school_profile->logo)))
+                    @php
+                        $logoKananSource2 = null;
+                        $logoKananType2 = 'png';
+
+                        // Prioritaskan logo dari raport_template_setting
+                        if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_kop_kanan)) {
+                            $logoKananPath2 = storage_path('app/public/' . $raport_template_setting->logo_kop_kanan);
+                            if (file_exists($logoKananPath2)) {
+                                $logoKananSource2 = $logoKananPath2;
+                                $logoKananType2 = strtolower(pathinfo($logoKananPath2, PATHINFO_EXTENSION));
+                                if ($logoKananType2 == 'jpg') $logoKananType2 = 'jpeg';
+                            }
+                        }
+
+                        // Jika tidak ada logo dari setting, gunakan logo sekolah dari school profile
+                        if (!$logoKananSource2 && !empty($school_profile->logo) && file_exists(public_path('storage/' . $school_profile->logo))) {
+                            $logoKananSource2 = public_path('storage/' . $school_profile->logo);
+                            $logoKananType2 = pathinfo($logoKananSource2, PATHINFO_EXTENSION);
+                        }
+                    @endphp
+
+                    @if($logoKananSource2)
                         @php
-                            $imageData = base64_encode(file_get_contents(public_path('storage/' . $school_profile->logo)));
-                            $imageType = pathinfo(public_path('storage/' . $school_profile->logo), PATHINFO_EXTENSION);
-                            $src = 'data:image/' . $imageType . ';base64,' . $imageData;
+                            $imageData2 = base64_encode(file_get_contents($logoKananSource2));
+                            $src2 = 'data:image/' . $logoKananType2 . ';base64,' . $imageData2;
                         @endphp
-                        <img src="{{ $src }}" alt="Logo Sekolah" style="width: 80px; height: auto;">
+                        <img src="{{ $src2 }}" alt="Logo Kanan" style="width: 80px; height: auto;">
                     @endif
                 </td>
             </tr>
@@ -1122,8 +1292,21 @@
         <tr><td>Tanpa Keterangan</td><td>: {{ $kehadiran->tanpa_keterangan ?? '0' }}</td></tr>
     </table>
 
+    @php
+        // Tentukan tanggal cetak - prioritaskan dari raport_template_setting (sama seperti PAGE 4)
+        if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->tanggal_penandatanganan)) {
+            try {
+                $tanggal_ttd2 = \Carbon\Carbon::parse($raport_template_setting->tanggal_penandatanganan)->format('d F Y');
+            } catch (\Exception $e) {
+                $tanggal_ttd2 = $tanggal_cetak; // fallback jika parsing gagal
+            }
+        } else {
+            $tanggal_ttd2 = $tanggal_cetak; // fallback ke existing
+        }
+    @endphp
+
     <p style="text-align:right;">
-        {{ $school_profile->kecamatan ?? 'N/A' }}, {{ $tanggal_cetak }} <br><br>
+        {{ $school_profile->kecamatan ?? 'N/A' }}, {{ $tanggal_ttd2 }} <br><br>
         <!-- Guru Kelas <br><b><u>{{ $kelas->waliKelas->nama_guru ?? 'NAMA GURU' }}</u></b><br><br>
         Kepala {{ $school_profile->nama_sekolah ?? 'TK IRSYADUL ATHFAL' }} <br><b><u>{{ $school_profile->nama_kepala_sekolah ?? 'Siti Djulaiha, S.Pd' }}</u></b> -->
     </p>

@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\RaportTemplateSetting;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
+
+class RaportTemplateSettingController extends Controller
+{
+    public function index()
+    {
+        $setting = RaportTemplateSetting::first();
+
+        return Inertia::render('Raport/Settings', [
+            'setting' => $setting
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'logo_biodata_sekolah' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'logo_kop_kiri' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'logo_kop_kanan' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'tanggal_penandatanganan' => 'nullable|date',
+            'menggunakan_template_background' => 'boolean',
+        ]);
+
+        $setting = RaportTemplateSetting::first();
+
+        $data = $request->except(['logo_biodata_sekolah', 'logo_kop_kiri', 'logo_kop_kanan']);
+
+        // Handle file uploads
+        if ($request->hasFile('logo_biodata_sekolah')) {
+            $file = $request->file('logo_biodata_sekolah');
+            $path = $file->store('raport-template', 'public');
+            $data['logo_biodata_sekolah'] = $path;
+
+            // Delete old file if exists
+            if ($setting && $setting->logo_biodata_sekolah) {
+                Storage::disk('public')->delete($setting->logo_biodata_sekolah);
+            }
+        }
+
+        if ($request->hasFile('logo_kop_kiri')) {
+            $file = $request->file('logo_kop_kiri');
+            $path = $file->store('raport-template', 'public');
+            $data['logo_kop_kiri'] = $path;
+
+            // Delete old file if exists
+            if ($setting && $setting->logo_kop_kiri) {
+                Storage::disk('public')->delete($setting->logo_kop_kiri);
+            }
+        }
+
+        if ($request->hasFile('logo_kop_kanan')) {
+            $file = $request->file('logo_kop_kanan');
+            $path = $file->store('raport-template', 'public');
+            $data['logo_kop_kanan'] = $path;
+
+            // Delete old file if exists
+            if ($setting && $setting->logo_kop_kanan) {
+                Storage::disk('public')->delete($setting->logo_kop_kanan);
+            }
+        }
+
+        if ($setting) {
+            $setting->update($data);
+        } else {
+            $setting = RaportTemplateSetting::create($data);
+        }
+
+        return redirect()->back()->with('success', 'Pengaturan template raport berhasil disimpan!');
+    }
+}

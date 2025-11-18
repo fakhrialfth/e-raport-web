@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from 'sonner';
-import { Download, FileText, AlertCircle, Calendar, GraduationCap, Users, FileCheck, Eye } from 'lucide-react';
+import { Download, FileText, AlertCircle, Calendar, GraduationCap, Users, FileCheck, Eye, Settings } from 'lucide-react';
 
 interface Student {
     id: number;
@@ -255,9 +255,16 @@ export default function RaportIndex() {
                                     className="px-8 py-3 bg-[#2d3a8c] hover:bg-[#4f5bd5] text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-2"
                                 >
                                     <Download className="w-4 h-4" />
-                                    {loading === 'all' ? 'Mengunduh...' : 'Cetak Semua Raport'}
+                                    {loading === 'all' ? 'Mengunduh...' : 'Cetak Semua Rapor'}
                                 </Button>
                             )}
+                            <Button
+                                onClick={() => router.get('/raport/settings')}
+                                className="px-8 py-3 bg-[#10b981] hover:bg-[#059669] text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-2"
+                            >
+                                <Settings className="w-4 h-4" />
+                                Pengaturan Rapor
+                            </Button>
                         </div>
                     </div>
                 </Card>
