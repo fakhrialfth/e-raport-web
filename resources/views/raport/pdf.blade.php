@@ -327,7 +327,7 @@
 
         // Jika tidak ada logo dari setting, gunakan logo garuda default
         if (!$logoSource) {
-            $garudaPath = storage_path('app/public/photos/logo-garuda.jpeg');
+            $garudaPath = storage_path('app/public/photos/logo-garuda.png');
             if (file_exists($garudaPath)) {
                 $logoSource = $garudaPath;
                 $logoType = 'jpeg';
