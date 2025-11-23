@@ -31,6 +31,8 @@ interface SchoolProfile {
     tahun_ajaran: string;
     email?: string;
     nama_kepala_sekolah?: string;
+    nip?: string;
+    nuptk?: string;
 }
 
 interface PageProps {
@@ -74,6 +76,8 @@ export default function SchoolProfile() {
         npsn: currentSchoolProfile?.npsn ?? '',
         email: currentSchoolProfile?.email ?? '',
         nama_kepala_sekolah: currentSchoolProfile?.nama_kepala_sekolah ?? '',
+        nip: currentSchoolProfile?.nip ?? '',
+        nuptk: currentSchoolProfile?.nuptk ?? '',
         alamat_sekolah: currentSchoolProfile?.alamat_sekolah ?? '',
         desa: currentSchoolProfile?.desa ?? '',
         kecamatan: currentSchoolProfile?.kecamatan ?? '',
@@ -94,6 +98,8 @@ export default function SchoolProfile() {
         formData.append('npsn', data.npsn);
         formData.append('email', data.email);
         formData.append('nama_kepala_sekolah', data.nama_kepala_sekolah);
+        formData.append('nip', data.nip);
+        formData.append('nuptk', data.nuptk);
         formData.append('alamat_sekolah', data.alamat_sekolah);
         formData.append('desa', data.desa);
         formData.append('kecamatan', data.kecamatan);
@@ -267,6 +273,34 @@ export default function SchoolProfile() {
                                                 value={data.nama_kepala_sekolah}
                                                 onChange={(e) => setData('nama_kepala_sekolah', e.target.value)}
                                                 placeholder="Masukkan nama kepala sekolah"
+                                            />
+                                        </div>
+
+                                        <div className="space-y-2">
+                                            <Label htmlFor="nip" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
+                                                NIP Kepala Sekolah
+                                            </Label>
+                                            <Input
+                                                id="nip"
+                                                type="text"
+                                                className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
+                                                value={data.nip}
+                                                onChange={(e) => setData('nip', e.target.value)}
+                                                placeholder="Masukkan NIP"
+                                            />
+                                        </div>
+
+                                        <div className="space-y-2">
+                                            <Label htmlFor="nuptk" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
+                                                NUPTK Kepala Sekolah
+                                            </Label>
+                                            <Input
+                                                id="nuptk"
+                                                type="text"
+                                                className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
+                                                value={data.nuptk}
+                                                onChange={(e) => setData('nuptk', e.target.value)}
+                                                placeholder="Masukkan NUPTK"
                                             />
                                         </div>
 

@@ -29,6 +29,8 @@ class SchoolProfileController extends Controller
             'npsn' => 'required|string|max:255',
             'email' => 'required|email|max:255',
             'nama_kepala_sekolah' => 'required|string|max:255',
+            'nip' => 'nullable|string|max:255',
+            'nuptk' => 'nullable|string|max:255',
             'alamat_sekolah' => 'required|string|max:255',
             'desa' => 'required|string|max:255',
             'kecamatan' => 'required|string|max:255',
@@ -104,7 +106,9 @@ class SchoolProfileController extends Controller
                 'provinsi' => $request->input('provinsi'),
                 'kode_pos' => $request->input('kode_pos'),
                 'email' => $request->input('email'),
-                'nama_kepala_sekolah' => $request->input('nama_kepala_sekolah')
+                'nama_kepala_sekolah' => $request->input('nama_kepala_sekolah'),
+                'nip' => $request->input('nip'),
+                'nuptk' => $request->input('nuptk')
             ]);
 
             $message = 'Identitas sekolah berhasil diperbarui';
@@ -123,7 +127,9 @@ class SchoolProfileController extends Controller
                 'provinsi' => $request->input('provinsi'),
                 'kode_pos' => $request->input('kode_pos'),
                 'email' => $request->input('email'),
-                'nama_kepala_sekolah' => $request->input('nama_kepala_sekolah')
+                'nama_kepala_sekolah' => $request->input('nama_kepala_sekolah'),
+                'nip' => $request->input('nip'),
+                'nuptk' => $request->input('nuptk')
             ]);
 
             $message = 'Identitas sekolah berhasil ditambahkan';
@@ -152,7 +158,9 @@ class SchoolProfileController extends Controller
             'provinsi' => 'required|string|max:255',
             'kode_pos' => 'nullable|string|max:10',
             'email' => 'required|email|max:255',
-            'nama_kepala_sekolah' => 'required|string|max:255'
+            'nama_kepala_sekolah' => 'required|string|max:255',
+            'nip' => 'nullable|string|max:255',
+            'nuptk' => 'nullable|string|max:255'
         ], [
             'logo.image' => 'File harus berupa gambar.',
             'logo.mimes' => 'Format logo harus jpeg, png, atau jpg.',
@@ -194,7 +202,9 @@ class SchoolProfileController extends Controller
             'provinsi' => $request->input('provinsi'),
             'kode_pos' => $request->input('kode_pos'),
             'email' => $request->input('email'),
-            'nama_kepala_sekolah' => $request->input('nama_kepala_sekolah')
+            'nama_kepala_sekolah' => $request->input('nama_kepala_sekolah'),
+            'nip' => $request->input('nip'),
+            'nuptk' => $request->input('nuptk')
         ]);
 
         // Add logo_url to the updated data

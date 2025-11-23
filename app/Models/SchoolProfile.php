@@ -20,7 +20,9 @@ class SchoolProfile extends Model
         'provinsi',
         'kode_pos',
         'email',
-        'nama_kepala_sekolah'
+        'nama_kepala_sekolah',
+        'nip',
+        'nuptk'
     ];
 
     protected static function boot()
