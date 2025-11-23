@@ -24,6 +24,7 @@ class RaportTemplateSettingController extends Controller
             'logo_biodata_sekolah' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'logo_kop_kiri' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'logo_kop_kanan' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'judul_kop_surat' => 'nullable|string|max:255',
             'tanggal_penandatanganan' => 'nullable|date',
             'menggunakan_template_background' => 'boolean',
         ]);

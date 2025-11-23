@@ -10,6 +10,7 @@ class RaportTemplateSetting extends Model
         'logo_biodata_sekolah',
         'logo_kop_kiri',
         'logo_kop_kanan',
+        'judul_kop_surat',
         'tanggal_penandatanganan',
         'menggunakan_template_background',
     ];

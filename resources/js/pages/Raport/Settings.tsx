@@ -14,6 +14,7 @@ interface RaportTemplateSetting {
     logo_biodata_sekolah?: string;
     logo_kop_kiri?: string;
     logo_kop_kanan?: string;
+    judul_kop_surat?: string;
     tanggal_penandatanganan?: string;
     menggunakan_template_background?: boolean;
 }
@@ -38,6 +39,7 @@ export default function RaportSettings() {
         logo_biodata_sekolah: null as File | null,
         logo_kop_kiri: null as File | null,
         logo_kop_kanan: null as File | null,
+        judul_kop_surat: setting?.judul_kop_surat || '',
         tanggal_penandatanganan: setting?.tanggal_penandatanganan ? new Date(setting.tanggal_penandatanganan).toISOString().split('T')[0] : '',
         menggunakan_template_background: setting?.menggunakan_template_background || false,
     });
@@ -156,6 +158,7 @@ export default function RaportSettings() {
             data.append('logo_kop_kanan', formData.logo_kop_kanan);
         }
 
+        data.append('judul_kop_surat', formData.judul_kop_surat);
         data.append('tanggal_penandatanganan', formData.tanggal_penandatanganan);
         data.append('menggunakan_template_background', formData.menggunakan_template_background ? '1' : '0');
 
@@ -236,6 +239,21 @@ export default function RaportSettings() {
                             <CardContent className="p-6">
                                 <form onSubmit={handleSubmit} className="space-y-6">
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        {/* Judul Kop Surat */}
+                                        <div className="space-y-2">
+                                            <Label htmlFor="judul_kop_surat" className="text-base font-semibold text-[#2d3a8c]">
+                                                Label Kop Surat
+                                            </Label>
+                                            <Input
+                                                id="judul_kop_surat"
+                                                type="text"
+                                                value={formData.judul_kop_surat}
+                                                onChange={(e) => handleInputChange('judul_kop_surat', e.target.value)}
+                                                placeholder="Masukkan judul kop surat"
+                                                className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
+                                            />
+                                        </div>
+
                                         {/* Tanggal Penandatanganan */}
                                         <div className="space-y-2">
                                             <Label htmlFor="tanggal_penandatanganan" className="text-base font-semibold text-[#2d3a8c]">
@@ -247,7 +265,7 @@ export default function RaportSettings() {
                                                     type="date"
                                                     value={formData.tanggal_penandatanganan}
                                                     onChange={(e) => handleInputChange('tanggal_penandatanganan', e.target.value)}
-                                                    className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300 pr-10 w-38 mt-2"
+                                                    className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300 pr-10 w-38"
                                                 />
                                             </div>
                                         </div>
