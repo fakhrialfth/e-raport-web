@@ -364,7 +364,6 @@
     <h4>NAMA ANAK DIDIK</h4>
     <h2 class="bold underline">{{ $student->nama_siswa ?? 'NAMA SISWA' }}</h2>
     <p class="center">
-        No. Induk : {{ $student->nisn ?? 'N/A' }} <br>
         NISN : {{ $student->nisn ?? 'N/A' }}
     </p>
 
@@ -524,8 +523,9 @@
             <td style="width: 60%; text-align: left; vertical-align: bottom;">
                 <!-- <p style="margin: 0;"> -->
                     {{ $school_profile->kecamatan ?? 'N/A' }}, {{ $tanggal_ttd }} </br>
-                    Kepala {{ $school_profile->nama_sekolah ?? 'TK IRSYADUL ATHFAL' }} <br><br><br><br>
-                    <b><u>{{ $school_profile->nama_kepala_sekolah ?? 'Siti Djulaiha, S.Pd' }}</u></b>
+                    Kepala {{ $school_profile->nama_sekolah ?? '' }} <br><br><br><br>
+                    <b><u>{{ $school_profile->nama_kepala_sekolah ?? '' }}</u></b> <br>
+                    <b>{{ $school_profile->nip ?? $school_profile->nuptk ?? '' }}</b>
                 <!-- </p> -->
             </td>
         </tr>
@@ -578,7 +578,7 @@
 
                 <!-- Tengah - Judul Header -->
                 <td style="width: 70%; text-align: center; vertical-align: middle;">
-                    <div class="judul-header">DINAS PENDIDIKAN KABUPATEN SUKABUMI</div>
+                    <div class="judul-header">{{ $raport_template_setting->judul_kop_surat ?? 'DINAS PENDIDIKAN KABUPATEN SUKABUMI' }}</div>
                     <div class="judul-header-tk">{{ $school_profile->nama_sekolah ?? '' }}</div>
                     <div class="sub-judul">{{ $school_profile->alamat_sekolah ?? '' }} {{ $school_profile->desa ?? 'Bojong Asih' }} {{ $school_profile->kecamatan ?? 'Parakansalak' }}</div>
                     <div class="sub-judul">Kabupaten {{ $school_profile->kabupaten ?? 'Sukabumi' }} {{ $school_profile->provinsi ?? 'Jawa Barat' }}</div>
@@ -775,7 +775,7 @@
 
                         <!-- Tengah - Judul Header -->
                         <td style="width: 70%; text-align: center; vertical-align: middle;">
-                            <div class="judul-header">DINAS PENDIDIKAN KABUPATEN SUKABUMI</div>
+                            <div class="judul-header">{{ $raport_template_setting->judul_kop_surat ?? 'DINAS PENDIDIKAN KABUPATEN SUKABUMI' }}</div>
                             <div class="judul-header-tk">{{ $school_profile->nama_sekolah ?? '' }}</div>
                             <div class="sub-judul">{{ $school_profile->alamat_sekolah ?? '' }} {{ $school_profile->desa ?? 'Bojong Asih' }} {{ $school_profile->kecamatan ?? 'Parakansalak' }}</div>
                             <div class="sub-judul">Kabupaten {{ $school_profile->kabupaten ?? 'Sukabumi' }} {{ $school_profile->provinsi ?? 'Jawa Barat' }}</div>
@@ -1163,7 +1163,7 @@
 
                 <!-- Tengah - Judul Header -->
                 <td style="width: 70%; text-align: center; vertical-align: middle;">
-                    <div class="judul-header">DINAS PENDIDIKAN KABUPATEN SUKABUMI</div>
+                    <div class="judul-header">{{ $raport_template_setting->judul_kop_surat ?? 'DINAS PENDIDIKAN KABUPATEN SUKABUMI' }}</div>
                     <div class="judul-header-tk">{{ $school_profile->nama_sekolah ?? '' }}</div>
                     <div class="sub-judul">{{ $school_profile->alamat_sekolah ?? '' }} {{ $school_profile->desa ?? 'Bojong Asih' }} {{ $school_profile->kecamatan ?? 'Parakansalak' }}</div>
                     <div class="sub-judul">Kabupaten {{ $school_profile->kabupaten ?? 'Sukabumi' }} {{ $school_profile->provinsi ?? 'Jawa Barat' }}</div>
@@ -1337,14 +1337,20 @@
         <tr>
             <td style="width:50%; text-align: center;">
                 <p>Mengetahui,</br><span>Orang Tua / Wali</span></p>
-                <p style="margin-top: 50px;">
+                <p style="margin-top: 60px;">
                     ............................................
                 </p>
             </td>
             <td style="width:50%; text-align: center;">
                 </br>
                 <p>Guru Kelas</p>
-                <p style="margin-top: 50px;">{{ $kelas->waliKelas->nama_guru ?? 'NAMA GURU' }}</p>
+
+                 <p style="margin-top: 60px;">
+                    <span><b><u>{{ $kelas->waliKelas->nama_guru ?? '' }}</u></b><span> </br>
+                    <span><b>{{ $kelas->waliKelas->nip ?? $kelas->waliKelas->nuptk ?? '' }}</b></span>
+                </p>
+                <!-- <p style="margin-top: 60px;"><b><u>{{ $kelas->waliKelas->nama_guru ?? '' }}</u></b></p>
+                <p style="margin-top: 0; margin-bottom: 0; line-height: 1;"><b>{{ $kelas->waliKelas->nip ?? $kelas->waliKelas->nuptk ?? '' }}</b></p> -->
             </td>
         </tr>
     </table>
@@ -1355,7 +1361,8 @@
             <span>Kepala {{ $school_profile->nama_sekolah ?? '' }}</sapn>
         </p>
         
-        <h4 style="margin-top: 50px;">{{ $school_profile->nama_kepala_sekolah ?? 'Siti Djulaiha, S.Pd' }}</h4>
+        <h4 style="margin-top: 60px;"><u>{{ $school_profile->nama_kepala_sekolah ?? '' }}</u></h4>
+        <h4 style="margin-top: 0;"><b>{{ $school_profile->nip ?? $school_profile->nuptk ?? '' }}</b></h4>
     </div>
     
 </div>
