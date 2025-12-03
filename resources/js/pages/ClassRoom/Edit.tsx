@@ -17,7 +17,8 @@ interface Kelas{
     nama_kelas: string,
     sub_kelas: string,
     jumlah_siswa: string,
-    wali_kelas_id: string
+    wali_kelas_id: string,
+    guru_pendamping_id?: string
 }
 
 interface Teacher {
@@ -35,7 +36,8 @@ export default function Edit({kelas, teachers}: Props) {
         nama_kelas: kelas.nama_kelas,
         sub_kelas: kelas.sub_kelas,
         jumlah_siswa: kelas.jumlah_siswa,
-        wali_kelas_id: kelas.wali_kelas_id
+        wali_kelas_id: kelas.wali_kelas_id,
+        guru_pendamping_id: kelas.guru_pendamping_id || ''
     });
 
     const handleUpdate = (e: React.FormEvent) => {
@@ -117,6 +119,12 @@ export default function Edit({kelas, teachers}: Props) {
                                                 <span>{teachers.find(t => t.id === Number(data.wali_kelas_id))?.nama_guru || 'Guru tidak ditemukan'}</span>
                                             </div>
                                         )}
+                                        {data.guru_pendamping_id && (
+                                            <div className="flex items-center gap-3 text-sm text-[#5a5a89]">
+                                                <Crown className="w-4 h-4 text-[#4f5bd5]" />
+                                                <span>{teachers.find(t => t.id === Number(data.guru_pendamping_id))?.nama_guru || 'Guru pendamping tidak ditemukan'}</span>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             </CardContent>
@@ -158,7 +166,7 @@ export default function Edit({kelas, teachers}: Props) {
                                             />
                                         </div>
 
-                                        <div className="space-y-3 md:col-span-2">
+                                        <div className="space-y-3">
                                             <Label htmlFor="wali_kelas_id" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
                                                 Wali Kelas *
                                             </Label>
@@ -180,6 +188,43 @@ export default function Edit({kelas, teachers}: Props) {
                                                     </SelectGroup>
                                                 </SelectContent>
                                             </Select>
+                                        </div>
+
+                                        <div className="space-y-3">
+                                            <Label htmlFor="guru_pendamping_id" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
+                                                Guru Pendamping
+                                            </Label>
+                                            <div className="flex gap-2">
+                                                <Select
+                                                    value={String(data.guru_pendamping_id)}
+                                                    onValueChange={(value) => setData('guru_pendamping_id', value)}
+                                                >
+                                                    <SelectTrigger className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300">
+                                                        <SelectValue placeholder="Pilih Guru Pendamping (Opsional)" />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectGroup>
+                                                            <SelectLabel>Daftar Guru</SelectLabel>
+                                                            {teachers.map((teacher) => (
+                                                                <SelectItem key={teacher.id} value={String(teacher.id)}>
+                                                                    {teacher.nama_guru}
+                                                                </SelectItem>
+                                                            ))}
+                                                        </SelectGroup>
+                                                    </SelectContent>
+                                                </Select>
+                                                {data.guru_pendamping_id && (
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        size="sm"
+                                                        onClick={() => setData('guru_pendamping_id', '')}
+                                                        className="px-3 py-2 border-[#e6e9f5] text-[#2d3a8c] hover:bg-[#e6e9f5] whitespace-nowrap"
+                                                    >
+                                                        Kosongkan
+                                                    </Button>
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
 

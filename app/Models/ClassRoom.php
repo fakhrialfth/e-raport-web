@@ -14,11 +14,17 @@ class ClassRoom extends Model
         'sub_kelas',
         'jumlah_siswa',
         'wali_kelas_id',
+        'guru_pendamping_id',
     ];
 
     public function waliKelas()
     {
         return $this->belongsTo(Teacher::class, 'wali_kelas_id');
+    }
+
+    public function guruPendamping()
+    {
+        return $this->belongsTo(Teacher::class, 'guru_pendamping_id');
     }
 
     public function students()

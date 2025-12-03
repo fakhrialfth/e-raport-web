@@ -29,7 +29,8 @@ export default function Index({ teachers }: { teachers: { id: number, nama_guru:
         nama_kelas: '',
         sub_kelas: '',
         jumlah_siswa: '',
-        wali_kelas_id: ''
+        wali_kelas_id: '',
+        guru_pendamping_id: ''
     });
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -139,7 +140,7 @@ export default function Index({ teachers }: { teachers: { id: number, nama_guru:
                                             />
                                         </div>
 
-                                        <div className="space-y-3 md:col-span-2">
+                                        <div className="space-y-3">
                                             <Label htmlFor="wali_kelas_id" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
                                                 Wali Kelas *
                                             </Label>
@@ -161,6 +162,43 @@ export default function Index({ teachers }: { teachers: { id: number, nama_guru:
                                                     </SelectGroup>
                                                 </SelectContent>
                                             </Select>
+                                        </div>
+
+                                        <div className="space-y-3">
+                                            <Label htmlFor="guru_pendamping_id" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
+                                                Guru Pendamping
+                                            </Label>
+                                            <div className="flex gap-2">
+                                                <Select
+                                                    value={data.guru_pendamping_id}
+                                                    onValueChange={(value) => setData('guru_pendamping_id', value)}
+                                                >
+                                                    <SelectTrigger className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300">
+                                                        <SelectValue placeholder="Pilih Guru Pendamping (Opsional)" />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectGroup>
+                                                            <SelectLabel>Daftar Guru</SelectLabel>
+                                                            {teachers.map((teacher) => (
+                                                                <SelectItem key={teacher.id} value={String(teacher.id)}>
+                                                                    {teacher.nama_guru}
+                                                                </SelectItem>
+                                                            ))}
+                                                        </SelectGroup>
+                                                    </SelectContent>
+                                                </Select>
+                                                {data.guru_pendamping_id && (
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        size="sm"
+                                                        onClick={() => setData('guru_pendamping_id', '')}
+                                                        className="px-3 py-2 border-[#e6e9f5] text-[#2d3a8c] hover:bg-[#e6e9f5] whitespace-nowrap"
+                                                    >
+                                                        Kosongkan
+                                                    </Button>
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
 

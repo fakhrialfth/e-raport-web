@@ -14,11 +14,11 @@ class ClassRoomController extends Controller
 
         if ($user->isAdmin()) {
             // Admin bisa lihat semua kelas
-            $kelas = ClassRoom::with(['waliKelas', 'students'])->get();
+            $kelas = ClassRoom::with(['waliKelas', 'guruPendamping', 'students'])->get();
         } else {
             // Guru hanya bisa lihat kelas yang dia wakili
             if ($user->teacher) {
-                $kelas = ClassRoom::with(['waliKelas', 'students'])
+                $kelas = ClassRoom::with(['waliKelas', 'guruPendamping', 'students'])
                     ->where('wali_kelas_id', $user->teacher->id)
                     ->get();
             } else {
@@ -45,7 +45,8 @@ class ClassRoomController extends Controller
             $validated = $request->validate([
                 'nama_kelas' => 'required|string|max:255',
                 'sub_kelas' => 'required|string|max:255',
-                'wali_kelas_id' => 'required|exists:teachers,id'
+                'wali_kelas_id' => 'required|exists:teachers,id',
+                'guru_pendamping_id' => 'nullable|exists:teachers,id'
             ], [
                 'nama_kelas.required' => 'Nama kelas wajib diisi.',
                 'nama_kelas.string' => 'Nama kelas harus berupa teks.',
@@ -55,6 +56,7 @@ class ClassRoomController extends Controller
                 'sub_kelas.max' => 'Sub kelas maksimal 255 karakter.',
                 'wali_kelas_id.required' => 'Wali kelas wajib dipilih.',
                 'wali_kelas_id.exists' => 'Wali kelas yang dipilih tidak valid.',
+                'guru_pendamping_id.exists' => 'Guru pendamping yang dipilih tidak valid.',
             ]);
 
             ClassRoom::create($validated);
@@ -107,7 +109,8 @@ class ClassRoomController extends Controller
             $validated = $request->validate([
                 'nama_kelas' => 'required|string|max:255',
                 'sub_kelas' => 'required|string|max:255',
-                'wali_kelas_id' => 'required|exists:teachers,id'
+                'wali_kelas_id' => 'required|exists:teachers,id',
+                'guru_pendamping_id' => 'nullable|exists:teachers,id'
             ], [
                 'nama_kelas.required' => 'Nama kelas wajib diisi.',
                 'nama_kelas.string' => 'Nama kelas harus berupa teks.',
@@ -117,6 +120,7 @@ class ClassRoomController extends Controller
                 'sub_kelas.max' => 'Sub kelas maksimal 255 karakter.',
                 'wali_kelas_id.required' => 'Wali kelas wajib dipilih.',
                 'wali_kelas_id.exists' => 'Wali kelas yang dipilih tidak valid.',
+                'guru_pendamping_id.exists' => 'Guru pendamping yang dipilih tidak valid.',
             ]);
 
             $classRoom->update($validated);
