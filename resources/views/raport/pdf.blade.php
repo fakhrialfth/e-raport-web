@@ -172,13 +172,13 @@
 
     <h2>PETUNJUK PENGGUNAAN</h2>
     <ol>
-        <li>Raport PAUD yang selanjutnya disebut buku Laporan Penilaian Perkembangan Anak (LPPA) Kurikulum Merdeka PAUD dipergunakan selama anak didik mengikuti seluruh program pembelajaran di sekolah <b>NAMATK</b>;</li>
+        <li>Raport PAUD yang selanjutnya disebut buku Laporan Penilaian Perkembangan Anak (LPPA) Kurikulum Merdeka PAUD dipergunakan selama anak didik mengikuti seluruh program pembelajaran di sekolah <b>{{ $school_profile->nama_sekolah ?? '' }}</b>;</li>
         <li>Apabila anak didik pindah sekolah, buku LPPA dibawa oleh anak didik yang bersangkutan untuk dipergunakan di sekolah baru sebagai bukti pencapaian kompetensi dengan meninggalkan arsip di sekolah asal;</li>
         <li>Apabila buku LPPA hilang, dapat diganti dengan buku LPPA pengganti dan diisi dengan nilai-nilai yang dikutip dari buku induk sekolah asal anak didik dan disahkan oleh kepala sekolah bersangkutan;</li>
         <li>Identitas satuan PAUD dan identitas anak didik diisi sesuai dengan data riil lembaga dan data anak didik bersangkutan;</li>
         <li>Buku LPPA ini dilengkapi dengan pas foto ukuran 3 x 4 cm;</li>
         <li>Penilaian perkembangan anak didik ini diberikan bukan secara kuantitatif (misalnya: 60,70,80 dan seterusnya), melainkan diberikan penilaian secara uraian (diskripsi) sesuai dengan Capaian Pembelajaran;</li>
-        <li>Penilaian tersebut di atas, dilakukan dengan menggunakan teknik-teknik penilaian yang berlaku di <b>NAMATK</b> secara terus menerus.</li>
+        <li>Penilaian tersebut di atas, dilakukan dengan menggunakan teknik-teknik penilaian yang berlaku di <b>{{ $school_profile->nama_sekolah ?? '' }}</b> secara terus menerus.</li>
     </ol>
 </div>
 
@@ -349,15 +349,15 @@
     <h3>{{ $school_profile->nama_sekolah ?? 'TAMAN KANAK – KANAK IRSYADUL ATHFAL' }}</h3>
 
     <table>
-        <tr><td>Nama Sekolah</td><td>: <b>{{ $school_profile->nama_sekolah ?? 'TK IRSYADUL ATHFAL' }}</b></td></tr>
-        <tr><td>NPSN</td><td>: <b>{{ $school_profile->npsn ?? '12345678' }}</b></td></tr>
+        <tr><td>Nama Sekolah</td><td>: <b>{{ $school_profile->nama_sekolah ?? '' }}</b></td></tr>
+        <tr><td>NPSN</td><td>: <b>{{ $school_profile->npsn ?? '' }}</b></td></tr>
         <tr><td>Alamat Sekolah</td><td>: {{ $school_profile->alamat_sekolah ?? '' }}</td></tr>
-        <tr><td>Desa / Kelurahan</td><td>: {{ $school_profile->desa ?? 'Bojong Asih' }}</td></tr>
-        <tr><td>Kecamatan</td><td>: {{ $school_profile->kecamatan ?? 'Parakansalak' }}</td></tr>
+        <tr><td>Desa / Kelurahan</td><td>: {{ $school_profile->desa ?? '' }}</td></tr>
+        <tr><td>Kecamatan</td><td>: {{ $school_profile->kecamatan ?? '' }}</td></tr>
         <tr><td>Kode Pos</td><td>: {{ $school_profile->kode_pos ?? '43355' }}</td></tr>
-        <tr><td>Kabupaten / Kota</td><td>: {{ $school_profile->kabupaten ?? 'Kabupaten Sukabumi' }}</td></tr>
-        <tr><td>Provinsi</td><td>: {{ $school_profile->provinsi ?? 'Jawa Barat' }}</td></tr>
-        <tr><td>Email</td><td>: {{ $school_profile->email ?? 'tkirsyadulathfal@gmail.com' }}</td></tr>
+        <tr><td>Kabupaten / Kota</td><td>: {{ $school_profile->kabupaten ?? '' }}</td></tr>
+        <tr><td>Provinsi</td><td>: {{ $school_profile->provinsi ?? '' }}</td></tr>
+        <tr><td>Email</td><td>: {{ $school_profile->email ?? '' }}</td></tr>
     </table>
 
     <br><br>
@@ -454,7 +454,7 @@
     <table>
         <tr><td>1</td><td>Nama Anak Didik</td><td>: {{ $student->nama_siswa ?? 'NAMA SISWA' }}</td></tr>
         <tr><td>2</td><td>Nama Panggilan</td><td>: {{ $student->panggilan ?? 'N/A' }}</td></tr>
-        <tr><td>3</td><td>NISN / NIS</td><td>: {{ $student->nisn ?? 'N/A' }} / {{ $student->nisn ?? 'N/A' }}</td></tr>
+        <tr><td>3</td><td>NISN</td><td>: {{ $student->nisn ?? 'N/A' }}</td></tr>
         <tr><td>4</td><td>Jenis Kelamin</td><td>: {{ $student->jenis_kelamin == 'Laki-laki' ? 'Laki-laki' : 'Perempuan' }}</td></tr>
         <tr><td>5</td><td>Tempat, Tanggal Lahir</td><td>:
         @php
@@ -1346,8 +1346,20 @@
                 <p>Guru Kelas</p>
 
                  <p style="margin-top: 60px;">
-                    <span><b><u>{{ $kelas->waliKelas->nama_guru ?? '' }}</u></b><span> </br>
-                    <span><b>{{ $kelas->waliKelas->nip ?? $kelas->waliKelas->nuptk ?? '' }}</b></span>
+                    <span><b><u>
+                        @if($kelas->guruPendamping)
+                            {{ $kelas->waliKelas->nama_guru ?? '' }} / {{ $kelas->guruPendamping->nama_guru }}
+                        @else
+                            {{ $kelas->waliKelas->nama_guru ?? '' }}
+                        @endif
+                    </u></b><span> </br>
+                    <span><b>
+                        @if($kelas->guruPendamping)
+                            {{ $kelas->waliKelas->nip ?? $kelas->waliKelas->nuptk ?? '' }} / {{ $kelas->guruPendamping->nip ?? $kelas->guruPendamping->nuptk }}
+                        @else
+                            {{ $kelas->waliKelas->nip ?? $kelas->waliKelas->nuptk ?? '' }}
+                        @endif
+                    </b></span>
                 </p>
                 <!-- <p style="margin-top: 60px;"><b><u>{{ $kelas->waliKelas->nama_guru ?? '' }}</u></b></p>
                 <p style="margin-top: 0; margin-bottom: 0; line-height: 1;"><b>{{ $kelas->waliKelas->nip ?? $kelas->waliKelas->nuptk ?? '' }}</b></p> -->
