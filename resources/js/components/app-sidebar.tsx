@@ -69,12 +69,12 @@ const allNavItems: NavItem[] = [
         icon: FileText,
         roles: ['admin', 'guru'], // Both roles can access
     },
-    {
-        title: 'Manajemen Akun',
-        href: '/user-management',
-        icon: Users,
-        roles: ['admin'], // Admin only
-    },
+    // {
+    //     title: 'Manajemen Akun',
+    //     href: '/user-management',
+    //     icon: Users,
+    //     roles: ['admin'], // Admin only
+    // },
     // {
     //     title: 'Products',
     //     href: '/products',
