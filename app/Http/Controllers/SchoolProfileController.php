@@ -6,7 +6,7 @@ use App\Models\School;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Str;
+use Illuminate\Support\Str;
 use App\Http\Controllers\Traits\HasSchoolScope;
 
 class SchoolProfileController extends Controller
@@ -77,7 +77,7 @@ class SchoolProfileController extends Controller
         $logoPath = null;
         if ($request->hasFile('logo')) {
             $logo = $request->file('logo');
-            $logoName = 'sekolah_' . Str::random(10) . '_' . time() . '.' . $logo->getClientOriginalExtension();
+            $logoName = 'sekolah_' . uniqid() . '_' . time() . '.' . $logo->getClientOriginalExtension();
             $logoPath = $logo->storeAs('photos/school', $logoName, 'public');
         }
 
@@ -192,7 +192,7 @@ class SchoolProfileController extends Controller
 
             // Upload new logo
             $logo = $request->file('logo');
-            $logoName = 'sekolah_' . Str::random(10) . '_' . time() . '.' . $logo->getClientOriginalExtension();
+            $logoName = 'sekolah_' . uniqid() . '_' . time() . '.' . $logo->getClientOriginalExtension();
             $logoPath = $logo->storeAs('photos/school', $logoName, 'public');
         }
 
