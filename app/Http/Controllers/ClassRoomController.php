@@ -6,25 +6,32 @@ use App\Models\ClassRoom;
 use App\Models\Teacher;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Http\Controllers\Traits\HasSchoolScope;
 
 class ClassRoomController extends Controller
 {
-    public function index(){
+    use HasSchoolScope;
+    public function index(Request $request){
         $user = auth()->user();
 
         if ($user->isAdmin()) {
             // Admin bisa lihat semua kelas
-            $kelas = ClassRoom::with(['waliKelas', 'guruPendamping', 'students'])->get();
+            $query = ClassRoom::with(['waliKelas', 'guruPendamping', 'students']);
         } else {
             // Guru hanya bisa lihat kelas yang dia wakili
             if ($user->teacher) {
-                $kelas = ClassRoom::with(['waliKelas', 'guruPendamping', 'students'])
-                    ->where('wali_kelas_id', $user->teacher->id)
-                    ->get();
+                $query = ClassRoom::with(['waliKelas', 'guruPendamping', 'students'])
+                    ->where('wali_kelas_id', $user->teacher->id);
             } else {
                 // Jika guru tidak terhubung dengan teacher data
                 $kelas = collect();
             }
+        }
+
+        // Apply school scope
+        if (isset($query)) {
+            $this->applySchoolScope($query, $request);
+            $kelas = $query->get();
         }
 
         $kelas = $kelas->map(function ($classRoom) {
@@ -36,8 +43,10 @@ class ClassRoomController extends Controller
         return Inertia::render('ClassRoom/Index', compact('kelas'));
     }
 
-    public function create(){
-        $teachers = Teacher::all();
+    public function create(Request $request){
+        $query = Teacher::query();
+        $this->applySchoolScope($query, $request);
+        $teachers = $query->get();
         return Inertia::render('ClassRoom/Create', compact('teachers'));
     }
     public function store(Request $request){
@@ -59,6 +68,9 @@ class ClassRoomController extends Controller
                 'guru_pendamping_id.exists' => 'Guru pendamping yang dipilih tidak valid.',
             ]);
 
+            // Apply school scope
+            $validated = $this->createWithSchool($request, $validated);
+
             ClassRoom::create($validated);
             return redirect()->route('class-room.index')->with('message', 'Kelas berhasil ditambahkan');
 
@@ -78,7 +90,7 @@ class ClassRoomController extends Controller
         }
     }
 
-    public function edit(ClassRoom $classRoom){
+    public function edit(ClassRoom $classRoom, Request $request){
         $user = auth()->user();
 
         // Check authorization: admin bisa edit semua kelas, guru hanya kelas yang dia wakili
@@ -86,7 +98,9 @@ class ClassRoomController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        $teachers = Teacher::all();
+        $query = Teacher::query();
+        $this->applySchoolScope($query, $request);
+        $teachers = $query->get();
         // Load class dengan relasi untuk mendapatkan jumlah siswa
         $classRoom->load(['waliKelas', 'students']);
         // Hitung jumlah siswa

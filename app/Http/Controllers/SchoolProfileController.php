@@ -2,16 +2,22 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\SchoolProfile;
+use App\Models\School;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Str;
+use App\Http\Controllers\Traits\HasSchoolScope;
 
 class SchoolProfileController extends Controller
 {
-    public function index(){
-        $schoolProfile = SchoolProfile::first();
+    use HasSchoolScope;
+
+    public function index(Request $request){
+        // Get school based on current user's school_id
+        $schoolId = $this->getCurrentSchoolId($request);
+        $schoolProfile = School::find($schoolId);
+
         if ($schoolProfile) {
             $schoolProfile->logo_url = $schoolProfile->logoUrl;
         }
@@ -75,9 +81,9 @@ class SchoolProfileController extends Controller
             $logoPath = $logo->storeAs('photos/school', $logoName, 'public');
         }
 
-        // Gunakan firstOrCreate untuk ensure hanya ada satu data school profile
-        // atau updateOrCreate dengan ID pertama yang ditemukan
-        $existingProfile = SchoolProfile::first();
+        // Get current school based on user's school_id
+        $schoolId = $this->getCurrentSchoolId($request);
+        $existingProfile = School::find($schoolId);
 
         if ($existingProfile) {
             // Update existing profile
@@ -115,7 +121,7 @@ class SchoolProfileController extends Controller
             $schoolProfile = $existingProfile;
         } else {
             // Create new profile
-            $schoolProfile = SchoolProfile::create([
+            $schoolProfile = School::create([
                 'logo' => $logoPath,
                 'nama_sekolah' => $request->input('nama_sekolah'),
                 'npsn' => $request->input('npsn'),

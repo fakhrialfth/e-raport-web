@@ -23,9 +23,14 @@ class Teacher extends Model
         'jenis_kelamin',
         'agama',
         'status_perkawinan',
-        'pendidikan_terakhir'
+        'pendidikan_terakhir',
+        'school_id'
     ];
 
+    public function school()
+    {
+        return $this->belongsTo(School::class);
+    }
 
     public function classRooms()
     {

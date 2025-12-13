@@ -30,7 +30,13 @@ class Student extends Model
         'kabupaten',
         'provinsi',
         'foto',
+        'school_id',
     ];
+
+    public function school()
+    {
+        return $this->belongsTo(School::class);
+    }
 
     public function classRoom()
     {

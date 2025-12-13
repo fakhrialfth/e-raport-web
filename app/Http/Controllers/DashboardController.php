@@ -2,23 +2,34 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\SchoolProfile;
+use App\Models\School;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\ClassRoom;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Http\Controllers\Traits\HasSchoolScope;
 
 class DashboardController extends Controller
 {
-    public function index()
+    use HasSchoolScope;
+
+    public function index(Request $request)
     {
-        // Get statistics data
+        // Get current school
+        $schoolId = $this->getCurrentSchoolId($request);
+        $currentSchool = session('current_school');
+
+        // Get statistics data filtered by school
+        $studentQuery = $this->withSchoolScope(Student::class, $request);
+        $teacherQuery = $this->withSchoolScope(Teacher::class, $request);
+        $classRoomQuery = $this->withSchoolScope(ClassRoom::class, $request);
+
         $stats = [
-            'jumlah_siswa' => Student::count(),
-            'jumlah_guru' => Teacher::count(),
-            'jumlah_kelas' => ClassRoom::count(),
-            'nama_sekolah' => SchoolProfile::first()?->nama_sekolah ?? 'Belum ada nama sekolah',
+            'jumlah_siswa' => $studentQuery->count(),
+            'jumlah_guru' => $teacherQuery->count(),
+            'jumlah_kelas' => $classRoomQuery->count(),
+            'nama_sekolah' => $currentSchool?->nama_sekolah ?? 'Belum ada nama sekolah',
         ];
 
         return Inertia::render('dashboard', [

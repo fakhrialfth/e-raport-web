@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\School;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,6 +32,16 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
 
         $request->session()->regenerate();
+
+        // Load school data into session
+        $user = Auth::user();
+        if ($user && $user->school_id) {
+            $school = School::find($user->school_id);
+            if ($school) {
+                session(['current_school_id' => $user->school_id]);
+                session(['current_school' => $school]);
+            }
+        }
 
         return redirect()->intended(route('dashboard', absolute: false));
     }

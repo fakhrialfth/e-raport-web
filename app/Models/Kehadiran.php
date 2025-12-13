@@ -17,6 +17,7 @@ class Kehadiran extends Model
         'sakit',
         'izin',
         'tanpa_keterangan',
+        'school_id',
     ];
 
     protected $casts = [
@@ -47,6 +48,14 @@ class Kehadiran extends Model
     public function semester(): BelongsTo
     {
         return $this->belongsTo(Semester::class, 'semester_id');
+    }
+
+    /**
+     * Get the school that owns the kehadiran.
+     */
+    public function school(): BelongsTo
+    {
+        return $this->belongsTo(School::class);
     }
 
     /**

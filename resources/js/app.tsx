@@ -14,6 +14,18 @@ createInertiaApp({
     setup({ el, App, props }) {
         const root = createRoot(el);
 
+        // Add school data to meta tags
+        const schoolId = props.initialPage.props.current_school_id;
+        if (schoolId && typeof document !== 'undefined') {
+            let meta = document.querySelector('meta[name="current-school-id"]');
+            if (!meta) {
+                meta = document.createElement('meta');
+                meta.name = 'current-school-id';
+                document.head.appendChild(meta);
+            }
+            meta.setAttribute('content', schoolId);
+        }
+
         root.render(
             <>
                 <App {...props} />

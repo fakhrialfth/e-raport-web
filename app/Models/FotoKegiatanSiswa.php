@@ -17,6 +17,7 @@ class FotoKegiatanSiswa extends Model
         'siswa_id',
         'nama_capaian_id',
         'path',
+        'school_id',
     ];
 
     protected $hidden = [
@@ -38,6 +39,14 @@ class FotoKegiatanSiswa extends Model
     public function capaianPembelajaran()
     {
         return $this->belongsTo(CapaianPembelajaran::class, 'nama_capaian_id');
+    }
+
+    /**
+     * Get the school that owns the photo.
+     */
+    public function school()
+    {
+        return $this->belongsTo(School::class);
     }
 
     /**

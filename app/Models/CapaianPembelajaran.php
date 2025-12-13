@@ -15,7 +15,8 @@ class CapaianPembelajaran extends Model
     protected $fillable = [
         'semester_id',
         'kelas_id',
-        'nama_capaian'
+        'nama_capaian',
+        'school_id'
     ];
 
     protected static function boot()
@@ -26,6 +27,11 @@ class CapaianPembelajaran extends Model
             // Delete related sub capaian pembelajaran
             $capaianPembelajaran->sub_capaian_pembelajaran()->delete();
         });
+    }
+
+    public function school()
+    {
+        return $this->belongsTo(School::class);
     }
 
     public function semester()

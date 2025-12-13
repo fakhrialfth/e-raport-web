@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Support\Facades\Storage;
 
-class SchoolProfile extends Model
+class School extends Model
 {
     protected $fillable = [
         'logo',
@@ -22,17 +22,42 @@ class SchoolProfile extends Model
         'email',
         'nama_kepala_sekolah',
         'nip',
-        'nuptk'
+        'nuptk',
+        'is_active'
     ];
+
+    /**
+     * Scope untuk mendapatkan sekolah aktif
+     */
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
+    }
+
+    /**
+     * Scope untuk mendapatkan sekolah tidak aktif
+     */
+    public function scopeInactive($query)
+    {
+        return $query->where('is_active', false);
+    }
+
+    /**
+     * Cek apakah sekolah aktif
+     */
+    public function isActive(): bool
+    {
+        return $this->is_active === true;
+    }
 
     protected static function boot()
     {
         parent::boot();
 
         // Delete logo when model is deleted
-        static::deleting(function ($schoolProfile) {
-            if ($schoolProfile->logo) {
-                $logoPath = storage_path('app/public/' . $schoolProfile->logo);
+        static::deleting(function ($school) {
+            if ($school->logo) {
+                $logoPath = storage_path('app/public/' . $school->logo);
                 if (file_exists($logoPath)) {
                     unlink($logoPath);
                 }

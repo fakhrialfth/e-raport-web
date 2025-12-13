@@ -13,19 +13,20 @@ class SemesterSeeder extends Seeder
      */
     public function run(): void
     {
+        // Semester tidak perlu school_id, ini data global
         DB::table('semesters')->insert([
             [
                 'nama_semester' => 'Ganjil',
-                'profile_sekolah_id' => 1,
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
             [
                 'nama_semester' => 'Genap',
-                'profile_sekolah_id' => 1,
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
         ]);
+
+        $this->command->info('✅ Semesters created: Ganjil, Genap');
     }
 }

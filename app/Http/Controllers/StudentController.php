@@ -13,22 +13,29 @@ use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithTitle;
+use App\Http\Controllers\Traits\HasSchoolScope;
 
 class StudentController extends Controller
 {
+    use HasSchoolScope;
     public function index(Request $request){
         $user = auth()->user();
 
         // Filter kelas berdasarkan role
         if ($user->isAdmin()) {
-            $kelas = ClassRoom::all();
+            $kelasQuery = ClassRoom::query();
         } else {
             // Guru hanya bisa lihat kelas yang dia wakili
             if ($user->teacher) {
-                $kelas = ClassRoom::where('wali_kelas_id', $user->teacher->id)->get();
+                $kelasQuery = ClassRoom::where('wali_kelas_id', $user->teacher->id);
             } else {
                 $kelas = collect();
             }
+        }
+
+        // Apply school scope
+        if (isset($kelasQuery)) {
+            $kelas = $this->applySchoolScope($kelasQuery, $request)->get();
         }
 
         $id_kelas = $request->query('id_kelas');
@@ -48,9 +55,13 @@ class StudentController extends Controller
 
         $students = collect(); // default kosong
         if ($id_kelas) {
-            $students = Student::with('classRoom')
-                ->where('id_kelas', $id_kelas)
-                ->orderBy('nama_siswa', 'asc')
+            $query = Student::with('classRoom')
+                ->where('id_kelas', $id_kelas);
+
+            // Apply school scope
+            $this->applySchoolScope($query, $request);
+
+            $students = $query->orderBy('nama_siswa', 'asc')
                 ->get()
                 ->map(function ($student) {
                     $student->foto_url = $student->fotoUrl;
@@ -75,16 +86,32 @@ class StudentController extends Controller
         ]);
 
         try {
-            // Create import instance
-            $import = new StudentsImport();
+            // Get current school
+            $schoolId = $this->getCurrentSchoolId($request);
+
+            if (!$schoolId) {
+                return redirect()->back()
+                    ->withErrors(['import_errors' => ['Sekolah tidak ditemukan']])
+                    ->with('error', 'Terjadi kesalahan, silakan login kembali.');
+            }
+
+            // Create import instance with school_id
+            $import = new StudentsImport($schoolId);
 
             // Read the file first to check structure
-            $dataArray = Excel::toArray(new StudentsImport(), $request->file('file'));
+            try {
+                $dataArray = Excel::toArray($import, $request->file('file'));
 
-            if (empty($dataArray) || empty($dataArray[0])) {
+                if (empty($dataArray) || empty($dataArray[0])) {
+                    return redirect()->back()
+                        ->withErrors(['import_errors' => ['File kosong atau tidak dapat dibaca']])
+                        ->with('error', 'Format Excel tidak sesuai, harap periksa kembali file Anda.');
+                }
+            } catch (\Exception $e) {
+                \Log::error('Excel toArray error: ' . $e->getMessage());
                 return redirect()->back()
-                    ->withErrors(['import_errors' => ['File kosong atau tidak dapat dibaca']])
-                    ->with('error', 'Format Excel tidak sesuai, harap periksa kembali file Anda.');
+                    ->withErrors(['import_errors' => ['Error reading Excel file: ' . $e->getMessage()]])
+                    ->with('error', 'Format file tidak valid. Gunakan file Excel (.xlsx atau .xls).');
             }
 
             // Flexible validation - check if file has any data
@@ -288,14 +315,19 @@ class StudentController extends Controller
 
         // Filter kelas berdasarkan role
         if ($user->isAdmin()) {
-            $classRoom = ClassRoom::all();
+            $query = ClassRoom::query();
         } else {
             // Guru hanya bisa lihat kelas yang dia wakili
             if ($user->teacher) {
-                $classRoom = ClassRoom::where('wali_kelas_id', $user->teacher->id)->get();
+                $query = ClassRoom::where('wali_kelas_id', $user->teacher->id);
             } else {
                 $classRoom = collect();
             }
+        }
+
+        // Apply school scope
+        if (isset($query)) {
+            $classRoom = $this->applySchoolScope($query, $request)->get();
         }
 
         // Get selected_kelas from session or use student's current class

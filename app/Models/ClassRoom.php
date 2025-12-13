@@ -15,7 +15,13 @@ class ClassRoom extends Model
         'jumlah_siswa',
         'wali_kelas_id',
         'guru_pendamping_id',
+        'school_id',
     ];
+
+    public function school()
+    {
+        return $this->belongsTo(School::class);
+    }
 
     public function waliKelas()
     {

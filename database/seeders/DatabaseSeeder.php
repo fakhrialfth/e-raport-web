@@ -2,9 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
@@ -13,13 +12,47 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->command->info('🌱 Starting database seeding...');
 
-
+        // 1. Basic data (Semester)
         $this->call([
-            SchoolProfileSeeder::class,
             SemesterSeeder::class,
-            AdminSeeder::class,
         ]);
+
+        // 2. Schools and Admins untuk testing multi sekolah
+        $this->call(SimpleMultiSchoolSeeder::class);
+
+        $this->command->info('✅ Database seeding completed!');
+        $this->command->info('');
+        $this->displayLoginInfo();
+    }
+
+    /**
+     * Display login information
+     */
+    private function displayLoginInfo(): void
+    {
+        $this->command->info('📋 Login Information:');
+        $this->command->info('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+
+        $schools = DB::table('schools')->get();
+
+        foreach ($schools as $school) {
+            $admin = DB::table('users')
+                ->where('school_id', $school->id)
+                ->where('role', 'admin')
+                ->first();
+
+            if ($admin) {
+                $this->command->info('🏫 ' . $school->nama_sekolah);
+                $this->command->info('   Email: ' . $admin->email);
+                $this->command->info('   Password: password123');
+                $this->command->info('');
+            }
+        }
+
+        $this->command->info('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        $this->command->info('');
+        $this->command->info('💡 Tips: Gunakan salah satu akun di atas untuk testing');
     }
 }

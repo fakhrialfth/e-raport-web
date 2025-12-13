@@ -12,9 +12,11 @@ use Maatwebsite\Excel\Facades\Excel;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithTitle;
+use App\Http\Controllers\Traits\HasSchoolScope;
 
 class CapaianPembelajaranController extends Controller
 {
+    use HasSchoolScope;
     public function index(Request $request){
         $user = auth()->user();
         $semesterId = $request->query('semester_id');
@@ -23,17 +25,21 @@ class CapaianPembelajaranController extends Controller
 
         // Filter kelas berdasarkan role
         if ($user->isAdmin()) {
-            $kelas = ClassRoom::orderBy('nama_kelas')->orderBy('sub_kelas')->get();
+            $kelasQuery = ClassRoom::orderBy('nama_kelas')->orderBy('sub_kelas');
         } else {
             // Guru hanya bisa lihat kelas yang dia wakili
             if ($user->teacher) {
-                $kelas = ClassRoom::where('wali_kelas_id', $user->teacher->id)
+                $kelasQuery = ClassRoom::where('wali_kelas_id', $user->teacher->id)
                     ->orderBy('nama_kelas')
-                    ->orderBy('sub_kelas')
-                    ->get();
+                    ->orderBy('sub_kelas');
             } else {
                 $kelas = collect();
             }
+        }
+
+        // Apply school scope
+        if (isset($kelasQuery)) {
+            $kelas = $this->applySchoolScope($kelasQuery, $request)->get();
         }
 
         // Validate if user has access to requested class
@@ -52,6 +58,9 @@ class CapaianPembelajaranController extends Controller
                 ->where('semester_id', $semesterId)
                 ->where('kelas_id', $kelasId)
                 ->orderBy('id');
+
+            // Apply school scope
+            $this->applySchoolScope($query, $request);
 
             $capaianPembelajaran = $query->get();
         }
@@ -73,17 +82,21 @@ class CapaianPembelajaranController extends Controller
 
         // Filter kelas berdasarkan role
         if ($user->isAdmin()) {
-            $kelas = ClassRoom::orderBy('nama_kelas')->orderBy('sub_kelas')->get();
+            $kelasQuery = ClassRoom::orderBy('nama_kelas')->orderBy('sub_kelas');
         } else {
             // Guru hanya bisa lihat kelas yang dia wakili
             if ($user->teacher) {
-                $kelas = ClassRoom::where('wali_kelas_id', $user->teacher->id)
+                $kelasQuery = ClassRoom::where('wali_kelas_id', $user->teacher->id)
                     ->orderBy('nama_kelas')
-                    ->orderBy('sub_kelas')
-                    ->get();
+                    ->orderBy('sub_kelas');
             } else {
                 $kelas = collect();
             }
+        }
+
+        // Apply school scope
+        if (isset($kelasQuery)) {
+            $kelas = $this->applySchoolScope($kelasQuery, $request)->get();
         }
 
         return Inertia::render('CapaianPembelajaran/Create', [
@@ -137,11 +150,14 @@ class CapaianPembelajaranController extends Controller
             'sub_capaian.*.max' => 'Nama sub capaian pembelajaran maksimal 1000 karakter.'
         ]);
 
-        $capaianPembelajaran = CapaianPembelajaran::create([
+        // Apply school scope
+        $data = $this->createWithSchool($request, [
             'semester_id' => $request->semester_id,
             'kelas_id' => $request->kelas_id,
             'nama_capaian' => $request->nama_capaian
         ]);
+
+        $capaianPembelajaran = CapaianPembelajaran::create($data);
 
         // Handle sub capaian pembelajaran
         if ($request->has('sub_capaian')) {
@@ -351,17 +367,21 @@ class CapaianPembelajaranController extends Controller
 
         // Filter kelas berdasarkan role
         if ($user->isAdmin()) {
-            $kelas = ClassRoom::orderBy('nama_kelas')->orderBy('sub_kelas')->get();
+            $kelasQuery = ClassRoom::orderBy('nama_kelas')->orderBy('sub_kelas');
         } else {
             // Guru hanya bisa lihat kelas yang dia wakili
             if ($user->teacher) {
-                $kelas = ClassRoom::where('wali_kelas_id', $user->teacher->id)
+                $kelasQuery = ClassRoom::where('wali_kelas_id', $user->teacher->id)
                     ->orderBy('nama_kelas')
-                    ->orderBy('sub_kelas')
-                    ->get();
+                    ->orderBy('sub_kelas');
             } else {
                 $kelas = collect();
             }
+        }
+
+        // Apply school scope
+        if (isset($kelasQuery)) {
+            $kelas = $this->applySchoolScope($kelasQuery, $request)->get();
         }
 
         return Inertia::render('CapaianPembelajaran/Edit', [

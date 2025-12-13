@@ -7,11 +7,18 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use App\Http\Controllers\Traits\HasSchoolScope;
 
 class TeacherController extends Controller
 {
-    public function index(){
-        $teachers = Teacher::with('classRooms')->orderBy('nama_guru', 'asc')->get()->map(function ($teacher) {
+    use HasSchoolScope;
+    public function index(Request $request){
+        $query = Teacher::with('classRooms')->orderBy('nama_guru', 'asc');
+
+        // Apply school scope
+        $this->applySchoolScope($query, $request);
+
+        $teachers = $query->get()->map(function ($teacher) {
             $teacher->wali_kelas_info = $teacher->classRooms->map(function ($classRoom) {
                 return $classRoom->nama_kelas . ($classRoom->sub_kelas ? ' ' . $classRoom->sub_kelas : '');
             })->implode(', ');
@@ -75,6 +82,9 @@ class TeacherController extends Controller
             $teacherData = $validated;
             unset($teacherData['foto']); // Remove file from validation array
             $teacherData['foto'] = $fotoPath; // Add photo path
+
+            // Apply school scope
+            $teacherData = $this->createWithSchool($request, $teacherData);
 
             Teacher::create($teacherData);
             return redirect()->route('teachers.index')->with('message', 'Guru berhasil ditambahkan');

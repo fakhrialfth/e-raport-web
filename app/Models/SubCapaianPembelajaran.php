@@ -10,11 +10,17 @@ class SubCapaianPembelajaran extends Model
 
     protected $fillable = [
         'capaian_id',
-        'nama_sub_capaian'
+        'nama_sub_capaian',
+        'school_id'
     ];
 
     public function capaianPembelajaran()
     {
         return $this->belongsTo(CapaianPembelajaran::class, 'capaian_id', 'id');
+    }
+
+    public function school()
+    {
+        return $this->belongsTo(School::class);
     }
 }

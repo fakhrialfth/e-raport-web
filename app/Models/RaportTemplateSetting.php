@@ -13,10 +13,16 @@ class RaportTemplateSetting extends Model
         'judul_kop_surat',
         'tanggal_penandatanganan',
         'menggunakan_template_background',
+        'school_id',
     ];
 
     protected $casts = [
         'tanggal_penandatanganan' => 'date',
         'menggunakan_template_background' => 'boolean',
     ];
+
+    public function school()
+    {
+        return $this->belongsTo(School::class);
+    }
 }

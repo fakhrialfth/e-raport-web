@@ -17,6 +17,7 @@ class CatatanSiswa extends Model
         'kelas_id',
         'catatan',
         'guru_id',
+        'school_id',
     ];
 
     protected $casts = [
@@ -53,6 +54,14 @@ class CatatanSiswa extends Model
     public function teacher()
     {
         return $this->belongsTo(Teacher::class, 'guru_id');
+    }
+
+    /**
+     * Get the school that owns the catatan.
+     */
+    public function school()
+    {
+        return $this->belongsTo(School::class);
     }
 
     /**

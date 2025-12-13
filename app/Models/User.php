@@ -23,6 +23,7 @@ class User extends Authenticatable
         'password',
         'role',
         'teacher_id',
+        'school_id',
     ];
 
     /**
@@ -62,6 +63,14 @@ class User extends Authenticatable
     public function isGuru(): bool
     {
         return $this->role === 'guru';
+    }
+
+    /**
+     * Get the school that owns the user
+     */
+    public function school()
+    {
+        return $this->belongsTo(School::class);
     }
 
     /**

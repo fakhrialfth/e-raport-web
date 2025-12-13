@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use Illuminate\Http\Request;
 
 class StudentsImport implements ToModel, WithHeadingRow
 {
@@ -14,6 +15,15 @@ class StudentsImport implements ToModel, WithHeadingRow
     protected $warnings = [];
     protected $currentRow = 0;
     protected $importedCount = 0;
+    protected $schoolId;
+
+    /**
+     * Constructor untuk inject school_id
+     */
+    public function __construct($schoolId = null)
+    {
+        $this->schoolId = $schoolId;
+    }
 
     /**
     * @param array $row
@@ -24,7 +34,13 @@ class StudentsImport implements ToModel, WithHeadingRow
     {
         $this->currentRow++;
 
-        // Validasi required fields
+        // Jika school_id tidak ada, skip import
+        if (!$this->schoolId) {
+            $this->warnings[] = "Baris " . $this->currentRow . ": School ID tidak valid (baris dilewati)";
+            return null;
+        }
+
+        // Validasi required fields (id_kelas tetap wajib di Excel)
         $requiredFields = ['nama_siswa', 'id_kelas', 'nisn', 'tempat_lahir', 'tanggal_lahir'];
         $missingFields = [];
 
@@ -39,13 +55,20 @@ class StudentsImport implements ToModel, WithHeadingRow
             return null; // Skip this row
         }
 
-        // Validasi id_kelas exists di database
-        if (!empty($row['id_kelas'])) {
-            $kelasExists = \DB::table('class_rooms')->where('id', $row['id_kelas'])->exists();
+        // Validasi id_kelas exists di database dan milik sekolah yang benar
+        try {
+            $kelasExists = \DB::table('class_rooms')
+                ->where('id', $row['id_kelas'])
+                ->where('school_id', $this->schoolId) // Pastikan kelas milik sekolah yang benar
+                ->exists();
+
             if (!$kelasExists) {
                 $this->warnings[] = "Baris " . $this->currentRow . ": ID kelas '{$row['id_kelas']}' tidak valid atau tidak ditemukan di database (baris dilewati)";
                 return null;
             }
+        } catch (\Exception $e) {
+            $this->warnings[] = "Baris " . $this->currentRow . ": Error validasi kelas: " . $e->getMessage() . " (baris dilewati)";
+            return null;
         }
 
         // If we get here, increment the successful import count
@@ -53,7 +76,7 @@ class StudentsImport implements ToModel, WithHeadingRow
 
         return new Student([
             'nama_siswa'     => trim($row['nama_siswa']),
-            'id_kelas'       => $row['id_kelas'],
+            'id_kelas'       => $row['id_kelas'], // Tetap pakai id_kelas dari Excel
             'tinggi'         => $row['tinggi'] ?? null,
             'berat'          => $row['berat'] ?? null,
             'panggilan'      => $row['panggilan'] ?? null,
@@ -73,6 +96,7 @@ class StudentsImport implements ToModel, WithHeadingRow
             'kecamatan'      => $row['kecamatan'] ?? null,
             'kabupaten'      => $row['kabupaten'] ?? null,
             'provinsi'       => $row['provinsi'] ?? null,
+            'school_id'      => $this->schoolId, // Otomatis tambah school_id dari user yang login
         ]);
     }
 

@@ -17,6 +17,7 @@ class NilaiSiswa extends Model
         'semester_id',
         'kelas_id',
         'status_capaian',
+        'school_id',
     ];
 
     public function student()
@@ -37,5 +38,10 @@ class NilaiSiswa extends Model
     public function classRoom()
     {
         return $this->belongsTo(ClassRoom::class, 'kelas_id');
+    }
+
+    public function school()
+    {
+        return $this->belongsTo(School::class);
     }
 }

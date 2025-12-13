@@ -9,7 +9,7 @@ use App\Models\ClassRoom;
 use App\Models\CapaianPembelajaran;
 use App\Models\SubCapaianPembelajaran;
 use App\Models\Kehadiran;
-use App\Models\SchoolProfile;
+use App\Models\School;
 use App\Models\FotoKegiatanSiswa;
 use App\Models\CatatanSiswa;
 use App\Models\RaportTemplateSetting;
@@ -19,9 +19,11 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use ZipArchive;
 use Illuminate\Support\Facades\File;
 use Carbon\Carbon;
+use App\Http\Controllers\Traits\HasSchoolScope;
 
 class RaportController extends Controller
 {
+    use HasSchoolScope;
     /**
      * Tampilkan halaman pemilihan semester dan kelas untuk cetak raport.
      */
@@ -52,17 +54,21 @@ class RaportController extends Controller
 
         // Filter kelas berdasarkan role
         if ($user->isAdmin()) {
-            $kelas = ClassRoom::orderBy('nama_kelas', 'asc')->orderBy('sub_kelas', 'asc')->get();
+            $kelasQuery = ClassRoom::orderBy('nama_kelas', 'asc')->orderBy('sub_kelas', 'asc');
         } else {
             // Guru hanya bisa lihat kelas yang dia wakili
             if ($user->teacher) {
-                $kelas = ClassRoom::where('wali_kelas_id', $user->teacher->id)
+                $kelasQuery = ClassRoom::where('wali_kelas_id', $user->teacher->id)
                     ->orderBy('nama_kelas', 'asc')
-                    ->orderBy('sub_kelas', 'asc')
-                    ->get();
+                    ->orderBy('sub_kelas', 'asc');
             } else {
                 $kelas = collect();
             }
+        }
+
+        // Apply school scope
+        if (isset($kelasQuery)) {
+            $kelas = $this->applySchoolScope($kelasQuery, $request)->get();
         }
 
         // Validate if user has access to requested class
@@ -76,9 +82,13 @@ class RaportController extends Controller
         // Jika kelas dan semester sudah dipilih, ambil data siswa
         $students = [];
         if ($semesterId && $kelasId) {
-            $students = Student::where('id_kelas', $kelasId)
-                ->orderBy('nama_siswa', 'asc')
-                ->get();
+            $query = Student::where('id_kelas', $kelasId)
+                ->orderBy('nama_siswa', 'asc');
+
+            // Apply school scope
+            $this->applySchoolScope($query, $request);
+
+            $students = $query->get();
         }
 
         return Inertia::render($viewName, [
@@ -155,19 +165,27 @@ class RaportController extends Controller
             ]);
 
             // Ambil data capaian pembelajaran dengan sub capaian
-            $capaianPembelajaran = CapaianPembelajaran::where('kelas_id', $kelasId)
-                ->where('semester_id', $semesterId)
-                ->with(['sub_capaian_pembelajaran' => function ($query) {
+            $query = CapaianPembelajaran::where('kelas_id', $kelasId)
+                ->where('semester_id', $semesterId);
+
+            // Apply school scope
+            $this->applySchoolScope($query, $request);
+
+            $capaianPembelajaran = $query->with(['sub_capaian_pembelajaran' => function ($query) {
                     $query->orderBy('nama_sub_capaian', 'asc');
                 }])
                 ->orderBy('id', 'asc')
                 ->get();
 
             // Ambil nilai siswa
-            $nilaiSiswa = NilaiSiswa::where('student_id', $student_id)
+            $query = NilaiSiswa::where('student_id', $student_id)
                 ->where('semester_id', $semesterId)
-                ->where('kelas_id', $kelasId)
-                ->with('subCapaian')
+                ->where('kelas_id', $kelasId);
+
+            // Apply school scope
+            $this->applySchoolScope($query, $request);
+
+            $nilaiSiswa = $query->with('subCapaian')
                 ->get();
 
             // Group nilai berdasarkan sub capaian pembelajaran
@@ -195,13 +213,18 @@ class RaportController extends Controller
             }
 
             // Ambil data kehadiran siswa
-            $kehadiran = Kehadiran::where('student_id', $student_id)
+            $query = Kehadiran::where('student_id', $student_id)
                 ->where('semester_id', $semesterId)
-                ->where('kelas_id', $kelasId)
-                ->first();
+                ->where('kelas_id', $kelasId);
+
+            // Apply school scope
+            $this->applySchoolScope($query, $request);
+
+            $kehadiran = $query->first();
 
             // Ambil data profil sekolah
-            $schoolProfile = SchoolProfile::first();
+            $schoolId = $this->getCurrentSchoolId($request);
+            $schoolProfile = School::find($schoolId);
 
             // Ambil data template setting raport
             $raportTemplateSetting = RaportTemplateSetting::first();
@@ -359,9 +382,13 @@ class RaportController extends Controller
             }
 
             // Ambil semua siswa di kelas tersebut
-            $students = Student::where('id_kelas', $kelasId)
-                ->orderBy('nama_siswa', 'asc')
-                ->get();
+            $query = Student::where('id_kelas', $kelasId)
+                ->orderBy('nama_siswa', 'asc');
+
+            // Apply school scope
+            $this->applySchoolScope($query, $request);
+
+            $students = $query->get();
 
             if ($students->isEmpty()) {
                 return response()->json([
@@ -473,19 +500,27 @@ class RaportController extends Controller
             $kelas = ClassRoom::with('waliKelas')->findOrFail($kelasId);
 
             // Ambil data capaian pembelajaran dengan sub capaian
-            $capaianPembelajaran = CapaianPembelajaran::where('kelas_id', $kelasId)
-                ->where('semester_id', $semesterId)
-                ->with(['sub_capaian_pembelajaran' => function ($query) {
+            $query = CapaianPembelajaran::where('kelas_id', $kelasId)
+                ->where('semester_id', $semesterId);
+
+            // Apply school scope
+            $this->applySchoolScope($query, $request);
+
+            $capaianPembelajaran = $query->with(['sub_capaian_pembelajaran' => function ($query) {
                     $query->orderBy('nama_sub_capaian', 'asc');
                 }])
                 ->orderBy('id', 'asc')
                 ->get();
 
             // Ambil nilai siswa
-            $nilaiSiswa = NilaiSiswa::where('student_id', $student_id)
+            $query = NilaiSiswa::where('student_id', $student_id)
                 ->where('semester_id', $semesterId)
-                ->where('kelas_id', $kelasId)
-                ->with('subCapaian')
+                ->where('kelas_id', $kelasId);
+
+            // Apply school scope
+            $this->applySchoolScope($query, $request);
+
+            $nilaiSiswa = $query->with('subCapaian')
                 ->get();
 
             // Group nilai berdasarkan sub capaian pembelajaran
@@ -513,13 +548,18 @@ class RaportController extends Controller
             }
 
             // Ambil data kehadiran siswa
-            $kehadiran = Kehadiran::where('student_id', $student_id)
+            $query = Kehadiran::where('student_id', $student_id)
                 ->where('semester_id', $semesterId)
-                ->where('kelas_id', $kelasId)
-                ->first();
+                ->where('kelas_id', $kelasId);
+
+            // Apply school scope
+            $this->applySchoolScope($query, $request);
+
+            $kehadiran = $query->first();
 
             // Ambil data profil sekolah
-            $schoolProfile = SchoolProfile::first();
+            $schoolId = $this->getCurrentSchoolId($request);
+            $schoolProfile = School::find($schoolId);
 
             // Ambil data template setting raport
             $raportTemplateSetting = RaportTemplateSetting::first();
@@ -599,7 +639,8 @@ class RaportController extends Controller
         }
 
         // Prioritas 2: Gunakan tahun_ajaran dari school profile
-        $schoolProfile = \App\Models\SchoolProfile::first();
+        $schoolId = $this->getCurrentSchoolId($request);
+        $schoolProfile = \App\Models\School::find($schoolId);
         if ($schoolProfile && $schoolProfile->tahun_ajaran) {
             \Log::info('Using tahun ajaran from school profile: ' . $schoolProfile->tahun_ajaran);
             return $schoolProfile->tahun_ajaran;
