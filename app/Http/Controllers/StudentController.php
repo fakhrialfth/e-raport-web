@@ -305,7 +305,7 @@ class StudentController extends Controller
         }
     }
 
-    public function edit(Student $student){
+    public function edit(Student $student, Request $request){
         $user = auth()->user();
 
         // Check authorization: admin bisa edit semua siswa, guru hanya siswa di kelas yang dia wakili

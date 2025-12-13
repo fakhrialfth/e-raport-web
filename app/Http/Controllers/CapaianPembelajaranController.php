@@ -200,7 +200,16 @@ class CapaianPembelajaranController extends Controller
                     ->withInput();
             }
 
-            $import = new CapaianPembelajaranImport();
+            // Get current school
+            $schoolId = $this->getCurrentSchoolId($request);
+
+            if (!$schoolId) {
+                return redirect()->back()
+                    ->with('error', 'Terjadi kesalahan, silakan login kembali.')
+                    ->withInput();
+            }
+
+            $import = new CapaianPembelajaranImport($schoolId);
             Excel::import($import, $request->file('file'));
 
             // Get import statistics
@@ -353,7 +362,7 @@ class CapaianPembelajaranController extends Controller
         }
     }
 
-    public function edit(CapaianPembelajaran $capaianPembelajaran){
+    public function edit(CapaianPembelajaran $capaianPembelajaran, Request $request){
         $user = auth()->user();
 
         // Check authorization: admin bisa edit semua capaian pembelajaran, guru hanya untuk kelas yang dia wakili

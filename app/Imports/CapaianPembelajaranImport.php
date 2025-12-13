@@ -18,6 +18,15 @@ class CapaianPembelajaranImport implements ToModel, WithHeadingRow, WithValidati
     private $successCount = 0;
     private $errorCount = 0;
     private $errors = [];
+    protected $schoolId;
+
+    /**
+     * Constructor untuk inject school_id
+     */
+    public function __construct($schoolId = null)
+    {
+        $this->schoolId = $schoolId;
+    }
 
     /**
      * Get success count
@@ -110,13 +119,33 @@ class CapaianPembelajaranImport implements ToModel, WithHeadingRow, WithValidati
     public function model(array $row)
     {
         try {
+            // Jika school_id tidak ada, skip import
+            if (!$this->schoolId) {
+                $this->errorCount++;
+                $this->errors[] = "School ID tidak valid";
+                return null;
+            }
+
+            // Validasi kelas milik sekolah yang benar
+            $kelasExists = \DB::table('class_rooms')
+                ->where('id', $row['kelas_id'])
+                ->where('school_id', $this->schoolId)
+                ->exists();
+
+            if (!$kelasExists) {
+                $this->errorCount++;
+                $this->errors[] = "Kelas ID {$row['kelas_id']} tidak valid atau tidak ditemukan di sekolah ini";
+                return null;
+            }
+
             // Use database transaction for data integrity
             return DB::transaction(function () use ($row) {
                 // Create capaian pembelajaran dengan validasi dari Laravel Excel
                 $capaian = CapaianPembelajaran::create([
                     'semester_id' => (int)$row['semester_id'],
                     'kelas_id' => (int)$row['kelas_id'],
-                    'nama_capaian' => trim($row['nama_capaian'])
+                    'nama_capaian' => trim($row['nama_capaian']),
+                    'school_id' => $this->schoolId // Tambah school_id
                 ]);
 
                 // Handle sub capaian pembelajaran (multiple columns)
@@ -152,7 +181,8 @@ class CapaianPembelajaranImport implements ToModel, WithHeadingRow, WithValidati
             if (isset($row[$column]) && !empty(trim($row[$column]))) {
                 SubCapaianPembelajaran::create([
                     'capaian_id' => $capaianId,
-                    'nama_sub_capaian' => trim($row[$column])
+                    'nama_sub_capaian' => trim($row[$column]),
+                    'school_id' => $this->schoolId // Tambah school_id
                 ]);
             }
         }
