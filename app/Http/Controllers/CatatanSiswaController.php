@@ -10,9 +10,11 @@ use App\Models\Teacher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+use App\Http\Controllers\Traits\HasSchoolScope;
 
 class CatatanSiswaController extends Controller
 {
+    use HasSchoolScope;
     /**
      * Display catatan siswa management page.
      */
@@ -24,19 +26,24 @@ class CatatanSiswaController extends Controller
 
         $semesters = Semester::orderBy('created_at', 'desc')->get();
 
-        // Filter kelas berdasarkan role
+        // Filter kelas berdasarkan role dan school
         if ($user->isAdmin()) {
-            $kelas = ClassRoom::orderBy('nama_kelas')->orderBy('sub_kelas')->get();
+            // Admin melihat semua kelas di sekolahnya
+            $kelasQuery = ClassRoom::orderBy('nama_kelas')->orderBy('sub_kelas');
         } else {
-            // Guru hanya bisa lihat kelas yang dia wakili
+            // Guru hanya bisa lihat kelas yang dia wakili di sekolahnya
             if ($user->teacher) {
-                $kelas = ClassRoom::where('wali_kelas_id', $user->teacher->id)
+                $kelasQuery = ClassRoom::where('wali_kelas_id', $user->teacher->id)
                     ->orderBy('nama_kelas')
-                    ->orderBy('sub_kelas')
-                    ->get();
+                    ->orderBy('sub_kelas');
             } else {
                 $kelas = collect();
             }
+        }
+
+        // Apply school scope
+        if (isset($kelasQuery)) {
+            $kelas = $this->applySchoolScope($kelasQuery, $request)->get();
         }
 
         // Validate if user has access to requested class
@@ -52,13 +59,15 @@ class CatatanSiswaController extends Controller
 
         // Only require semester and kelas selection, don't require guru check for showing students
         if ($semesterId && $kelasId) {
-            $students = Student::where('id_kelas', $kelasId)
-                ->orderBy('nama_siswa')
-                ->get();
+            // Get students with school scope
+            $studentQuery = Student::where('id_kelas', $kelasId)
+                ->orderBy('nama_siswa');
+            $students = $this->applySchoolScope($studentQuery, $request)->get();
 
-            // Get catatan data
-            $catatanSiswa = CatatanSiswa::where('semester_id', $semesterId)
-                ->where('kelas_id', $kelasId)
+            // Get catatan data with school scope
+            $catatanQuery = CatatanSiswa::where('semester_id', $semesterId)
+                ->where('kelas_id', $kelasId);
+            $catatanSiswa = $this->applySchoolScope($catatanQuery, $request)
                 ->get()
                 ->keyBy('student_id');
 
@@ -171,19 +180,25 @@ class CatatanSiswaController extends Controller
 
                 if ($existingRecord) {
                     // Update existing record
+                    $schoolId = $this->getCurrentSchoolId($request);
                     $existingRecord->update([
                         'catatan' => $data['catatan'] ?? '',
                         'guru_id' => $guruId, // Update guru_id as well
+                        'school_id' => $schoolId, // Update school_id
                     ]);
                     \Log::info("Updated existing catatan for student {$data['student_id']}");
                 } else {
                     // Create new record
+                    // Get current school_id
+                    $schoolId = $this->getCurrentSchoolId($request);
+
                     CatatanSiswa::create([
                         'student_id' => $data['student_id'],
                         'semester_id' => $data['semester_id'],
                         'kelas_id' => $data['kelas_id'],
                         'catatan' => $data['catatan'] ?? '',
                         'guru_id' => $guruId,
+                        'school_id' => $schoolId, // Tambah school_id
                     ]);
                     \Log::info("Created new catatan for student {$data['student_id']}");
                 }

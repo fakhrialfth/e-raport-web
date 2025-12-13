@@ -9,9 +9,11 @@ use App\Models\ClassRoom;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Traits\HasSchoolScope;
 
 class AttendanceController extends Controller
 {
+    use HasSchoolScope;
     /**
      * Tampilkan halaman data kehadiran siswa per kelas dan semester.
      */
@@ -24,19 +26,24 @@ class AttendanceController extends Controller
         // Ambil semua semester dan kelas untuk dropdown
         $semesters = Semester::orderBy('id', 'asc')->get();
 
-        // Filter kelas berdasarkan role
+        // Filter kelas berdasarkan role dan school
         if ($user->isAdmin()) {
-            $kelas = ClassRoom::orderBy('nama_kelas', 'asc')->orderBy('sub_kelas', 'asc')->get();
+            // Admin melihat semua kelas di sekolahnya
+            $kelasQuery = ClassRoom::orderBy('nama_kelas', 'asc')->orderBy('sub_kelas', 'asc');
         } else {
-            // Guru hanya bisa lihat kelas yang dia wakili
+            // Guru hanya bisa lihat kelas yang dia wakili di sekolahnya
             if ($user->teacher) {
-                $kelas = ClassRoom::where('wali_kelas_id', $user->teacher->id)
+                $kelasQuery = ClassRoom::where('wali_kelas_id', $user->teacher->id)
                     ->orderBy('nama_kelas', 'asc')
-                    ->orderBy('sub_kelas', 'asc')
-                    ->get();
+                    ->orderBy('sub_kelas', 'asc');
             } else {
                 $kelas = collect();
             }
+        }
+
+        // Apply school scope
+        if (isset($kelasQuery)) {
+            $kelas = $this->applySchoolScope($kelasQuery, $request)->get();
         }
 
         // Validate if user has access to requested class
@@ -49,15 +56,15 @@ class AttendanceController extends Controller
 
         // Jika kelas dan semester sudah dipilih, ambil data siswa dan kehadiran
         if ($kelasId && $semesterId) {
-            // Ambil semua siswa di kelas tersebut
-            $students = Student::where('id_kelas', $kelasId)
-                ->orderBy('nama_siswa', 'asc')
-                ->get();
+            // Ambil semua siswa di kelas tersebut dengan school scope
+            $studentQuery = Student::where('id_kelas', $kelasId)
+                ->orderBy('nama_siswa', 'asc');
+            $students = $this->applySchoolScope($studentQuery, $request)->get();
 
-            // Ambil data kehadiran yang sudah ada
-            $kehadirans = Kehadiran::whereIn('student_id', $students->pluck('id'))
-                ->where('semester_id', $semesterId)
-                ->where('kelas_id', $kelasId)
+            // Ambil data kehadiran yang sudah ada dengan school scope
+            $kehadiranQuery = Kehadiran::where('semester_id', $semesterId)
+                ->where('kelas_id', $kelasId);
+            $kehadirans = $this->applySchoolScope($kehadiranQuery, $request)
                 ->get()
                 ->keyBy('student_id'); // Index by student_id for easy lookup
         } else {
@@ -99,12 +106,17 @@ class AttendanceController extends Controller
                 'tanpa_keterangan' => 'required|integer|min:0',
             ]);
 
+            // Get current school_id
+            $schoolId = $this->getCurrentSchoolId($request);
+            $validated['school_id'] = $schoolId;
+
             DB::beginTransaction();
 
             // Cek apakah data kehadiran sudah ada
             $kehadiran = Kehadiran::where('student_id', $validated['student_id'])
                 ->where('kelas_id', $validated['kelas_id'])
                 ->where('semester_id', $validated['semester_id'])
+                ->where('school_id', $validated['school_id']) // Pastikan sesuai sekolah
                 ->first();
 
             if ($kehadiran) {
@@ -168,10 +180,15 @@ class AttendanceController extends Controller
 
             $results = [];
             foreach ($validated['data'] as $data) {
+                // Get current school_id
+                $schoolId = $this->getCurrentSchoolId($request);
+                $data['school_id'] = $schoolId;
+
                 // Cek apakah data kehadiran sudah ada
                 $kehadiran = Kehadiran::where('student_id', $data['student_id'])
                     ->where('kelas_id', $data['kelas_id'])
                     ->where('semester_id', $data['semester_id'])
+                    ->where('school_id', $data['school_id']) // Pastikan sesuai sekolah
                     ->first();
 
                 if ($kehadiran) {

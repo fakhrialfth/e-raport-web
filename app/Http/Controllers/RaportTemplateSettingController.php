@@ -6,12 +6,18 @@ use Illuminate\Http\Request;
 use App\Models\RaportTemplateSetting;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
+use App\Http\Controllers\Traits\HasSchoolScope;
 
 class RaportTemplateSettingController extends Controller
 {
-    public function index()
+    use HasSchoolScope;
+    public function index(Request $request)
     {
-        $setting = RaportTemplateSetting::first();
+        // Get current school_id
+        $schoolId = $this->getCurrentSchoolId($request);
+
+        // Get setting for current school
+        $setting = RaportTemplateSetting::where('school_id', $schoolId)->first();
 
         return Inertia::render('Raport/Settings', [
             'setting' => $setting
@@ -29,9 +35,13 @@ class RaportTemplateSettingController extends Controller
             'menggunakan_template_background' => 'boolean',
         ]);
 
-        $setting = RaportTemplateSetting::first();
+        // Get current school_id
+        $schoolId = $this->getCurrentSchoolId($request);
+
+        $setting = RaportTemplateSetting::where('school_id', $schoolId)->first();
 
         $data = $request->except(['logo_biodata_sekolah', 'logo_kop_kiri', 'logo_kop_kanan']);
+        $data['school_id'] = $schoolId;
 
         // Handle file uploads
         if ($request->hasFile('logo_biodata_sekolah')) {

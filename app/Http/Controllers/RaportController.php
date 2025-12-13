@@ -122,11 +122,12 @@ class RaportController extends Controller
     private function generatePdf($student_id, $download = true)
     {
         $user = auth()->user();
+        $request = request();
 
         try {
             // Ambil parameter dari query string
-            $semesterId = request()->get('semester_id');
-            $kelasId = request()->get('kelas_id');
+            $semesterId = $request->get('semester_id');
+            $kelasId = $request->get('kelas_id');
 
             // Check authorization for kelas access
             if ($kelasId && !$user->isAdmin()) {
@@ -227,7 +228,7 @@ class RaportController extends Controller
             $schoolProfile = School::find($schoolId);
 
             // Ambil data template setting raport
-            $raportTemplateSetting = RaportTemplateSetting::first();
+            $raportTemplateSetting = RaportTemplateSetting::where('school_id', $schoolId)->first();
 
             // Ambil data foto kegiatan siswa
             $fotoKegiatan = FotoKegiatanSiswa::where('siswa_id', $student_id)
@@ -263,7 +264,7 @@ class RaportController extends Controller
                 'raport_template_setting' => $raportTemplateSetting,
                 'foto_kegiatan' => $fotoKegiatan,
                 'tanggal_cetak' => Carbon::now('Asia/Jakarta')->format('d F Y'),
-                'tahun_ajaran' => $this->getTahunAjaran($semester),
+                'tahun_ajaran' => $this->getTahunAjaran($semester, $request),
             ];
 
             \Log::info('Data prepared for PDF generation', [
@@ -324,8 +325,8 @@ class RaportController extends Controller
             \Log::error('Error generating raport: ' . $e->getMessage(), [
                 'exception' => $e->getTraceAsString(),
                 'student_id' => $student_id,
-                'semester_id' => request()->get('semester_id'),
-                'kelas_id' => request()->get('kelas_id')
+                'semester_id' => $request->get('semester_id'),
+                'kelas_id' => $request->get('kelas_id')
             ]);
             return redirect()->back()->with('error', 'Terjadi kesalahan saat membuat raport: ' . $e->getMessage());
         }
@@ -491,6 +492,8 @@ class RaportController extends Controller
      */
     private function generatePdfFile($student_id, $semesterId, $kelasId, $tempDir)
     {
+        $request = request();
+
         try {
             // Ambil data siswa
             $student = Student::findOrFail($student_id);
@@ -562,7 +565,7 @@ class RaportController extends Controller
             $schoolProfile = School::find($schoolId);
 
             // Ambil data template setting raport
-            $raportTemplateSetting = RaportTemplateSetting::first();
+            $raportTemplateSetting = RaportTemplateSetting::where('school_id', $schoolId)->first();
 
             // Ambil data foto kegiatan siswa
             $fotoKegiatan = FotoKegiatanSiswa::where('siswa_id', $student_id)
@@ -587,7 +590,7 @@ class RaportController extends Controller
                 'raport_template_setting' => $raportTemplateSetting,
                 'foto_kegiatan' => $fotoKegiatan,
                 'tanggal_cetak' => Carbon::now('Asia/Jakarta')->format('d F Y'),
-                'tahun_ajaran' => $this->getTahunAjaran($semester),
+                'tahun_ajaran' => $this->getTahunAjaran($semester, $request),
             ];
 
             // Generate PDF
@@ -625,7 +628,7 @@ class RaportController extends Controller
     /**
      * Dapatkan tahun ajaran dari semester atau school profile.
      */
-    private function getTahunAjaran($semester)
+    private function getTahunAjaran($semester, $request = null)
     {
         \Log::info('Getting tahun ajaran', [
             'semester_id' => $semester?->id,
@@ -639,6 +642,9 @@ class RaportController extends Controller
         }
 
         // Prioritas 2: Gunakan tahun_ajaran dari school profile
+        if (!$request) {
+            $request = request();
+        }
         $schoolId = $this->getCurrentSchoolId($request);
         $schoolProfile = \App\Models\School::find($schoolId);
         if ($schoolProfile && $schoolProfile->tahun_ajaran) {

@@ -12,9 +12,11 @@ use App\Models\FotoKegiatanSiswa;
 use App\Models\CatatanSiswa;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Http\Controllers\Traits\HasSchoolScope;
 
 class NilaiSiswaController extends Controller
 {
+    use HasSchoolScope;
     /**
      * Tampilkan halaman input nilai per siswa dan capaian.
      */
@@ -131,19 +133,24 @@ class NilaiSiswaController extends Controller
         // Ambil semua semester dan kelas untuk dropdown
         $semesters = Semester::orderBy('id', 'asc')->get();
 
-        // Filter kelas berdasarkan role
+        // Filter kelas berdasarkan role dan school
         if ($user->isAdmin()) {
-            $kelas = ClassRoom::orderBy('nama_kelas', 'asc')->orderBy('sub_kelas', 'asc')->get();
+            // Admin melihat semua kelas di sekolahnya
+            $kelasQuery = ClassRoom::orderBy('nama_kelas', 'asc')->orderBy('sub_kelas', 'asc');
         } else {
-            // Guru hanya bisa lihat kelas yang dia wakili
+            // Guru hanya bisa lihat kelas yang dia wakili di sekolahnya
             if ($user->teacher) {
-                $kelas = ClassRoom::where('wali_kelas_id', $user->teacher->id)
+                $kelasQuery = ClassRoom::where('wali_kelas_id', $user->teacher->id)
                     ->orderBy('nama_kelas', 'asc')
-                    ->orderBy('sub_kelas', 'asc')
-                    ->get();
+                    ->orderBy('sub_kelas', 'asc');
             } else {
                 $kelas = collect();
             }
+        }
+
+        // Apply school scope
+        if (isset($kelasQuery)) {
+            $kelas = $this->applySchoolScope($kelasQuery, $request)->get();
         }
 
         // Validate if user has access to requested class
@@ -157,18 +164,22 @@ class NilaiSiswaController extends Controller
         // Jika kelas dan semester sudah dipilih, ambil data nilai
         if ($kelasId && $semesterId) {
             // Ambil semua siswa di kelas tersebut diurutkan berdasarkan nama
-            $students = Student::where('id_kelas', $kelasId)
-                ->orderBy('nama_siswa', 'asc')
-                ->get();
+            $studentQuery = Student::where('id_kelas', $kelasId)
+                ->orderBy('nama_siswa', 'asc');
+
+            // Apply school scope
+            $students = $this->applySchoolScope($studentQuery, $request)->get();
 
             // Ambil capaian pembelajaran yang sesuai dengan kelas & semester
-            $capaians = CapaianPembelajaran::where('kelas_id', $kelasId)
+            $capaianQuery = CapaianPembelajaran::where('kelas_id', $kelasId)
                 ->where('semester_id', $semesterId)
                 ->with(['sub_capaian_pembelajaran' => function ($query) {
                     $query->orderBy('nama_sub_capaian', 'asc');
                 }])
-                ->orderBy('id', 'asc')
-                ->get();
+                ->orderBy('id', 'asc');
+
+            // Apply school scope
+            $capaians = $this->applySchoolScope($capaianQuery, $request)->get();
 
             // Format data untuk dikelompokkan per capaian pembelajaran
             $groupedCapaians = $capaians->map(function ($capaian) {
@@ -278,15 +289,19 @@ class NilaiSiswaController extends Controller
             'tercapai' => 'required|boolean',
         ]);
 
+        // Get current school_id
+        $schoolId = $this->getCurrentSchoolId($request);
+
         // Gunakan updateOrCreate agar tidak duplikat data
         $nilai = NilaiSiswa::updateOrCreate(
             [
                 'student_id' => $validated['student_id'],
                 'sub_capaian_id' => $validated['sub_capaian_id'],
-            ],
-            [
                 'semester_id' => $request->get('semester_id'),
                 'kelas_id' => $request->get('kelas_id'),
+                'school_id' => $schoolId,
+            ],
+            [
                 'tercapai' => $validated['tercapai'],
             ]
         );
@@ -346,10 +361,14 @@ class NilaiSiswaController extends Controller
 
             \Log::info('Bulk store validation passed with data: ', $validated);
 
+            // Get current school_id
+            $schoolId = $this->getCurrentSchoolId($request);
+
             // Get all existing nilai records for this student/semester/kelas
             $studentIds = collect($validated['nilai'])->pluck('student_id')->unique();
             $existingRecords = NilaiSiswa::where('semester_id', $validated['semester_id'])
                 ->where('kelas_id', $validated['kelas_id'])
+                ->where('school_id', $schoolId)
                 ->whereIn('student_id', $studentIds)
                 ->get();
 
@@ -392,6 +411,7 @@ class NilaiSiswaController extends Controller
                             'sub_capaian_id' => $data['sub_capaian_id'],
                             'semester_id' => $validated['semester_id'],
                             'kelas_id' => $validated['kelas_id'],
+                            'school_id' => $schoolId,
                         ],
                         [
                             'status_capaian' => $data['status_capaian'],

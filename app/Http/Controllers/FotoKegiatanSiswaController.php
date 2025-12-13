@@ -7,9 +7,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
+use App\Http\Controllers\Traits\HasSchoolScope;
 
 class FotoKegiatanSiswaController extends Controller
 {
+    use HasSchoolScope;
     /**
      * Store photos for student activity
      */
@@ -42,11 +44,15 @@ class FotoKegiatanSiswaController extends Controller
             // Store photo in dedicated directory
             $path = $photo->storeAs('photos/kegiatan-siswa', $filename, 'public');
 
+            // Get current school_id
+            $schoolId = $this->getCurrentSchoolId($request);
+
             // Save to database
             $fotoKegiatan = FotoKegiatanSiswa::create([
                 'siswa_id' => $request->siswa_id,
                 'nama_capaian_id' => $request->nama_capaian_id,
                 'path' => $path,
+                'school_id' => $schoolId,
             ]);
 
             $uploadedPhotos[] = [
