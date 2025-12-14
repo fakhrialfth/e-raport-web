@@ -126,6 +126,34 @@
     if (isset($raport_template_setting) && $raport_template_setting) {
         $use_template_background = $raport_template_setting->menggunakan_template_background;
     }
+
+    // Helper function untuk format tanggal dalam bahasa Indonesia
+    function formatTanggalIndonesia($date) {
+        if (!$date) return '';
+
+        $bulan = [
+            1 => 'Januari',
+            2 => 'Februari',
+            3 => 'Maret',
+            4 => 'April',
+            5 => 'Mei',
+            6 => 'Juni',
+            7 => 'Juli',
+            8 => 'Agustus',
+            9 => 'September',
+            10 => 'Oktober',
+            11 => 'November',
+            12 => 'Desember'
+        ];
+
+        if (is_string($date)) {
+            $dateObj = \Carbon\Carbon::parse($date);
+        } else {
+            $dateObj = $date;
+        }
+
+        return $dateObj->format('d') . ' ' . $bulan[$dateObj->format('n')] . ' ' . $dateObj->format('Y');
+    }
 @endphp
 
 <!-- ================= PAGE 1 ================= -->
@@ -462,9 +490,9 @@
             if (!empty($student->tanggal_lahir)) {
                 try {
                     if (is_string($student->tanggal_lahir) && strpos($student->tanggal_lahir, '/') !== false) {
-                        $tanggal_lahir_formatted = \Carbon\Carbon::createFromFormat('d/m/Y', $student->tanggal_lahir)->format('d F Y');
+                        $tanggal_lahir_formatted = formatTanggalIndonesia(\Carbon\Carbon::createFromFormat('d/m/Y', $student->tanggal_lahir));
                     } else {
-                        $tanggal_lahir_formatted = \Carbon\Carbon::parse($student->tanggal_lahir)->format('d F Y');
+                        $tanggal_lahir_formatted = formatTanggalIndonesia($student->tanggal_lahir);
                     }
                 } catch (\Exception $e) {
                     $tanggal_lahir_formatted = $student->tanggal_lahir;
@@ -493,7 +521,7 @@
 
         if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->tanggal_penandatanganan)) {
             try {
-                $tanggal_ttd = \Carbon\Carbon::parse($raport_template_setting->tanggal_penandatanganan)->format('d F Y');
+                $tanggal_ttd = formatTanggalIndonesia($raport_template_setting->tanggal_penandatanganan);
             } catch (\Exception $e) {
                 $tanggal_ttd = $tanggal_cetak; // fallback jika parsing gagal
             }
@@ -1318,7 +1346,7 @@
         // Tentukan tanggal cetak - prioritaskan dari raport_template_setting (sama seperti PAGE 4)
         if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->tanggal_penandatanganan)) {
             try {
-                $tanggal_ttd2 = \Carbon\Carbon::parse($raport_template_setting->tanggal_penandatanganan)->format('d F Y');
+                $tanggal_ttd2 = formatTanggalIndonesia($raport_template_setting->tanggal_penandatanganan);
             } catch (\Exception $e) {
                 $tanggal_ttd2 = $tanggal_cetak; // fallback jika parsing gagal
             }

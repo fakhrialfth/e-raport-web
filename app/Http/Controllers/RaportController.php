@@ -263,7 +263,9 @@ class RaportController extends Controller
                 'school_profile' => $schoolProfile,
                 'raport_template_setting' => $raportTemplateSetting,
                 'foto_kegiatan' => $fotoKegiatan,
-                'tanggal_cetak' => Carbon::now('Asia/Jakarta')->format('d F Y'),
+                'tanggal_cetak' => Carbon::now('Asia/Jakarta')->format('d') . ' ' .
+                ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][Carbon::now('Asia/Jakarta')->format('n')-1] . ' ' .
+                Carbon::now('Asia/Jakarta')->format('Y'),
                 'tahun_ajaran' => $this->getTahunAjaran($semester, $request),
             ];
 
@@ -589,7 +591,9 @@ class RaportController extends Controller
                 'school_profile' => $schoolProfile,
                 'raport_template_setting' => $raportTemplateSetting,
                 'foto_kegiatan' => $fotoKegiatan,
-                'tanggal_cetak' => Carbon::now('Asia/Jakarta')->format('d F Y'),
+                'tanggal_cetak' => Carbon::now('Asia/Jakarta')->format('d') . ' ' .
+                ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][Carbon::now('Asia/Jakarta')->format('n')-1] . ' ' .
+                Carbon::now('Asia/Jakarta')->format('Y'),
                 'tahun_ajaran' => $this->getTahunAjaran($semester, $request),
             ];
 
