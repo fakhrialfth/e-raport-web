@@ -33,6 +33,34 @@ class TeacherController extends Controller
     }
     public function store(Request $request){
         try {
+            // Get all input first to handle date conversion
+            $input = $request->all();
+
+            // Convert DD/MM/YYYY to YYYY-MM-DD for tanggal_lahir if present
+            if (!empty($input['tanggal_lahir'])) {
+                $tanggalLahir = $input['tanggal_lahir'];
+
+                // Check if date is in DD/MM/YYYY format
+                if (preg_match('/^(\d{2})\/(\d{2})\/(\d{4})$/', $tanggalLahir, $matches)) {
+                    $day = $matches[1];
+                    $month = $matches[2];
+                    $year = $matches[3];
+
+                    // Validate date components
+                    if (checkdate($month, $day, $year)) {
+                        $input['tanggal_lahir'] = "$year-$month-$day";
+                    } else {
+                        return redirect()->back()
+                            ->withInput()
+                            ->with('error', 'Tanggal lahir tidak valid. Gunakan format DD/MM/YYYY (contoh: 12/02/1998).');
+                    }
+                } elseif (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggalLahir)) {
+                    return redirect()->back()
+                        ->withInput()
+                        ->with('error', 'Format tanggal lahir harus DD/MM/YYYY (contoh: 12/02/1998) atau YYYY-MM-DD.');
+                }
+            }
+
             $validated = $request->validate([
                 'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // max 2MB
                 'nama_guru' => 'required|string|max:255',
@@ -68,7 +96,7 @@ class TeacherController extends Controller
                 'tanggal_lahir.date' => 'Format tanggal lahir tidak valid.',
                 'tempat_lahir.string' => 'Tempat lahir harus berupa teks.',
                 'tempat_lahir.max' => 'Tempat lahir maksimal 255 karakter.',
-            ]);
+            ], $input);
 
             // Handle photo upload
             $fotoPath = null;
@@ -117,6 +145,34 @@ class TeacherController extends Controller
     }
     public function update(Request $request, Teacher $teacher){
         try {
+            // Get all input first to handle date conversion
+            $input = $request->all();
+
+            // Convert DD/MM/YYYY to YYYY-MM-DD for tanggal_lahir if present
+            if (!empty($input['tanggal_lahir'])) {
+                $tanggalLahir = $input['tanggal_lahir'];
+
+                // Check if date is in DD/MM/YYYY format
+                if (preg_match('/^(\d{2})\/(\d{2})\/(\d{4})$/', $tanggalLahir, $matches)) {
+                    $day = $matches[1];
+                    $month = $matches[2];
+                    $year = $matches[3];
+
+                    // Validate date components
+                    if (checkdate($month, $day, $year)) {
+                        $input['tanggal_lahir'] = "$year-$month-$day";
+                    } else {
+                        return redirect()->back()
+                            ->withInput()
+                            ->with('error', 'Tanggal lahir tidak valid. Gunakan format DD/MM/YYYY (contoh: 12/02/1998).');
+                    }
+                } elseif (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggalLahir)) {
+                    return redirect()->back()
+                        ->withInput()
+                        ->with('error', 'Format tanggal lahir harus DD/MM/YYYY (contoh: 12/02/1998) atau YYYY-MM-DD.');
+                }
+            }
+
             $validated = $request->validate([
                 'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048', // max 2MB
                 'nama_guru' => 'required|string|max:255',
@@ -152,7 +208,7 @@ class TeacherController extends Controller
                 'tanggal_lahir.date' => 'Format tanggal lahir tidak valid.',
                 'tempat_lahir.string' => 'Tempat lahir harus berupa teks.',
                 'tempat_lahir.max' => 'Tempat lahir maksimal 255 karakter.',
-            ]);
+            ], $input);
 
             // Handle photo upload
             $fotoPath = $teacher->foto; // Keep existing photo if no new photo uploaded
