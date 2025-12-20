@@ -46,34 +46,37 @@ class RaportTemplateSettingController extends Controller
         // Handle file uploads
         if ($request->hasFile('logo_biodata_sekolah')) {
             $file = $request->file('logo_biodata_sekolah');
-            $path = $file->store('raport-template', 'public');
+            $filename = 'logo_biodata_' . uniqid() . '_' . time() . '.' . $file->getClientOriginalExtension();
+            $path = $file->storeAs('raport-template', $filename, 'photos');
             $data['logo_biodata_sekolah'] = $path;
 
             // Delete old file if exists
             if ($setting && $setting->logo_biodata_sekolah) {
-                Storage::disk('public')->delete($setting->logo_biodata_sekolah);
+                Storage::disk('photos')->delete($setting->logo_biodata_sekolah);
             }
         }
 
         if ($request->hasFile('logo_kop_kiri')) {
             $file = $request->file('logo_kop_kiri');
-            $path = $file->store('raport-template', 'public');
+            $filename = 'logo_kiri_' . uniqid() . '_' . time() . '.' . $file->getClientOriginalExtension();
+            $path = $file->storeAs('raport-template', $filename, 'photos');
             $data['logo_kop_kiri'] = $path;
 
             // Delete old file if exists
             if ($setting && $setting->logo_kop_kiri) {
-                Storage::disk('public')->delete($setting->logo_kop_kiri);
+                Storage::disk('photos')->delete($setting->logo_kop_kiri);
             }
         }
 
         if ($request->hasFile('logo_kop_kanan')) {
             $file = $request->file('logo_kop_kanan');
-            $path = $file->store('raport-template', 'public');
+            $filename = 'logo_kanan_' . uniqid() . '_' . time() . '.' . $file->getClientOriginalExtension();
+            $path = $file->storeAs('raport-template', $filename, 'photos');
             $data['logo_kop_kanan'] = $path;
 
             // Delete old file if exists
             if ($setting && $setting->logo_kop_kanan) {
-                Storage::disk('public')->delete($setting->logo_kop_kanan);
+                Storage::disk('photos')->delete($setting->logo_kop_kanan);
             }
         }
 
