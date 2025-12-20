@@ -344,7 +344,15 @@
 
         // Prioritaskan logo dari raport_template_setting
         if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_biodata_sekolah)) {
-            $logoPath = storage_path('app/public/' . $raport_template_setting->logo_biodata_sekolah);
+            // Get the correct path based on environment
+            if (env('APP_ENV') === 'production') {
+                // In production, files are in public_html/storage/photos
+                $logoPath = base_path('../public_html/storage/photos/' . $raport_template_setting->logo_biodata_sekolah);
+            } else {
+                // In local, files are in storage/photos
+                $logoPath = storage_path('photos/' . $raport_template_setting->logo_biodata_sekolah);
+            }
+
             if (file_exists($logoPath)) {
                 $logoSource = $logoPath;
                 // Detect image type from file extension
@@ -355,10 +363,17 @@
 
         // Jika tidak ada logo dari setting, gunakan logo garuda default
         if (!$logoSource) {
-            $garudaPath = storage_path('app/photos/logo-garuda.png');
+            // Get the correct path based on environment
+            if (env('APP_ENV') === 'production') {
+                // In production, files are in public_html/storage/photos
+                $garudaPath = base_path('../public_html/storage/photos/logo-garuda.png');
+            } else {
+                // In local, files are in storage/photos
+                $garudaPath = storage_path('photos/logo-garuda.png');
+            }
             if (file_exists($garudaPath)) {
                 $logoSource = $garudaPath;
-                $logoType = 'jpeg';
+                $logoType = 'png';
             }
         }
     @endphp
@@ -577,7 +592,14 @@
 
                                 // Prioritaskan logo dari raport_template_setting
                                 if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_kop_kiri)) {
-                                    $logoKiriPath = storage_path('app/public/' . $raport_template_setting->logo_kop_kiri);
+                                    // Get the correct path based on environment
+                                    if (env('APP_ENV') === 'production') {
+                                        // In production, files are in public_html/storage/photos
+                                        $logoKiriPath = base_path('../public_html/storage/photos/' . $raport_template_setting->logo_kop_kiri);
+                                    } else {
+                                        // In local, files are in storage/photos
+                                        $logoKiriPath = storage_path('photos/' . $raport_template_setting->logo_kop_kiri);
+                                    }
                                     if (file_exists($logoKiriPath)) {
                                         $logoKiriSource = $logoKiriPath;
                                         $logoKiriType = strtolower(pathinfo($logoKiriPath, PATHINFO_EXTENSION));
@@ -587,7 +609,14 @@
 
                                 // Jika tidak ada logo dari setting, gunakan logo dinas-pendidikan-sukabumi default
                                 if (!$logoKiriSource) {
-                                    $defaultPath = storage_path('app/photos/dinas-pendidikan-sukabumi.png');
+                                    // Get the correct path based on environment
+                                    if (env('APP_ENV') === 'production') {
+                                        // In production, files are in public_html/storage/photos
+                                        $defaultPath = base_path('../public_html/storage/photos/dinas-pendidikan-sukabumi.png');
+                                    } else {
+                                        // In local, files are in storage/photos
+                                        $defaultPath = storage_path('photos/dinas-pendidikan-sukabumi.png');
+                                    }
                                     if (file_exists($defaultPath)) {
                                         $logoKiriSource = $defaultPath;
                                         $logoKiriType = 'png';
@@ -621,7 +650,14 @@
 
                         // Prioritaskan logo dari raport_template_setting
                         if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_kop_kanan)) {
-                            $logoKananPath = storage_path('app/public/' . $raport_template_setting->logo_kop_kanan);
+                            // Get the correct path based on environment
+                            if (env('APP_ENV') === 'production') {
+                                // In production, files are in public_html/storage/photos
+                                $logoKananPath = base_path('../public_html/storage/photos/' . $raport_template_setting->logo_kop_kanan);
+                            } else {
+                                // In local, files are in storage/photos
+                                $logoKananPath = storage_path('photos/' . $raport_template_setting->logo_kop_kanan);
+                            }
                             if (file_exists($logoKananPath)) {
                                 $logoKananSource = $logoKananPath;
                                 $logoKananType = strtolower(pathinfo($logoKananPath, PATHINFO_EXTENSION));
@@ -774,7 +810,14 @@
 
                                 // Prioritaskan logo dari raport_template_setting
                                 if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_kop_kiri)) {
-                                    $logoKiriPath = storage_path('app/public/' . $raport_template_setting->logo_kop_kiri);
+                                    // Get the correct path based on environment
+                                    if (env('APP_ENV') === 'production') {
+                                        // In production, files are in public_html/storage/photos
+                                        $logoKiriPath = base_path('../public_html/storage/photos/' . $raport_template_setting->logo_kop_kiri);
+                                    } else {
+                                        // In local, files are in storage/photos
+                                        $logoKiriPath = storage_path('photos/' . $raport_template_setting->logo_kop_kiri);
+                                    }
                                     if (file_exists($logoKiriPath)) {
                                         $logoKiriSource = $logoKiriPath;
                                         $logoKiriType = strtolower(pathinfo($logoKiriPath, PATHINFO_EXTENSION));
@@ -784,7 +827,14 @@
 
                                 // Jika tidak ada logo dari setting, gunakan logo dinas-pendidikan-sukabumi default
                                 if (!$logoKiriSource) {
-                                    $defaultPath = storage_path('app/photos/dinas-pendidikan-sukabumi.png');
+                                    // Get the correct path based on environment
+                                    if (env('APP_ENV') === 'production') {
+                                        // In production, files are in public_html/storage/photos
+                                        $defaultPath = base_path('../public_html/storage/photos/dinas-pendidikan-sukabumi.png');
+                                    } else {
+                                        // In local, files are in storage/photos
+                                        $defaultPath = storage_path('photos/dinas-pendidikan-sukabumi.png');
+                                    }
                                     if (file_exists($defaultPath)) {
                                         $logoKiriSource = $defaultPath;
                                         $logoKiriType = 'png';
@@ -1162,7 +1212,14 @@
 
                         // Prioritaskan logo dari raport_template_setting
                         if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_kop_kiri)) {
-                            $logoKiriPath = storage_path('app/public/' . $raport_template_setting->logo_kop_kiri);
+                            // Get the correct path based on environment
+                            if (env('APP_ENV') === 'production') {
+                                // In production, files are in public_html/storage/photos
+                                $logoKiriPath = base_path('../public_html/storage/photos/' . $raport_template_setting->logo_kop_kiri);
+                            } else {
+                                // In local, files are in storage/photos
+                                $logoKiriPath = storage_path('photos/' . $raport_template_setting->logo_kop_kiri);
+                            }
                             if (file_exists($logoKiriPath)) {
                                 $logoKiriSource = $logoKiriPath;
                                 $logoKiriType = strtolower(pathinfo($logoKiriPath, PATHINFO_EXTENSION));
