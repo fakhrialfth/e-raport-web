@@ -395,16 +395,13 @@ class StudentController extends Controller
         if ($request->hasFile('foto')) {
             // Delete old photo if exists
             if ($student->foto) {
-                $oldPhotoPath = storage_path('app/' . $student->foto);
-                if (file_exists($oldPhotoPath)) {
-                    unlink($oldPhotoPath);
-                }
+                Storage::disk('photos')->delete($student->foto);
             }
 
             // Upload new photo
             $foto = $request->file('foto');
             $fotoName = 'siswa_' . Str::random(10) . '_' . time() . '.' . $foto->getClientOriginalExtension();
-            $fotoPath = $foto->storeAs('photos/students', $fotoName, 'local');
+            $fotoPath = $foto->storeAs('students', $fotoName, 'photos');
         }
 
         $student->update([

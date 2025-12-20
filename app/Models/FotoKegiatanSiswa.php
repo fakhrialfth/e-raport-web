@@ -62,9 +62,8 @@ class FotoKegiatanSiswa extends Model
                 if (str_starts_with($attributes['path'], 'http')) {
                     return $attributes['path'];
                 }
-                // For local storage, we need to serve files through a route
-                // since they're not in public directory
-                return route('files.show', $attributes['path']);
+                // Use the photos disk URL
+                return Storage::disk('photos')->url($attributes['path']);
             }
         );
     }
@@ -79,10 +78,7 @@ class FotoKegiatanSiswa extends Model
         // Delete photo when model is deleted
         static::deleting(function ($fotoKegiatan) {
             if ($fotoKegiatan->path) {
-                $photoPath = storage_path('app/' . $fotoKegiatan->path);
-                if (file_exists($photoPath)) {
-                    unlink($photoPath);
-                }
+                Storage::disk('photos')->delete($fotoKegiatan->path);
             }
         });
     }

@@ -75,7 +75,7 @@ class TeacherController extends Controller
             if ($request->hasFile('foto')) {
                 $foto = $request->file('foto');
                 $fotoName = 'guru_' . Str::random(10) . '_' . time() . '.' . $foto->getClientOriginalExtension();
-                $fotoPath = $foto->storeAs('photos/teachers', $fotoName, 'local');
+                $fotoPath = $foto->storeAs('teachers', $fotoName, 'photos');
             }
 
             // Create teacher with photo path
@@ -159,16 +159,13 @@ class TeacherController extends Controller
             if ($request->hasFile('foto')) {
                 // Delete old photo if exists
                 if ($teacher->foto) {
-                    $oldPhotoPath = storage_path('app/' . $teacher->foto);
-                    if (file_exists($oldPhotoPath)) {
-                        unlink($oldPhotoPath);
-                    }
+                    Storage::disk('photos')->delete($teacher->foto);
                 }
 
                 // Upload new photo
                 $foto = $request->file('foto');
                 $fotoName = 'guru_' . Str::random(10) . '_' . time() . '.' . $foto->getClientOriginalExtension();
-                $fotoPath = $foto->storeAs('photos/teachers', $fotoName, 'local');
+                $fotoPath = $foto->storeAs('teachers', $fotoName, 'photos');
             }
 
             // Update teacher with photo path

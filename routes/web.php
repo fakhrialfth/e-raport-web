@@ -146,9 +146,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/students-import/download-format', [StudentController::class, 'downloadFormat'])->name('students.download-format');
     Route::get('/capaian-pembelajaran/download-format', [CapaianPembelajaranController::class, 'downloadFormat'])->name('capaian-pembelajaran.download-format');
-
-    // File serving route
-    Route::get('/files/{filename}', [FileController::class, 'show'])->name('files.show');
 });
 
 require __DIR__.'/settings.php';

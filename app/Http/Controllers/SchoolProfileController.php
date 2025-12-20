@@ -78,7 +78,7 @@ class SchoolProfileController extends Controller
         if ($request->hasFile('logo')) {
             $logo = $request->file('logo');
             $logoName = 'sekolah_' . uniqid() . '_' . time() . '.' . $logo->getClientOriginalExtension();
-            $logoPath = $logo->storeAs('photos/school', $logoName, 'local');
+            $logoPath = $logo->storeAs('school', $logoName, 'photos');
         }
 
         // Get current school based on user's school_id
@@ -92,10 +92,7 @@ class SchoolProfileController extends Controller
             if ($logoPath) {
                 // Delete old logo if exists
                 if ($existingProfile->logo) {
-                    $oldLogoPath = storage_path('app/' . $existingProfile->logo);
-                    if (file_exists($oldLogoPath)) {
-                        unlink($oldLogoPath);
-                    }
+                    Storage::disk('photos')->delete($existingProfile->logo);
                 }
                 $finalLogoPath = $logoPath; // Use new logo
             }
@@ -184,16 +181,13 @@ class SchoolProfileController extends Controller
         if ($request->hasFile('logo')) {
             // Delete old logo if exists
             if ($school_profile->logo) {
-                $oldLogoPath = storage_path('app/' . $school_profile->logo);
-                if (file_exists($oldLogoPath)) {
-                    unlink($oldLogoPath);
-                }
+                Storage::disk('photos')->delete($school_profile->logo);
             }
 
             // Upload new logo
             $logo = $request->file('logo');
             $logoName = 'sekolah_' . uniqid() . '_' . time() . '.' . $logo->getClientOriginalExtension();
-            $logoPath = $logo->storeAs('photos/school', $logoName, 'local');
+            $logoPath = $logo->storeAs('school', $logoName, 'photos');
         }
 
         $school_profile->update([

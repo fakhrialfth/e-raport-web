@@ -42,7 +42,7 @@ class FotoKegiatanSiswaController extends Controller
             $filename = 'kegiatan_' . $request->siswa_id . '_' . $request->nama_capaian_id . '_' . ($index + 1) . '_' . time() . '.' . $photo->getClientOriginalExtension();
 
             // Store photo in dedicated directory
-            $path = $photo->storeAs('photos/kegiatan-siswa', $filename, 'local');
+            $path = $photo->storeAs('kegiatan-siswa', $filename, 'photos');
 
             // Get current school_id
             $schoolId = $this->getCurrentSchoolId($request);
@@ -97,10 +97,7 @@ class FotoKegiatanSiswaController extends Controller
 
         // Delete file from storage
         if ($foto->path) {
-            $filePath = storage_path('app/' . $foto->path);
-            if (file_exists($filePath)) {
-                unlink($filePath);
-            }
+            Storage::disk('photos')->delete($foto->path);
         }
 
         // Delete from database
@@ -128,10 +125,7 @@ class FotoKegiatanSiswaController extends Controller
             if ($foto) {
                 // Delete file from storage
                 if ($foto->path) {
-                    $filePath = storage_path('app/' . $foto->path);
-                    if (file_exists($filePath)) {
-                        unlink($filePath);
-                    }
+                    Storage::disk('photos')->delete($foto->path);
                 }
                 $foto->delete();
                 $deletedCount++;

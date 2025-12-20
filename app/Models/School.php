@@ -57,10 +57,7 @@ class School extends Model
         // Delete logo when model is deleted
         static::deleting(function ($school) {
             if ($school->logo) {
-                $logoPath = storage_path('app/' . $school->logo);
-                if (file_exists($logoPath)) {
-                    unlink($logoPath);
-                }
+                Storage::disk('photos')->delete($school->logo);
             }
         });
     }
@@ -75,9 +72,8 @@ class School extends Model
                 if (str_starts_with($attributes['logo'], 'http')) {
                     return $attributes['logo'];
                 }
-                // For local storage, we need to serve files through a route
-                // since they're not in public directory
-                return route('files.show', $attributes['logo']);
+                // Use the photos disk URL
+                return Storage::disk('photos')->url($attributes['logo']);
             }
         );
     }

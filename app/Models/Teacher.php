@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Support\Facades\Storage;
 use App\Models\ClassRoom;
 
 class Teacher extends Model
@@ -63,9 +64,8 @@ class Teacher extends Model
                     return $attributes['foto'];
                 }
 
-                // For local storage, we need to serve files through a route
-                // since they're not in public directory
-                return route('files.show', $attributes['foto']);
+                // Use the photos disk URL
+                return Storage::disk('photos')->url($attributes['foto']);
             }
         );
     }
@@ -79,10 +79,7 @@ class Teacher extends Model
 
         static::deleting(function ($teacher) {
             if ($teacher->foto) {
-                $photoPath = storage_path('app/' . $teacher->foto);
-                if (file_exists($photoPath)) {
-                    unlink($photoPath);
-                }
+                Storage::disk('photos')->delete($teacher->foto);
             }
         });
     }

@@ -47,6 +47,19 @@ return [
             'report' => false,
         ],
 
+        'photos' => [
+            'driver' => 'local',
+            // Di server: gunakan public_html/storage/photos
+            // Di local: gunakan storage/photos untuk development
+            'root' => env('APP_ENV') === 'production'
+                ? base_path('../public_html/storage/photos')
+                : storage_path('photos'),
+            'url' => env('APP_URL').'/storage/photos',
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
