@@ -339,14 +339,14 @@
     @endif
 
     @php
-        use App\Helpers\PdfHelper;
+        // Using App\Helpers\PdfHelper;
 
         $logoSource = null;
         $logoType = 'png';
 
         // Prioritaskan logo dari raport_template_setting
         if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_biodata_sekolah)) {
-            $imageData = PdfHelper::getImageBase64($raport_template_setting->logo_biodata_sekolah);
+            $imageData = \App\Helpers\PdfHelper::getImageBase64($raport_template_setting->logo_biodata_sekolah);
             if ($imageData) {
                 $logoSource = $imageData['data'];
                 $logoType = $imageData['type'];
@@ -355,7 +355,7 @@
 
         // Jika tidak ada logo dari setting, gunakan logo garuda default
         if (!$logoSource) {
-            $imageData = PdfHelper::getImageBase64('logo-garuda.png');
+            $imageData = \App\Helpers\PdfHelper::getImageBase64('logo-garuda.png');
             if ($imageData) {
                 $logoSource = $imageData['data'];
                 $logoType = $imageData['type'];
@@ -529,10 +529,10 @@
             <td style="width: 40%; text-align: center; vertical-align: bottom;">
                 <!-- tampilkan foto siswa disini -->
                 @php
-                    use App\Helpers\PdfHelper;
+                    // Using App\Helpers\PdfHelper;
                     $studentImageSrc = null;
                     if(!empty($student->foto)) {
-                        $imageData = PdfHelper::getImageBase64($student->foto);
+                        $imageData = \App\Helpers\PdfHelper::getImageBase64($student->foto);
                         if ($imageData) {
                             $studentImageSrc = $imageData['data'];
                         }
@@ -573,49 +573,31 @@
                 <!-- Logo Kiri -->
                 <td style="width: 15%; text-align: center; vertical-align: middle;">
                     @php
+                                // Using App\Helpers\PdfHelper;
                                 $logoKiriSource = null;
                                 $logoKiriType = 'png';
 
                                 // Prioritaskan logo dari raport_template_setting
                                 if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_kop_kiri)) {
-                                    // Get the correct path based on environment
-                                    if (env('APP_ENV') === 'production') {
-                                        // In production, files are in public_html/storage/photos
-                                        $logoKiriPath = base_path('../public_html/storage/photos/' . $raport_template_setting->logo_kop_kiri);
-                                    } else {
-                                        // In local, files are in storage/photos
-                                        $logoKiriPath = storage_path('photos/' . $raport_template_setting->logo_kop_kiri);
-                                    }
-                                    if (file_exists($logoKiriPath)) {
-                                        $logoKiriSource = $logoKiriPath;
-                                        $logoKiriType = strtolower(pathinfo($logoKiriPath, PATHINFO_EXTENSION));
-                                        if ($logoKiriType == 'jpg') $logoKiriType = 'jpeg';
+                                    $imageData = \App\Helpers\PdfHelper::getImageBase64($raport_template_setting->logo_kop_kiri);
+                                    if ($imageData) {
+                                        $logoKiriSource = $imageData['data'];
+                                        $logoKiriType = $imageData['type'];
                                     }
                                 }
 
                                 // Jika tidak ada logo dari setting, gunakan logo dinas-pendidikan-sukabumi default
                                 if (!$logoKiriSource) {
-                                    // Get the correct path based on environment
-                                    if (env('APP_ENV') === 'production') {
-                                        // In production, files are in public_html/storage/photos
-                                        $defaultPath = base_path('../public_html/storage/photos/dinas-pendidikan-sukabumi.png');
-                                    } else {
-                                        // In local, files are in storage/photos
-                                        $defaultPath = storage_path('photos/dinas-pendidikan-sukabumi.png');
-                                    }
-                                    if (file_exists($defaultPath)) {
-                                        $logoKiriSource = $defaultPath;
-                                        $logoKiriType = 'png';
+                                    $imageData = \App\Helpers\PdfHelper::getImageBase64('dinas-pendidikan-sukabumi.png');
+                                    if ($imageData) {
+                                        $logoKiriSource = $imageData['data'];
+                                        $logoKiriType = $imageData['type'];
                                     }
                                 }
                             @endphp
 
                             @if($logoKiriSource)
-                                @php
-                                    $imageData = base64_encode(file_get_contents($logoKiriSource));
-                                    $src = 'data:image/' . $logoKiriType . ';base64,' . $imageData;
-                                @endphp
-                        <img src="{{ $src }}" alt="Logo Kiri" style="width: 80px; height: auto;">
+                        <img src="{{ $logoKiriSource }}" alt="Logo Kiri" style="width: 80px; height: auto;">
                     @endif
                 </td>
 
@@ -631,13 +613,13 @@
                 <!-- Logo Kanan -->
                 <td style="width: 15%; text-align: center; vertical-align: middle;">
                     @php
-                        use App\Helpers\PdfHelper;
+                        // Using App\Helpers\PdfHelper;
                         $logoKananSource = null;
                         $logoKananType = 'png';
 
                         // Prioritaskan logo dari raport_template_setting
                         if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_kop_kanan)) {
-                            $imageData = PdfHelper::getImageBase64($raport_template_setting->logo_kop_kanan);
+                            $imageData = \App\Helpers\PdfHelper::getImageBase64($raport_template_setting->logo_kop_kanan);
                             if ($imageData) {
                                 $logoKananSource = $imageData['data'];
                                 $logoKananType = $imageData['type'];
@@ -646,7 +628,7 @@
 
                         // Jika tidak ada logo dari setting, gunakan logo sekolah dari school profile
                         if (!$logoKananSource && !empty($school_profile->logo)) {
-                            $imageData = PdfHelper::getImageBase64($school_profile->logo);
+                            $imageData = \App\Helpers\PdfHelper::getImageBase64($school_profile->logo);
                             if ($imageData) {
                                 $logoKananSource = $imageData['data'];
                                 $logoKananType = $imageData['type'];
@@ -793,39 +775,25 @@
                         <!-- Logo Kiri -->
                         <td style="width: 15%; text-align: center; vertical-align: middle;">
                             @php
+                                // Using App\Helpers\PdfHelper;
                                 $logoKiriSource = null;
                                 $logoKiriType = 'png';
 
                                 // Prioritaskan logo dari raport_template_setting
                                 if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_kop_kiri)) {
-                                    // Get the correct path based on environment
-                                    if (env('APP_ENV') === 'production') {
-                                        // In production, files are in public_html/storage/photos
-                                        $logoKiriPath = base_path('../public_html/storage/photos/' . $raport_template_setting->logo_kop_kiri);
-                                    } else {
-                                        // In local, files are in storage/photos
-                                        $logoKiriPath = storage_path('photos/' . $raport_template_setting->logo_kop_kiri);
-                                    }
-                                    if (file_exists($logoKiriPath)) {
-                                        $logoKiriSource = $logoKiriPath;
-                                        $logoKiriType = strtolower(pathinfo($logoKiriPath, PATHINFO_EXTENSION));
-                                        if ($logoKiriType == 'jpg') $logoKiriType = 'jpeg';
+                                    $imageData = \App\Helpers\PdfHelper::getImageBase64($raport_template_setting->logo_kop_kiri);
+                                    if ($imageData) {
+                                        $logoKiriSource = $imageData['data'];
+                                        $logoKiriType = $imageData['type'];
                                     }
                                 }
 
                                 // Jika tidak ada logo dari setting, gunakan logo dinas-pendidikan-sukabumi default
                                 if (!$logoKiriSource) {
-                                    // Get the correct path based on environment
-                                    if (env('APP_ENV') === 'production') {
-                                        // In production, files are in public_html/storage/photos
-                                        $defaultPath = base_path('../public_html/storage/photos/dinas-pendidikan-sukabumi.png');
-                                    } else {
-                                        // In local, files are in storage/photos
-                                        $defaultPath = storage_path('photos/dinas-pendidikan-sukabumi.png');
-                                    }
-                                    if (file_exists($defaultPath)) {
-                                        $logoKiriSource = $defaultPath;
-                                        $logoKiriType = 'png';
+                                    $imageData = \App\Helpers\PdfHelper::getImageBase64('dinas-pendidikan-sukabumi.png');
+                                    if ($imageData) {
+                                        $logoKiriSource = $imageData['data'];
+                                        $logoKiriType = $imageData['type'];
                                     }
                                 }
                             @endphp
@@ -851,13 +819,13 @@
                         <!-- Logo Kanan -->
                         <td style="width: 15%; text-align: center; vertical-align: middle;">
                             @php
-                                use App\Helpers\PdfHelper;
+                                // Using App\Helpers\PdfHelper;
                                 $logoKananSource2 = null;
                                 $logoKananType2 = 'png';
 
                                 // Prioritaskan logo dari raport_template_setting
                                 if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_kop_kanan)) {
-                                    $imageData = PdfHelper::getImageBase64($raport_template_setting->logo_kop_kanan);
+                                    $imageData = \App\Helpers\PdfHelper::getImageBase64($raport_template_setting->logo_kop_kanan);
                                     if ($imageData) {
                                         $logoKananSource2 = $imageData['data'];
                                         $logoKananType2 = $imageData['type'];
@@ -866,7 +834,7 @@
 
                                 // Jika tidak ada logo dari setting, gunakan logo sekolah dari school profile
                                 if (!$logoKananSource2 && !empty($school_profile->logo)) {
-                                    $imageData = PdfHelper::getImageBase64($school_profile->logo);
+                                    $imageData = \App\Helpers\PdfHelper::getImageBase64($school_profile->logo);
                                     if ($imageData) {
                                         $logoKananSource2 = $imageData['data'];
                                         $logoKananType2 = $imageData['type'];
@@ -1132,9 +1100,9 @@
                                     @foreach($foto_kegiatan[$currentCapaianId] as $foto)
                                         <td style="text-align: center; width: 33%; padding: 6px; vertical-align: top;">
                                             @php
-                                                use App\Helpers\PdfHelper;
+                                                // Using App\Helpers\PdfHelper;
                                                 // Get the correct image data using helper
-                                                $imageData = PdfHelper::getImageBase64($foto->path);
+                                                $imageData = \App\Helpers\PdfHelper::getImageBase64($foto->path);
                                                 if ($imageData) {
                                                     $src = $imageData['data'];
                                                 }
@@ -1258,13 +1226,13 @@
                 <!-- Logo Kanan -->
                 <td style="width: 15%; text-align: center; vertical-align: middle;">
                     @php
-                        use App\Helpers\PdfHelper;
+                        // Using App\Helpers\PdfHelper;
                         $logoKananSource2 = null;
                         $logoKananType2 = 'png';
 
                         // Prioritaskan logo dari raport_template_setting
                         if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_kop_kanan)) {
-                            $imageData = PdfHelper::getImageBase64($raport_template_setting->logo_kop_kanan);
+                            $imageData = \App\Helpers\PdfHelper::getImageBase64($raport_template_setting->logo_kop_kanan);
                             if ($imageData) {
                                 $logoKananSource2 = $imageData['data'];
                                 $logoKananType2 = $imageData['type'];
@@ -1273,7 +1241,7 @@
 
                         // Jika tidak ada logo dari setting, gunakan logo sekolah dari school profile
                         if (!$logoKananSource2 && !empty($school_profile->logo)) {
-                            $imageData = PdfHelper::getImageBase64($school_profile->logo);
+                            $imageData = \App\Helpers\PdfHelper::getImageBase64($school_profile->logo);
                             if ($imageData) {
                                 $logoKananSource2 = $imageData['data'];
                                 $logoKananType2 = $imageData['type'];
