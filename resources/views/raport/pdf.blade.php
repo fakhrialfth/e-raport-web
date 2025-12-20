@@ -631,23 +631,16 @@
                 <!-- Logo Kanan -->
                 <td style="width: 15%; text-align: center; vertical-align: middle;">
                     @php
+                        use App\Helpers\PdfHelper;
                         $logoKananSource = null;
                         $logoKananType = 'png';
 
                         // Prioritaskan logo dari raport_template_setting
                         if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_kop_kanan)) {
-                            // Get the correct path based on environment
-                            if (env('APP_ENV') === 'production') {
-                                // In production, files are in public_html/storage/photos
-                                $logoKananPath = base_path('../public_html/storage/photos/' . $raport_template_setting->logo_kop_kanan);
-                            } else {
-                                // In local, files are in storage/photos
-                                $logoKananPath = storage_path('photos/' . $raport_template_setting->logo_kop_kanan);
-                            }
-                            if (file_exists($logoKananPath)) {
-                                $logoKananSource = $logoKananPath;
-                                $logoKananType = strtolower(pathinfo($logoKananPath, PATHINFO_EXTENSION));
-                                if ($logoKananType == 'jpg') $logoKananType = 'jpeg';
+                            $imageData = PdfHelper::getImageBase64($raport_template_setting->logo_kop_kanan);
+                            if ($imageData) {
+                                $logoKananSource = $imageData['data'];
+                                $logoKananType = $imageData['type'];
                             }
                         }
 
@@ -858,6 +851,7 @@
                         <!-- Logo Kanan -->
                         <td style="width: 15%; text-align: center; vertical-align: middle;">
                             @php
+                                use App\Helpers\PdfHelper;
                                 $logoKananSource2 = null;
                                 $logoKananType2 = 'png';
 
@@ -1264,6 +1258,7 @@
                 <!-- Logo Kanan -->
                 <td style="width: 15%; text-align: center; vertical-align: middle;">
                     @php
+                        use App\Helpers\PdfHelper;
                         $logoKananSource2 = null;
                         $logoKananType2 = 'png';
 
