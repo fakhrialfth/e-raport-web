@@ -1175,42 +1175,31 @@
                 <!-- Logo Kiri -->
                 <td style="width: 15%; text-align: center; vertical-align: middle;">
                     @php
+                        // Using App\Helpers\PdfHelper;
                         $logoKiriSource = null;
                         $logoKiriType = 'png';
 
                         // Prioritaskan logo dari raport_template_setting
                         if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_kop_kiri)) {
-                            // Get the correct path based on environment
-                            if (env('APP_ENV') === 'production') {
-                                // In production, files are in public_html/storage/photos
-                                $logoKiriPath = base_path('../public_html/storage/photos/' . $raport_template_setting->logo_kop_kiri);
-                            } else {
-                                // In local, files are in storage/photos
-                                $logoKiriPath = storage_path('photos/' . $raport_template_setting->logo_kop_kiri);
-                            }
-                            if (file_exists($logoKiriPath)) {
-                                $logoKiriSource = $logoKiriPath;
-                                $logoKiriType = strtolower(pathinfo($logoKiriPath, PATHINFO_EXTENSION));
-                                if ($logoKiriType == 'jpg') $logoKiriType = 'jpeg';
+                            $imageData = \App\Helpers\PdfHelper::getImageBase64($raport_template_setting->logo_kop_kiri);
+                            if ($imageData) {
+                                $logoKiriSource = $imageData['data'];
+                                $logoKiriType = $imageData['type'];
                             }
                         }
 
                         // Jika tidak ada logo dari setting, gunakan logo dinas-pendidikan-sukabumi default
                         if (!$logoKiriSource) {
-                            $defaultPath = storage_path('app/photos/dinas-pendidikan-sukabumi.png');
-                            if (file_exists($defaultPath)) {
-                                $logoKiriSource = $defaultPath;
-                                $logoKiriType = 'png';
+                            $imageData = \App\Helpers\PdfHelper::getImageBase64('dinas-pendidikan-sukabumi.png');
+                            if ($imageData) {
+                                $logoKiriSource = $imageData['data'];
+                                $logoKiriType = $imageData['type'];
                             }
                         }
                     @endphp
 
                     @if($logoKiriSource)
-                        @php
-                            $imageData = base64_encode(file_get_contents($logoKiriSource));
-                            $src = 'data:image/' . $logoKiriType . ';base64,' . $imageData;
-                        @endphp
-                        <img src="{{ $src }}" alt="Logo Kiri" style="width: 80px; height: auto;">
+                        <img src="{{ $logoKiriSource }}" alt="Logo Kiri" style="width: 80px; height: auto;">
                     @endif
                 </td>
 
