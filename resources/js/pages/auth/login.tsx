@@ -92,10 +92,10 @@ export default function Login({ status }: LoginProps) {
                                     </div>
                                     <Input
                                         id="password"
-                                        type={showPassword ? 'text' : 'password'}
+                                        type='password'
                                         required
                                         autoFocus
-                                        tabIndex={2}
+                                        tabIndex={1}
                                         autoComplete="current-password"
                                         value={data.password}
                                         onChange={(e) => setData('password', e.target.value)}
