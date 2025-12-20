@@ -94,6 +94,7 @@ export default function Login({ status }: LoginProps) {
                                         id="password"
                                         type={showPassword ? 'text' : 'password'}
                                         required
+                                        autoFocus
                                         tabIndex={2}
                                         autoComplete="current-password"
                                         value={data.password}
