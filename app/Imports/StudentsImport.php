@@ -154,13 +154,13 @@ class StudentsImport implements ToModel, WithHeadingRow
     protected function transformDate($value){
         try {
             if (is_numeric($value)) {
-                // Excel serial number → konversi ke d/m/y
-                return Date::excelToDateTimeObject($value)->format('d/m/yy');
+                // Excel serial number → konversi ke d/m/Y (tahun 4 digit)
+                return Date::excelToDateTimeObject($value)->format('d/m/Y');
             }
 
             if (!empty($value)) {
-                // String seperti "11-11-2020"
-                return Carbon::parse($value)->format('d/m/yy');
+                // String seperti "11-11-2020" atau "11/11/2020"
+                return Carbon::parse($value)->format('d/m/Y');
             }
 
             return null; // kalau kosong
