@@ -157,3 +157,22 @@
         @apply bg-background text-foreground;
     }
 }
+
+/* Force password input styling to stay in light mode */
+.password-input-light {
+    background-color: white !important;
+    background-image: none !important;
+    color: black !important;
+}
+
+.password-input-light::placeholder {
+    color: #9ca3af !important;
+}
+
+.password-input-light:-webkit-autofill,
+.password-input-light:-webkit-autofill:hover,
+.password-input-light:-webkit-autofill:focus,
+.password-input-light:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px white inset !important;
+    -webkit-text-fill-color: black !important;
+}
