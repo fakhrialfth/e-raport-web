@@ -54,7 +54,9 @@ return [
             'root' => env('APP_ENV') === 'production'
                 ? base_path('../public_html/storage/photos')
                 : storage_path('photos'),
-            'url' => env('APP_URL').'/storage/photos',
+            'url' => env('APP_ENV') === 'production'
+                ? env('APP_URL').'/storage/photos'
+                : env('APP_URL').'/files/photos',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

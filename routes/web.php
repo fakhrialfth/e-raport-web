@@ -146,6 +146,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/students-import/download-format', [StudentController::class, 'downloadFormat'])->name('students.download-format');
     Route::get('/capaian-pembelajaran/download-format', [CapaianPembelajaranController::class, 'downloadFormat'])->name('capaian-pembelajaran.download-format');
+
+    // Route for serving photos in local development
+    Route::get('/files/photos/{path}', [FileController::class, 'showPhoto'])
+        ->where('path', '.*')
+        ->name('files.photos');
 });
 
 require __DIR__.'/settings.php';

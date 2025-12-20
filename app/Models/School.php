@@ -72,8 +72,14 @@ class School extends Model
                 if (str_starts_with($attributes['logo'], 'http')) {
                     return $attributes['logo'];
                 }
-                // Use the photos disk URL
-                return Storage::disk('photos')->url($attributes['logo']);
+                // Check environment to determine URL method
+                if (env('APP_ENV') === 'production') {
+                    // In production, use direct URL from photos disk
+                    return Storage::disk('photos')->url($attributes['logo']);
+                } else {
+                    // In local development, use route to serve files
+                    return route('files.photos', $attributes['logo']);
+                }
             }
         );
     }

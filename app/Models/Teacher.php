@@ -64,8 +64,14 @@ class Teacher extends Model
                     return $attributes['foto'];
                 }
 
-                // Use the photos disk URL
-                return Storage::disk('photos')->url($attributes['foto']);
+                // Check environment to determine URL method
+                if (env('APP_ENV') === 'production') {
+                    // In production, use direct URL from photos disk
+                    return Storage::disk('photos')->url($attributes['foto']);
+                } else {
+                    // In local development, use route to serve files
+                    return route('files.photos', $attributes['foto']);
+                }
             }
         );
     }
