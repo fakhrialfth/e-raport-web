@@ -100,10 +100,6 @@ export default function Login({ status }: LoginProps) {
                                         onChange={(e) => setData('password', e.target.value)}
                                         placeholder="Masukkan password"
                                         className="pl-10 pr-10 h-12 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
-                                        style={{
-                                          color: '#111827',
-                                          caretColor: '#111827'
-                                        }}
                                     />
                                     <button
                                         type="button"
