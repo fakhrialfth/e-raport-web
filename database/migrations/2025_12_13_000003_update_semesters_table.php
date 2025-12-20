@@ -31,7 +31,7 @@ return new class extends Migration
         Schema::table('semesters', function (Blueprint $table) {
             $table->foreignId('profile_sekolah_id')
                   ->nullable()
-                  ->constrained('schools')
+                  ->constrained('school_profiles')
                   ->onDelete('cascade');
         });
     }

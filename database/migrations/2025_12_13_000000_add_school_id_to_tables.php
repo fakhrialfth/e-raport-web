@@ -13,67 +13,67 @@ return new class extends Migration
     {
         // Add school_id to users table
         Schema::table('users', function (Blueprint $table) {
-            $table->foreignId('school_id')->nullable()->after('id')->constrained('schools')->onDelete('cascade');
+            $table->foreignId('school_id')->nullable()->after('id')->constrained('school_profiles')->onDelete('cascade');
             $table->index('school_id');
         });
 
         // Add school_id to students table
         Schema::table('students', function (Blueprint $table) {
-            $table->foreignId('school_id')->nullable()->after('id')->constrained('schools')->onDelete('cascade');
+            $table->foreignId('school_id')->nullable()->after('id')->constrained('school_profiles')->onDelete('cascade');
             $table->index('school_id');
         });
 
         // Add school_id to teachers table
         Schema::table('teachers', function (Blueprint $table) {
-            $table->foreignId('school_id')->nullable()->after('id')->constrained('schools')->onDelete('cascade');
+            $table->foreignId('school_id')->nullable()->after('id')->constrained('school_profiles')->onDelete('cascade');
             $table->index('school_id');
         });
 
         // Add school_id to class_rooms table
         Schema::table('class_rooms', function (Blueprint $table) {
-            $table->foreignId('school_id')->nullable()->after('id')->constrained('schools')->onDelete('cascade');
+            $table->foreignId('school_id')->nullable()->after('id')->constrained('school_profiles')->onDelete('cascade');
             $table->index('school_id');
         });
 
         // Add school_id to capaian_pembelajaran table
         Schema::table('capaian_pembelajaran', function (Blueprint $table) {
-            $table->foreignId('school_id')->nullable()->after('id')->constrained('schools')->onDelete('cascade');
+            $table->foreignId('school_id')->nullable()->after('id')->constrained('school_profiles')->onDelete('cascade');
             $table->index('school_id');
         });
 
         // Add school_id to sub_capaian_pembelajaran table
         Schema::table('sub_capaian_pembelajaran', function (Blueprint $table) {
-            $table->foreignId('school_id')->nullable()->after('id')->constrained('schools')->onDelete('cascade');
+            $table->foreignId('school_id')->nullable()->after('id')->constrained('school_profiles')->onDelete('cascade');
             $table->index('school_id');
         });
 
         // Add school_id to nilai_siswas table
         Schema::table('nilai_siswas', function (Blueprint $table) {
-            $table->foreignId('school_id')->nullable()->after('id')->constrained('schools')->onDelete('cascade');
+            $table->foreignId('school_id')->nullable()->after('id')->constrained('school_profiles')->onDelete('cascade');
             $table->index('school_id');
         });
 
         // Add school_id to kehadirans table
         Schema::table('kehadirans', function (Blueprint $table) {
-            $table->foreignId('school_id')->nullable()->after('id')->constrained('schools')->onDelete('cascade');
+            $table->foreignId('school_id')->nullable()->after('id')->constrained('school_profiles')->onDelete('cascade');
             $table->index('school_id');
         });
 
         // Add school_id to catatan_siswas table
         Schema::table('catatan_siswas', function (Blueprint $table) {
-            $table->foreignId('school_id')->nullable()->after('id')->constrained('schools')->onDelete('cascade');
+            $table->foreignId('school_id')->nullable()->after('id')->constrained('school_profiles')->onDelete('cascade');
             $table->index('school_id');
         });
 
         // Add school_id to foto_kegiatan_siswa table
         Schema::table('foto_kegiatan_siswa', function (Blueprint $table) {
-            $table->foreignId('school_id')->nullable()->after('id')->constrained('schools')->onDelete('cascade');
+            $table->foreignId('school_id')->nullable()->after('id')->constrained('school_profiles')->onDelete('cascade');
             $table->index('school_id');
         });
 
         // Add school_id to raport_template_settings table
         Schema::table('raport_template_settings', function (Blueprint $table) {
-            $table->foreignId('school_id')->nullable()->after('id')->constrained('schools')->onDelete('cascade');
+            $table->foreignId('school_id')->nullable()->after('id')->constrained('school_profiles')->onDelete('cascade');
             $table->index('school_id');
         });
     }
