@@ -67,6 +67,33 @@ export default function Create() {
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
+        // Validate and convert DD/MM/YYYY to YYYY-MM-DD for database storage
+        let formattedDate = data.tanggal_lahir;
+        if (data.tanggal_lahir) {
+            // Remove any non-numeric characters except slash
+            const cleanedDate = data.tanggal_lahir.replace(/[^\d/]/g, '');
+
+            // Validate format
+            if (cleanedDate.length !== 10 || cleanedDate.split('/').length !== 3) {
+                toast.error('Format tanggal lahir harus DD/MM/YYYY (contoh: 12/02/1998)');
+                return;
+            }
+
+            const parts = cleanedDate.split('/');
+            const day = parseInt(parts[0]);
+            const month = parseInt(parts[1]);
+            const year = parseInt(parts[2]);
+
+            // Validate day, month, year ranges
+            if (day < 1 || day > 31 || month < 1 || month > 12 || year < 1900 || year > new Date().getFullYear()) {
+                toast.error('Tanggal lahir tidak valid');
+                return;
+            }
+
+            // Convert to YYYY-MM-DD
+            formattedDate = `${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+        }
+
         // Create FormData for file upload
         const formData = new FormData();
         if (data.foto) {
@@ -78,7 +105,7 @@ export default function Create() {
         formData.append('email', data.email);
         formData.append('no_telp', data.no_telp);
         formData.append('alamat', data.alamat);
-        formData.append('tanggal_lahir', data.tanggal_lahir);
+        formData.append('tanggal_lahir', formattedDate);
         formData.append('tempat_lahir', data.tempat_lahir);
 
         router.post(route('teachers.store'), formData);
@@ -257,10 +284,30 @@ export default function Create() {
                                                 Tanggal Lahir
                                             </Label>
                                             <Input
+                                                type="text"
                                                 value={data.tanggal_lahir}
-                                                placeholder='dd/mm/yyyy'
-                                                onChange={(e) => setData('tanggal_lahir', e.target.value)}
+                                                onChange={(e) => {
+                                                    let value = e.target.value;
+                                                    // Auto-format as user types
+                                                    value = value.replace(/[^\d/]/g, ''); // Only allow numbers and slash
+
+                                                    // // Add slashes automatically
+                                                    // if (value.length === 2 && !value.includes('/')) {
+                                                    //     value = value + '/';
+                                                    // } else if (value.length === 5 && value.split('/').length === 2) {
+                                                    //     value = value + '/';
+                                                    // }
+
+                                                    // // Limit to 10 characters (dd/mm/yyyy)
+                                                    // if (value.length > 10) {
+                                                    //     value = value.substring(0, 10);
+                                                    // }
+
+                                                    setData('tanggal_lahir', value);
+                                                }}
+                                                maxLength={10}
                                                 className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
+                                                placeholder="dd/mm/yyyy"
                                             />
                                         </div>
 
