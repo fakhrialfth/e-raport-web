@@ -339,52 +339,33 @@
     @endif
 
     @php
+        use App\Helpers\PdfHelper;
+
         $logoSource = null;
         $logoType = 'png';
 
         // Prioritaskan logo dari raport_template_setting
         if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_biodata_sekolah)) {
-            // Get the correct path based on environment
-            if (env('APP_ENV') === 'production') {
-                // In production, files are in public_html/storage/photos
-                $logoPath = base_path('../public_html/storage/photos/' . $raport_template_setting->logo_biodata_sekolah);
-            } else {
-                // In local, files are in storage/photos
-                $logoPath = storage_path('photos/' . $raport_template_setting->logo_biodata_sekolah);
-            }
-
-            if (file_exists($logoPath)) {
-                $logoSource = $logoPath;
-                // Detect image type from file extension
-                $logoType = strtolower(pathinfo($logoPath, PATHINFO_EXTENSION));
-                if ($logoType == 'jpg') $logoType = 'jpeg';
+            $imageData = PdfHelper::getImageBase64($raport_template_setting->logo_biodata_sekolah);
+            if ($imageData) {
+                $logoSource = $imageData['data'];
+                $logoType = $imageData['type'];
             }
         }
 
         // Jika tidak ada logo dari setting, gunakan logo garuda default
         if (!$logoSource) {
-            // Get the correct path based on environment
-            if (env('APP_ENV') === 'production') {
-                // In production, files are in public_html/storage/photos
-                $garudaPath = base_path('../public_html/storage/photos/logo-garuda.png');
-            } else {
-                // In local, files are in storage/photos
-                $garudaPath = storage_path('photos/logo-garuda.png');
-            }
-            if (file_exists($garudaPath)) {
-                $logoSource = $garudaPath;
-                $logoType = 'png';
+            $imageData = PdfHelper::getImageBase64('logo-garuda.png');
+            if ($imageData) {
+                $logoSource = $imageData['data'];
+                $logoType = $imageData['type'];
             }
         }
     @endphp
 
     @if($logoSource)
-        @php
-            $imageData = base64_encode(file_get_contents($logoSource));
-            $src = 'data:image/' . $logoType . ';base64,' . $imageData;
-        @endphp
         <div style="text-align: center; margin-bottom: 20px;">
-            <img src="{{ $src }}" alt="Logo Sekolah" style="width: 180px; height: auto; display: inline-block;">
+            <img src="{{ $logoSource }}" alt="Logo Sekolah" style="width: 180px; height: auto; display: inline-block;">
         </div>
     @endif
     <h2>LAPORAN</h2>
@@ -547,13 +528,18 @@
         <tr>
             <td style="width: 40%; text-align: center; vertical-align: bottom;">
                 <!-- tampilkan foto siswa disini -->
-                @if(!empty($student->foto) && file_exists(public_path('storage/' . $student->foto)))
-                    @php
-                        $imageData = base64_encode(file_get_contents(public_path('storage/' . $student->foto)));
-                        $imageType = pathinfo(public_path('storage/' . $student->foto), PATHINFO_EXTENSION);
-                        $src = 'data:image/' . $imageType . ';base64,' . $imageData;
-                    @endphp
-                    <img src="{{ $src }}"
+                @php
+                    use App\Helpers\PdfHelper;
+                    $studentImageSrc = null;
+                    if(!empty($student->foto)) {
+                        $imageData = PdfHelper::getImageBase64($student->foto);
+                        if ($imageData) {
+                            $studentImageSrc = $imageData['data'];
+                        }
+                    }
+                @endphp
+                @if($studentImageSrc)
+                    <img src="{{ $studentImageSrc }}"
                          alt="Foto {{ $student->nama_siswa }}"
                          style="width: 120px; height: 150px; border: 2px solid #333;">
                 @else
@@ -666,16 +652,25 @@
                         }
 
                         // Jika tidak ada logo dari setting, gunakan logo sekolah dari school profile
-                        if (!$logoKananSource && !empty($school_profile->logo) && file_exists(public_path('storage/' . $school_profile->logo))) {
-                            $logoKananSource = public_path('storage/' . $school_profile->logo);
-                            $logoKananType = pathinfo($logoKananSource, PATHINFO_EXTENSION);
+                        if (!$logoKananSource && !empty($school_profile->logo)) {
+                            $imageData = PdfHelper::getImageBase64($school_profile->logo);
+                            if ($imageData) {
+                                $logoKananSource = $imageData['data'];
+                                $logoKananType = $imageData['type'];
+                            }
                         }
                     @endphp
 
                     @if($logoKananSource)
                         @php
-                            $imageData = base64_encode(file_get_contents($logoKananSource));
-                            $src = 'data:image/' . $logoKananType . ';base64,' . $imageData;
+                            // If $logoKananSource is already base64 data (starts with 'data:'), use it directly
+                            if (strpos($logoKananSource, 'data:') === 0) {
+                                $src = $logoKananSource;
+                            } else {
+                                // Otherwise, encode it
+                                $imageData = base64_encode(file_get_contents($logoKananSource));
+                                $src = 'data:image/' . $logoKananType . ';base64,' . $imageData;
+                            }
                         @endphp
                         <img src="{{ $src }}" alt="Logo Kanan" style="width: 80px; height: auto;">
                     @endif
@@ -868,25 +863,33 @@
 
                                 // Prioritaskan logo dari raport_template_setting
                                 if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_kop_kanan)) {
-                                    $logoKananPath2 = storage_path('app/public/' . $raport_template_setting->logo_kop_kanan);
-                                    if (file_exists($logoKananPath2)) {
-                                        $logoKananSource2 = $logoKananPath2;
-                                        $logoKananType2 = strtolower(pathinfo($logoKananPath2, PATHINFO_EXTENSION));
-                                        if ($logoKananType2 == 'jpg') $logoKananType2 = 'jpeg';
+                                    $imageData = PdfHelper::getImageBase64($raport_template_setting->logo_kop_kanan);
+                                    if ($imageData) {
+                                        $logoKananSource2 = $imageData['data'];
+                                        $logoKananType2 = $imageData['type'];
                                     }
                                 }
 
                                 // Jika tidak ada logo dari setting, gunakan logo sekolah dari school profile
-                                if (!$logoKananSource2 && !empty($school_profile->logo) && file_exists(public_path('storage/' . $school_profile->logo))) {
-                                    $logoKananSource2 = public_path('storage/' . $school_profile->logo);
-                                    $logoKananType2 = pathinfo($logoKananSource2, PATHINFO_EXTENSION);
+                                if (!$logoKananSource2 && !empty($school_profile->logo)) {
+                                    $imageData = PdfHelper::getImageBase64($school_profile->logo);
+                                    if ($imageData) {
+                                        $logoKananSource2 = $imageData['data'];
+                                        $logoKananType2 = $imageData['type'];
+                                    }
                                 }
                             @endphp
 
                             @if($logoKananSource2)
                                 @php
-                                    $imageData2 = base64_encode(file_get_contents($logoKananSource2));
-                                    $src2 = 'data:image/' . $logoKananType2 . ';base64,' . $imageData2;
+                                    // If $logoKananSource2 is already base64 data (starts with 'data:'), use it directly
+                                    if (strpos($logoKananSource2, 'data:') === 0) {
+                                        $src2 = $logoKananSource2;
+                                    } else {
+                                        // Otherwise, encode it
+                                        $imageData2 = base64_encode(file_get_contents($logoKananSource2));
+                                        $src2 = 'data:image/' . $logoKananType2 . ';base64,' . $imageData2;
+                                    }
                                 @endphp
                                 <img src="{{ $src2 }}" alt="Logo Kanan" style="width: 80px; height: auto;">
                             @endif
@@ -1134,18 +1137,21 @@
                                 <tr>
                                     @foreach($foto_kegiatan[$currentCapaianId] as $foto)
                                         <td style="text-align: center; width: 33%; padding: 6px; vertical-align: top;">
-                                            @if(file_exists(public_path('storage/' . $foto->path)))
-                                                @php
-                                                    $imageData = base64_encode(file_get_contents(public_path('storage/' . $foto->path)));
-                                                    $imageType = pathinfo(public_path('storage/' . $foto->path), PATHINFO_EXTENSION);
-                                                    $src = 'data:image/' . $imageType . ';base64,' . $imageData;
-                                                @endphp
+                                            @php
+                                                use App\Helpers\PdfHelper;
+                                                // Get the correct image data using helper
+                                                $imageData = PdfHelper::getImageBase64($foto->path);
+                                                if ($imageData) {
+                                                    $src = $imageData['data'];
+                                                }
+                                            @endphp
+                                            @if($imageData)
                                                 <img src="{{ $src }}"
                                                      alt="Foto Kegiatan {{ $capaian['nama_capaian'] }}"
                                                      style="width: 120px; height: 120px; border: 2px solid #333;">
                                             @else
                                                 <div style="width: 120px; height: 120px; border: 2px dashed #ccc; margin: 0 auto; background-color: #f9f9f9; line-height: 120px; color: #999; font-size: 10px; text-align: center;">
-                                                    Foto Error
+                                                    Foto Tidak Ditemukan
                                                 </div>
                                             @endif
                                             <p style="font-size: 10px; margin: 5px 0 0 0; color: #666;">
@@ -1263,25 +1269,33 @@
 
                         // Prioritaskan logo dari raport_template_setting
                         if (isset($raport_template_setting) && $raport_template_setting && !empty($raport_template_setting->logo_kop_kanan)) {
-                            $logoKananPath2 = storage_path('app/public/' . $raport_template_setting->logo_kop_kanan);
-                            if (file_exists($logoKananPath2)) {
-                                $logoKananSource2 = $logoKananPath2;
-                                $logoKananType2 = strtolower(pathinfo($logoKananPath2, PATHINFO_EXTENSION));
-                                if ($logoKananType2 == 'jpg') $logoKananType2 = 'jpeg';
+                            $imageData = PdfHelper::getImageBase64($raport_template_setting->logo_kop_kanan);
+                            if ($imageData) {
+                                $logoKananSource2 = $imageData['data'];
+                                $logoKananType2 = $imageData['type'];
                             }
                         }
 
                         // Jika tidak ada logo dari setting, gunakan logo sekolah dari school profile
-                        if (!$logoKananSource2 && !empty($school_profile->logo) && file_exists(public_path('storage/' . $school_profile->logo))) {
-                            $logoKananSource2 = public_path('storage/' . $school_profile->logo);
-                            $logoKananType2 = pathinfo($logoKananSource2, PATHINFO_EXTENSION);
+                        if (!$logoKananSource2 && !empty($school_profile->logo)) {
+                            $imageData = PdfHelper::getImageBase64($school_profile->logo);
+                            if ($imageData) {
+                                $logoKananSource2 = $imageData['data'];
+                                $logoKananType2 = $imageData['type'];
+                            }
                         }
                     @endphp
 
                     @if($logoKananSource2)
                         @php
-                            $imageData2 = base64_encode(file_get_contents($logoKananSource2));
-                            $src2 = 'data:image/' . $logoKananType2 . ';base64,' . $imageData2;
+                            // If $logoKananSource2 is already base64 data (starts with 'data:'), use it directly
+                            if (strpos($logoKananSource2, 'data:') === 0) {
+                                $src2 = $logoKananSource2;
+                            } else {
+                                // Otherwise, encode it
+                                $imageData2 = base64_encode(file_get_contents($logoKananSource2));
+                                $src2 = 'data:image/' . $logoKananType2 . ';base64,' . $imageData2;
+                            }
                         @endphp
                         <img src="{{ $src2 }}" alt="Logo Kanan" style="width: 80px; height: auto;">
                     @endif
