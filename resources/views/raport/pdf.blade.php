@@ -355,7 +355,7 @@
 
         // Jika tidak ada logo dari setting, gunakan logo garuda default
         if (!$logoSource) {
-            $garudaPath = storage_path('app/public/photos/logo-garuda.png');
+            $garudaPath = storage_path('app/photos/logo-garuda.png');
             if (file_exists($garudaPath)) {
                 $logoSource = $garudaPath;
                 $logoType = 'jpeg';
@@ -587,7 +587,7 @@
 
                                 // Jika tidak ada logo dari setting, gunakan logo dinas-pendidikan-sukabumi default
                                 if (!$logoKiriSource) {
-                                    $defaultPath = storage_path('app/public/photos/dinas-pendidikan-sukabumi.png');
+                                    $defaultPath = storage_path('app/photos/dinas-pendidikan-sukabumi.png');
                                     if (file_exists($defaultPath)) {
                                         $logoKiriSource = $defaultPath;
                                         $logoKiriType = 'png';
@@ -784,7 +784,7 @@
 
                                 // Jika tidak ada logo dari setting, gunakan logo dinas-pendidikan-sukabumi default
                                 if (!$logoKiriSource) {
-                                    $defaultPath = storage_path('app/public/photos/dinas-pendidikan-sukabumi.png');
+                                    $defaultPath = storage_path('app/photos/dinas-pendidikan-sukabumi.png');
                                     if (file_exists($defaultPath)) {
                                         $logoKiriSource = $defaultPath;
                                         $logoKiriType = 'png';
@@ -1172,7 +1172,7 @@
 
                         // Jika tidak ada logo dari setting, gunakan logo dinas-pendidikan-sukabumi default
                         if (!$logoKiriSource) {
-                            $defaultPath = storage_path('app/public/photos/dinas-pendidikan-sukabumi.png');
+                            $defaultPath = storage_path('app/photos/dinas-pendidikan-sukabumi.png');
                             if (file_exists($defaultPath)) {
                                 $logoKiriSource = $defaultPath;
                                 $logoKiriType = 'png';

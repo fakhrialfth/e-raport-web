@@ -75,8 +75,9 @@ class Student extends Model
                     return $attributes['foto'];
                 }
 
-                // Otherwise, construct the URL from storage path
-                return url('storage/' . $attributes['foto']);
+                // For local storage, we need to serve files through a route
+                // since they're not in public directory
+                return route('files.show', $attributes['foto']);
             }
         );
     }
@@ -90,7 +91,7 @@ class Student extends Model
 
         static::deleting(function ($student) {
             if ($student->foto) {
-                $photoPath = storage_path('app/public/' . $student->foto);
+                $photoPath = storage_path('app/' . $student->foto);
                 if (file_exists($photoPath)) {
                     unlink($photoPath);
                 }

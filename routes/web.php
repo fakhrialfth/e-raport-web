@@ -15,6 +15,7 @@ use App\Http\Controllers\FotoKegiatanSiswaController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\CatatanSiswaController;
 use App\Http\Controllers\RaportTemplateSettingController;
+use App\Http\Controllers\FileController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -145,6 +146,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/students-import/download-format', [StudentController::class, 'downloadFormat'])->name('students.download-format');
     Route::get('/capaian-pembelajaran/download-format', [CapaianPembelajaranController::class, 'downloadFormat'])->name('capaian-pembelajaran.download-format');
+
+    // File serving route
+    Route::get('/files/{filename}', [FileController::class, 'show'])->name('files.show');
 });
 
 require __DIR__.'/settings.php';
