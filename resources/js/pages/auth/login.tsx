@@ -76,7 +76,7 @@ export default function Login({ status }: LoginProps) {
                                         onChange={(e) => setData('email', e.target.value)}
                                         placeholder="email@example.com"
                                         className="pl-10 h-12 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-black"
-                                        style={{ colorScheme: 'light' }}
+                                        style={{ colorScheme: 'dark' }}
                                     />
                                 </div>
                                 <InputError message={errors.email} />
@@ -101,7 +101,7 @@ export default function Login({ status }: LoginProps) {
                                         onChange={(e) => setData('password', e.target.value)}
                                         placeholder="Masukkan password"
                                         className="pl-10 pr-10 h-12 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 text-black"
-                                        style={{ colorScheme: 'light' }}
+                                        style={{ colorScheme: 'dark' }}
                                     />
                                     <button
                                         type="button"
