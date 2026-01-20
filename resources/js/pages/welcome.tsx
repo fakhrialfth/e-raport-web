@@ -1,9 +1,11 @@
 import { type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { BookOpenText, GraduationCap, Users, Award, Clock, Shield, Heart, Sparkles, Palette, Music, BookOpen, Star, PencilIcon } from 'lucide-react';
+import { BookOpenText, GraduationCap, Users, Award, Clock, Shield, Heart, Sparkles, Palette, Music, BookOpen, Star, PencilIcon, Menu, X } from 'lucide-react';
+import { useState } from 'react';
 
 export default function Welcome() {
     const { auth } = usePage<SharedData>().props;
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     return (
         <>
@@ -13,14 +15,16 @@ export default function Welcome() {
             </Head>
             <div className="min-h-screen bg-[#f5f6fa] flex flex-col">
                 {/* Navbar */}
-                <nav className="w-full flex items-center justify-between px-10 py-6 z-20">
+                <nav className="w-full flex items-center justify-between px-4 sm:px-6 lg:px-10 py-4 sm:py-6 z-50 bg-white shadow-sm lg:bg-transparent lg:shadow-none lg:mb-6">
                     <div className="flex items-center gap-2">
                         <div className="bg-[#2d3a8c] text-sidebar-primary-foreground flex size-8 items-center justify-center rounded-md">
                             <BookOpenText />
                         </div>
-                        <span className="text-[#2d3a8c] text-2xl font-extrabold tracking-wide select-none">e-Rapor TK</span>
+                        <span className="text-[#2d3a8c] text-xl sm:text-2xl font-extrabold tracking-wide select-none">e-Rapor TK</span>
                     </div>
-                    <div className="flex items-center gap-8 text-[#2d3a8c] text-base font-medium">
+
+                    {/* Desktop Navigation */}
+                    <div className="hidden lg:flex items-center gap-6 xl:gap-8 text-[#2d3a8c] text-base font-medium">
                         <a href="#home" className="hover:text-[#4f5bd5] transition">Home</a>
                         <a href="#about" className="hover:text-[#4f5bd5] transition">Tentang</a>
                         <a href="#fitur" className="hover:text-[#4f5bd5] transition">Fitur</a>
@@ -29,20 +33,117 @@ export default function Welcome() {
                         {auth.user ? (
                             <Link
                                 href={route('dashboard')}
-                                className="ml-6 rounded-full bg-[#2d3a8c] text-white font-semibold px-6 py-2 shadow hover:bg-[#4f5bd5] transition"
+                                className="ml-4 xl:ml-6 rounded-full bg-[#2d3a8c] text-white font-semibold px-4 xl:px-6 py-2 shadow hover:bg-[#4f5bd5] transition"
                             >
                                 Dashboard
                             </Link>
                         ) : (
                             <Link
                                 href={route('login')}
-                                className="ml-6 rounded-full bg-[#2d3a8c] text-white font-semibold px-6 py-2 shadow-lg hover:bg-[#4f5bd5] transition text-base"
+                                className="ml-4 xl:ml-6 rounded-full bg-[#2d3a8c] text-white font-semibold px-4 xl:px-6 py-2 shadow-lg hover:bg-[#4f5bd5] transition text-sm xl:text-base"
                             >
                                 Log in
                             </Link>
                         )}
                     </div>
+
+                    {/* Mobile Menu Button */}
+                    <button
+                        onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                        className="lg:hidden p-2 rounded-md text-[#2d3a8c] hover:bg-gray-100 transition-colors"
+                        aria-label="Toggle menu"
+                    >
+                        {isMobileMenuOpen ? (
+                            <X className="h-6 w-6" />
+                        ) : (
+                            <Menu className="h-6 w-6" />
+                        )}
+                    </button>
                 </nav>
+
+                {/* Mobile Menu */}
+                {isMobileMenuOpen && (
+                    <div className="lg:hidden fixed inset-0 top-0 z-40 bg-white">
+                        {/* Backdrop blur effect */}
+                        <div className="absolute inset-0 bg-black/10 backdrop-blur-sm"></div>
+                        <div className="flex flex-col h-full">
+                            {/* Mobile Menu Header */}
+                            <div className="flex items-center justify-between px-4 sm:px-6 py-4 bg-white shadow-lg border-b border-gray-200 relative z-50">
+                                <div className="flex items-center gap-2">
+                                    <div className="bg-[#2d3a8c] text-sidebar-primary-foreground flex size-8 items-center justify-center rounded-md">
+                                        <BookOpenText />
+                                    </div>
+                                    <span className="text-[#2d3a8c] text-xl font-extrabold tracking-wide select-none">e-Rapor TK</span>
+                                </div>
+                                <button
+                                    onClick={() => setIsMobileMenuOpen(false)}
+                                    className="p-2 rounded-md text-[#2d3a8c] hover:bg-gray-100 transition-colors"
+                                    aria-label="Close menu"
+                                >
+                                    <X className="h-6 w-6" />
+                                </button>
+                            </div>
+
+                            {/* Mobile Menu Links */}
+                            <div className="flex-1 px-4 sm:px-6 py-6 bg-[#f5f6fa] relative z-40">
+                                <div className="flex flex-col gap-4">
+                                    <a
+                                        href="#home"
+                                        onClick={() => setIsMobileMenuOpen(false)}
+                                        className="text-[#2d3a8c] text-lg font-medium hover:text-[#4f5bd5] transition py-2 border-b border-gray-200"
+                                    >
+                                        Home
+                                    </a>
+                                    <a
+                                        href="#about"
+                                        onClick={() => setIsMobileMenuOpen(false)}
+                                        className="text-[#2d3a8c] text-lg font-medium hover:text-[#4f5bd5] transition py-2 border-b border-gray-200"
+                                    >
+                                        Tentang
+                                    </a>
+                                    <a
+                                        href="#fitur"
+                                        onClick={() => setIsMobileMenuOpen(false)}
+                                        className="text-[#2d3a8c] text-lg font-medium hover:text-[#4f5bd5] transition py-2 border-b border-gray-200"
+                                    >
+                                        Fitur
+                                    </a>
+                                    <a
+                                        href="#testimoni"
+                                        onClick={() => setIsMobileMenuOpen(false)}
+                                        className="text-[#2d3a8c] text-lg font-medium hover:text-[#4f5bd5] transition py-2 border-b border-gray-200"
+                                    >
+                                        Testimoni
+                                    </a>
+                                    {/* <a href="#bantuan" className="text-[#2d3a8c] text-lg font-medium hover:text-[#4f5bd5] transition py-2 border-b border-gray-200">
+                                        Bantuan
+                                    </a> */}
+
+                                    {/* Mobile CTA Button */}
+                                    <div className="mt-8 pt-4">
+                                        {auth.user ? (
+                                            <Link
+                                                href={route('dashboard')}
+                                                onClick={() => setIsMobileMenuOpen(false)}
+                                                className="block w-full text-center rounded-full bg-[#2d3a8c] text-white font-semibold px-6 py-3 shadow hover:bg-[#4f5bd5] transition"
+                                            >
+                                                Dashboard
+                                            </Link>
+                                        ) : (
+                                            <Link
+                                                href={route('login')}
+                                                onClick={() => setIsMobileMenuOpen(false)}
+                                                className="block w-full text-center rounded-full bg-[#2d3a8c] text-white font-semibold px-6 py-3 shadow-lg hover:bg-[#4f5bd5] transition"
+                                            >
+                                                Log in
+                                            </Link>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
                 {/* Main Content */}
                 <div className="flex-1 flex flex-col lg:flex-row items-center justify-center gap-8 px-6 md:px-16 py-8">
                     {/* Left: Text */}
