@@ -78,6 +78,9 @@
 }
 
 :root {
+    /* Aplikasi selalu light mode: kontrol bawaan browser (scrollbar, input, date picker) ikut terang */
+    color-scheme: light;
+
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
