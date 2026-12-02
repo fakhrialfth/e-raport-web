@@ -281,23 +281,7 @@ class RaportController extends Controller
             // Generate PDF with error handling
             try {
                 \Log::info('Starting PDF generation using DomPDF');
-                $pdf = Pdf::loadView('raport.pdf', $data);
-
-                // Set paper orientation dan size
-                $pdf->setPaper('A4', 'portrait');
-
-                // Set options yang lebih stabil
-                $pdf->setOptions([
-                    'isRemoteEnabled' => true,
-                    'isHtml5ParserEnabled' => true,
-                    'defaultFont' => 'Times New Roman',
-                    'dpi' => 96,
-                    'enable_fontsubsetting' => true,
-                    'fontHeightRatio' => 1.1,
-                    'enable_php' => false,
-                    'enable_javascript' => false,
-                    'tempDir' => storage_path('app/temp'),
-                ]);
+                $pdf = $this->renderRaportPdf($data);
 
                 \Log::info('PDF options configured, generating content...');
             } catch (\Exception $e) {
@@ -598,19 +582,7 @@ class RaportController extends Controller
             ];
 
             // Generate PDF
-            $pdf = Pdf::loadView('raport.pdf', $data);
-            $pdf->setPaper('A4', 'portrait');
-            $pdf->setOptions([
-                'isRemoteEnabled' => true,
-                'isHtml5ParserEnabled' => true,
-                'defaultFont' => 'Times New Roman',
-                'dpi' => 96,
-                'enable_fontsubsetting' => true,
-                'fontHeightRatio' => 1.1,
-                'enable_php' => false,
-                'enable_javascript' => false,
-                'tempDir' => storage_path('app/temp'),
-            ]);
+            $pdf = $this->renderRaportPdf($data);
 
             // Save PDF to temporary directory
             $filename = 'Raport_' . str_replace(' ', '_', $student->nama_siswa) . '_' . str_replace(' ', '_', $semester->nama_semester) . '.pdf';
@@ -626,6 +598,55 @@ class RaportController extends Controller
                 'exception' => $e->getTraceAsString()
             ]);
             return null;
+        }
+    }
+
+    /** Batas jumlah render ulang rapor untuk memindahkan sub capaian yang terpotong. */
+    private const MAX_RENDER_RAPORT = 3;
+
+    /**
+     * Render PDF rapor.
+     *
+     * Render pertama adalah percobaan: posisi halaman tiap sub capaian dicatat. Jika ada
+     * sub capaian yang terpotong di antara dua halaman, PDF dirender ulang dengan sub capaian
+     * tsb dipindah ke awal halaman berikutnya (lihat $renderNarasi di raport/pdf.blade.php).
+     * Diulang maksimal MAX_RENDER_RAPORT kali karena pemindahan bisa menggeser isi berikutnya.
+     * PDF yang dikembalikan sudah dirender (download/save/output tidak merender ulang).
+     */
+    private function renderRaportPdf(array $data): \Barryvdh\DomPDF\PDF
+    {
+        $breaks = [];
+
+        for ($percobaan = 1; ; $percobaan++) {
+            $pdf = Pdf::loadView('raport.pdf', $data + ['narasi_breaks' => $breaks])
+                ->setPaper('A4', 'portrait')
+                ->setOptions([
+                    'isRemoteEnabled' => true,
+                    'isHtml5ParserEnabled' => true,
+                    'defaultFont' => 'Times New Roman',
+                    'dpi' => 96,
+                    'enable_fontsubsetting' => true,
+                    'fontHeightRatio' => 1.1,
+                    'enable_php' => false,
+                    'enable_javascript' => false,
+                    'tempDir' => storage_path('app/temp'),
+                ]);
+
+            $halamanSubCapaian = [];
+            \App\Helpers\PdfHelper::pasangCallbackRaport($pdf->getDomPDF(), $halamanSubCapaian);
+            $pdf->render();
+
+            $terpotong = array_keys(array_filter($halamanSubCapaian, fn ($hal) => $hal[0] !== $hal[1]));
+            $baru = array_diff($terpotong, $breaks);
+
+            if (empty($baru) || $percobaan >= self::MAX_RENDER_RAPORT) {
+                if (!empty($baru)) {
+                    \Log::warning('Rapor: masih ada sub capaian terpotong setelah ' . $percobaan . 'x render', ['sub_capaian' => array_values($baru)]);
+                }
+                return $pdf;
+            }
+
+            $breaks = array_values(array_unique(array_merge($breaks, $baru)));
         }
     }
 

@@ -85,6 +85,11 @@
         text-align: justify;
     }
 
+    .narasi-capaian { margin: 8px 0; line-height: 1.5; }
+    .narasi-paragraf { text-align: justify; text-indent: 2em; }
+    /* Lanjutan paragraf yang dipindah ke halaman berikutnya (karena sub capaiannya akan terpotong) */
+    .narasi-halaman-baru { page-break-before: always; }
+    .narasi-lanjutan { text-indent: 0; }
     .header-kops {
         text-align: center;
         border-bottom: 2px solid #333;
@@ -127,7 +132,55 @@
         $use_template_background = $raport_template_setting->menggunakan_template_background;
     }
 
+    // Narasi capaian: kalimat pembuka + daftar sub capaian dengan status tertentu, menyambung
+    // dalam satu paragraf: "pembuka a, b, c dan d.".
+    // Tiap sub capaian diberi penanda data-sc. Controller merender PDF sekali sebagai percobaan,
+    // mendeteksi sub capaian yang terpotong antar halaman, lalu merender ulang dengan
+    // $narasi_breaks berisi id sub capaian tsb. Paragraf dipotong tepat sebelum sub capaian itu
+    // dan sisanya dimulai di halaman berikutnya; sub capaian lain tetap menyambung.
+    $narasiBreaks = array_flip($narasi_breaks ?? []);
+    $renderNarasi = function (string $pembuka, $subCapaian, array $statuses, string $fallback, string $idPrefix) use ($narasiBreaks) {
+        $names = collect($subCapaian)
+            ->filter(fn ($sub) => isset($sub['status_capaian']) && in_array(strtolower(trim($sub['status_capaian'])), $statuses, true))
+            ->map(fn ($sub) => rtrim(trim((string) $sub['nama_sub_capaian']), " ,."))
+            ->filter()
+            ->values();
+
+        if ($names->isEmpty()) {
+            return '<div class="narasi-paragraf">' . e($pembuka . ' ' . $fallback) . '</div>';
+        }
+
+        $last = $names->count() - 1;
+        $segments = [['break' => false, 'parts' => [e($pembuka)]]];
+
+        foreach ($names as $i => $name) {
+            $id = $idPrefix . '-' . $i;
+            $text = ($i === $last && $last > 0 ? 'dan ' : '') . $name;
+            $text .= $i === $last ? '.' : ($i === $last - 1 ? '' : ',');
+            $span = '<span data-sc="' . e($id) . '">' . e($text) . '</span>';
+
+            if (isset($narasiBreaks[$id])) {
+                if ($i === 0) {
+                    // Sub capaian pertama terpotong: pindahkan seluruh paragraf (beserta pembukanya)
+                    $segments[0]['break'] = true;
+                } else {
+                    $segments[] = ['break' => true, 'parts' => []];
+                }
+            }
+
+            $segments[count($segments) - 1]['parts'][] = $span;
+        }
+
+        return collect($segments)->map(function ($segment, $n) {
+            $class = 'narasi-paragraf'
+                . ($segment['break'] ? ' narasi-halaman-baru' : '')
+                . ($n > 0 ? ' narasi-lanjutan' : '');
+            return '<div class="' . $class . '">' . implode(' ', $segment['parts']) . '</div>';
+        })->implode('');
+    };
+
     // Helper function untuk format tanggal dalam bahasa Indonesia
+    if (!function_exists('formatTanggalIndonesia')) {
     function formatTanggalIndonesia($date) {
         if (!$date) return '';
 
@@ -153,6 +206,7 @@
         }
 
         return $dateObj->format('d') . ' ' . $bulan[$dateObj->format('n')] . ' ' . $dateObj->format('Y');
+    }
     }
 @endphp
 
@@ -861,7 +915,7 @@
             </div>
             @endif
             
-            <div style="border: 1px solid #000;">
+            <div class="kotak-tertutup" style="border: 1px solid #000;">
                 <!-- Pola Dekoratif untuk Halaman Capaian {{ $index + 1 }} -->
                 @if($use_template_background)
                     @if($index == 1)
@@ -1031,56 +1085,30 @@
 
                 @if(!empty($capaian['sub_capaian']))
                 <div style='padding: 10px;'>
+                    @php
+                        $namaAnak = $student->nama_siswa ?? 'NAMA SISWA';
+                    @endphp
+
                     <!-- Paragraf 1: Capaian yang sudah tercapai -->
-                    <p style="text-align: justify; text-indent: 2em; line-height: 1.5; margin: 8px 0;">
-                        Alhamdulillah di semester ini <span>{{ $student->nama_siswa ?? 'NAMA SISWA' }}</span> sudah mampu
-                        @php
-                            $capaian_tercapai = collect($capaian['sub_capaian'])->filter(function($sub) {
-                                return isset($sub['status_capaian']) &&
-                                    in_array(strtolower($sub['status_capaian']), ['tercapai', 'sudah', 'ya', ' ✓', '✓']);
-                            })->pluck('nama_sub_capaian')->join(', ', ' dan ');
-                        @endphp
-                        @if(!empty($capaian_tercapai))
-                            {{ $capaian_tercapai }}.
-                        @else
-                            <!-- Jika tidak ada yang tercapai secara eksplisit -->
-                            .........................................................................
-                        @endif
-                    </p>
+                    <div class="narasi-capaian">
+                        {!! $renderNarasi("Alhamdulillah di semester ini {$namaAnak} sudah mampu", $capaian['sub_capaian'],
+                            ['tercapai', 'sudah', 'ya', '✓'],
+                            '.........................................................................', "{$index}-t") !!}
+                    </div>
 
                     <!-- Paragraf 2: Capaian yang perlu ditingkatkan guru -->
-                    <p style="text-align: justify; text-indent: 2em; line-height: 1.5; margin: 8px 0;">
-                        Di Semester depan, saya akan membantu ananda untuk
-                        @php
-                            $perlu_ditingkatkan_guru = collect($capaian['sub_capaian'])->filter(function($sub) {
-                                return isset($sub['status_capaian']) &&
-                                    in_array(strtolower($sub['status_capaian']), ['perlu_ditingkatkan_guru', 'belum', 'tidak', '✗', '×']);
-                            })->pluck('nama_sub_capaian')->join(', ', ' dan ');
-                        @endphp
-                        @if(!empty($perlu_ditingkatkan_guru))
-                            {{ $perlu_ditingkatkan_guru }}.
-                        @else
-                            <!-- Jika semua sudah tercapai, berikan motivasi -->
-                            terus mengasih kemampuan yang sudah dimiliki dan mengembangkan potensi baru.
-                        @endif
-                    </p>
+                    <div class="narasi-capaian">
+                        {!! $renderNarasi('Di Semester depan, saya akan membantu ananda untuk', $capaian['sub_capaian'],
+                            ['perlu_ditingkatkan_guru', 'belum', 'tidak', '✗', '×'],
+                            'terus mengasah kemampuan yang sudah dimiliki dan mengembangkan potensi baru.', "{$index}-g") !!}
+                    </div>
 
                     <!-- Paragraf 3: Capaian yang perlu ditingkatkan orangtua -->
-                    <p style="text-align: justify; text-indent: 2em; line-height: 1.5; margin: 8px 0;">
-                        Di rumah, ayah dan bunda dapat membantu ananda untuk
-                        @php
-                            $perlu_ditingkatkan_orangtua = collect($capaian['sub_capaian'])->filter(function($sub) {
-                                return isset($sub['status_capaian']) &&
-                                    in_array(strtolower($sub['status_capaian']), ['perlu_ditingkatkan_orangtua', 'butuh dukungan', 'bantuan']);
-                            })->pluck('nama_sub_capaian')->join(', ', ' dan ');
-                        @endphp
-                        @if(!empty($perlu_ditingkatkan_orangtua))
-                            {{ $perlu_ditingkatkan_orangtua }}.
-                        @else
-                            <!-- Default bimbingan untuk orangtua -->
-                            memberikan dukungan dan motivasi positif dalam kegiatan sehari-hari, serta menciptakan lingkungan yang mendukung pertumbuhan dan perkembangan ananda.
-                        @endif
-                    </p>
+                    <div class="narasi-capaian">
+                        {!! $renderNarasi('Di rumah, ayah dan bunda dapat membantu ananda untuk', $capaian['sub_capaian'],
+                            ['perlu_ditingkatkan_orangtua', 'butuh dukungan', 'bantuan'],
+                            'memberikan dukungan dan motivasi positif dalam kegiatan sehari-hari, serta menciptakan lingkungan yang mendukung pertumbuhan dan perkembangan ananda.', "{$index}-o") !!}
+                    </div>
                 </div>
 
                     <!-- Foto Kegiatan untuk capaian ini -->
