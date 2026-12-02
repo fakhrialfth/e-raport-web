@@ -4,7 +4,7 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem, type Auth } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, Folder, LayoutGrid, PackageSearch, School, IdCard, PersonStanding, Presentation, ClipboardList, BookOpenCheck, FileText, Eye, Calendar, Users, Shield, MessageSquare } from 'lucide-react';
+import { BookOpen, Folder, LayoutGrid, PackageSearch, School, IdCard, PersonStanding, Presentation, ClipboardList, BookOpenCheck, FileText, Eye, Calendar, Users, Shield, MessageSquare, TrendingUp, GraduationCap } from 'lucide-react';
 import AppLogo from './app-logo';
 
 // All navigation items
@@ -67,6 +67,18 @@ const allNavItems: NavItem[] = [
         title: 'Cetak Rapor',
         href: '/raport',
         icon: FileText,
+        roles: ['admin', 'guru'], // Both roles can access
+    },
+    {
+        title: 'Kenaikan Kelas',
+        href: '/kenaikan-kelas',
+        icon: TrendingUp,
+        roles: ['admin', 'guru'], // Both roles can access
+    },
+    {
+        title: 'Daftar Alumni',
+        href: '/alumni',
+        icon: GraduationCap,
         roles: ['admin', 'guru'], // Both roles can access
     },
     // {

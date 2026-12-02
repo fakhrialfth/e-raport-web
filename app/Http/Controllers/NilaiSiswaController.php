@@ -164,7 +164,7 @@ class NilaiSiswaController extends Controller
         // Jika kelas dan semester sudah dipilih, ambil data nilai
         if ($kelasId && $semesterId) {
             // Ambil semua siswa di kelas tersebut diurutkan berdasarkan nama
-            $studentQuery = Student::where('id_kelas', $kelasId)
+            $studentQuery = Student::aktif()->where('id_kelas', $kelasId)
                 ->orderBy('nama_siswa', 'asc');
 
             // Apply school scope

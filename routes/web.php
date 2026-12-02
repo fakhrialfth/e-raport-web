@@ -16,6 +16,8 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\CatatanSiswaController;
 use App\Http\Controllers\RaportTemplateSettingController;
 use App\Http\Controllers\FileController;
+use App\Http\Controllers\KenaikanKelasController;
+use App\Http\Controllers\AlumniController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -121,6 +123,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('/show', [CatatanSiswaController::class, 'show'])->name('catatan-siswa.show');
             Route::post('/store-or-update', [CatatanSiswaController::class, 'storeOrUpdate'])->name('catatan-siswa.store-or-update');
             Route::delete('/{id}', [CatatanSiswaController::class, 'destroy'])->name('catatan-siswa.destroy');
+        });
+
+        // kenaikan kelas (Kelas A -> B) & kelulusan (Kelas B)
+        Route::prefix('kenaikan-kelas')->name('kenaikan-kelas.')->group(function () {
+            Route::get('/', [KenaikanKelasController::class, 'index'])->name('index');
+            Route::post('/naik', [KenaikanKelasController::class, 'naik'])->name('naik');
+            Route::post('/lulus', [KenaikanKelasController::class, 'lulus'])->name('lulus');
+        });
+
+        // daftar alumni
+        Route::prefix('alumni')->name('alumni.')->group(function () {
+            Route::get('/', [AlumniController::class, 'index'])->name('index');
+            Route::put('/{student}/tanggal-lulus', [AlumniController::class, 'updateTanggalLulus'])->name('update-tanggal');
+            Route::delete('/{student}', [AlumniController::class, 'destroy'])->name('destroy');
         });
 
         // raport management

@@ -32,7 +32,35 @@ class Student extends Model
         'provinsi',
         'foto',
         'school_id',
+        'status',
+        'tanggal_lulus',
     ];
+
+    public const STATUS_AKTIF = 'aktif';
+    public const STATUS_LULUS = 'lulus';
+
+    protected function casts(): array
+    {
+        return [
+            'tanggal_lulus' => 'date:Y-m-d',
+        ];
+    }
+
+    /**
+     * Siswa yang masih aktif (belum lulus).
+     */
+    public function scopeAktif($query)
+    {
+        return $query->where($query->qualifyColumn('status'), self::STATUS_AKTIF);
+    }
+
+    /**
+     * Siswa yang sudah lulus (alumni).
+     */
+    public function scopeLulus($query)
+    {
+        return $query->where($query->qualifyColumn('status'), self::STATUS_LULUS);
+    }
 
     public function school()
     {

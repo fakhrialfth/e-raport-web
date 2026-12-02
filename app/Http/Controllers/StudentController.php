@@ -56,6 +56,7 @@ class StudentController extends Controller
         $students = collect(); // default kosong
         if ($id_kelas) {
             $query = Student::with('classRoom')
+                ->aktif()
                 ->where('id_kelas', $id_kelas);
 
             // Apply school scope

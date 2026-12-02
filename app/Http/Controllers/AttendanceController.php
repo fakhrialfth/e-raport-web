@@ -57,7 +57,7 @@ class AttendanceController extends Controller
         // Jika kelas dan semester sudah dipilih, ambil data siswa dan kehadiran
         if ($kelasId && $semesterId) {
             // Ambil semua siswa di kelas tersebut dengan school scope
-            $studentQuery = Student::where('id_kelas', $kelasId)
+            $studentQuery = Student::aktif()->where('id_kelas', $kelasId)
                 ->orderBy('nama_siswa', 'asc');
             $students = $this->applySchoolScope($studentQuery, $request)->get();
 

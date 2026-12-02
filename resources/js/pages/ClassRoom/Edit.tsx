@@ -144,14 +144,23 @@ export default function Edit({kelas, teachers}: Props) {
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div className="space-y-3">
                                             <Label htmlFor="nama_kelas" className="text-base font-semibold text-[#2d3a8c] flex items-center gap-2">
-                                                Nama Kelas *
+                                                Tingkat Kelas *
                                             </Label>
-                                            <Input
-                                                placeholder="Contoh: A"
-                                                value={data.nama_kelas}
-                                                onChange={(e) => setData('nama_kelas', e.target.value)}
-                                                className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300"
-                                            />
+                                            <Select
+                                                value={data.nama_kelas === 'A' || data.nama_kelas === 'B' ? data.nama_kelas : ''}
+                                                onValueChange={(value) => setData('nama_kelas', value)}
+                                            >
+                                                <SelectTrigger id="nama_kelas" className="h-11 rounded-lg border-[#e6e9f5] focus:border-[#4f5bd5] focus:ring-[#4f5bd5] transition-all duration-300">
+                                                    <SelectValue placeholder="Pilih Tingkat Kelas" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectGroup>
+                                                        <SelectLabel>Tingkat Kelas</SelectLabel>
+                                                        <SelectItem value="A">A</SelectItem>
+                                                        <SelectItem value="B">B</SelectItem>
+                                                    </SelectGroup>
+                                                </SelectContent>
+                                            </Select>
                                         </div>
 
                                         <div className="space-y-3">

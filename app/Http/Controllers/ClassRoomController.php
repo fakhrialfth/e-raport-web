@@ -16,11 +16,11 @@ class ClassRoomController extends Controller
 
         if ($user->isAdmin()) {
             // Admin bisa lihat semua kelas
-            $query = ClassRoom::with(['waliKelas', 'guruPendamping', 'students']);
+            $query = ClassRoom::with(['waliKelas', 'guruPendamping', 'activeStudents']);
         } else {
             // Guru hanya bisa lihat kelas yang dia wakili
             if ($user->teacher) {
-                $query = ClassRoom::with(['waliKelas', 'guruPendamping', 'students'])
+                $query = ClassRoom::with(['waliKelas', 'guruPendamping', 'activeStudents'])
                     ->where('wali_kelas_id', $user->teacher->id);
             } else {
                 // Jika guru tidak terhubung dengan teacher data
@@ -36,7 +36,7 @@ class ClassRoomController extends Controller
 
         $kelas = $kelas->map(function ($classRoom) {
             // Hitung jumlah siswa dari relasi students
-            $classRoom->jumlah_siswa = $classRoom->students->count();
+            $classRoom->jumlah_siswa = $classRoom->activeStudents->count();
             return $classRoom;
         });
 
@@ -52,14 +52,13 @@ class ClassRoomController extends Controller
     public function store(Request $request){
         try {
             $validated = $request->validate([
-                'nama_kelas' => 'required|string|max:255',
+                'nama_kelas' => 'required|in:A,B',
                 'sub_kelas' => 'required|string|max:255',
                 'wali_kelas_id' => 'required|exists:teachers,id',
                 'guru_pendamping_id' => 'nullable|exists:teachers,id'
             ], [
-                'nama_kelas.required' => 'Nama kelas wajib diisi.',
-                'nama_kelas.string' => 'Nama kelas harus berupa teks.',
-                'nama_kelas.max' => 'Nama kelas maksimal 255 karakter.',
+                'nama_kelas.required' => 'Tingkat kelas wajib dipilih (A atau B).',
+                'nama_kelas.in' => 'Tingkat kelas harus A atau B.',
                 'sub_kelas.required' => 'Sub kelas wajib diisi.',
                 'sub_kelas.string' => 'Sub kelas harus berupa teks.',
                 'sub_kelas.max' => 'Sub kelas maksimal 255 karakter.',
@@ -102,9 +101,9 @@ class ClassRoomController extends Controller
         $this->applySchoolScope($query, $request);
         $teachers = $query->get();
         // Load class dengan relasi untuk mendapatkan jumlah siswa
-        $classRoom->load(['waliKelas', 'students']);
+        $classRoom->load(['waliKelas', 'activeStudents']);
         // Hitung jumlah siswa
-        $classRoom->jumlah_siswa = $classRoom->students->count();
+        $classRoom->jumlah_siswa = $classRoom->activeStudents->count();
 
         return Inertia::render('ClassRoom/Edit', [
             'kelas' => $classRoom,
@@ -121,14 +120,13 @@ class ClassRoomController extends Controller
 
         try {
             $validated = $request->validate([
-                'nama_kelas' => 'required|string|max:255',
+                'nama_kelas' => 'required|in:A,B',
                 'sub_kelas' => 'required|string|max:255',
                 'wali_kelas_id' => 'required|exists:teachers,id',
                 'guru_pendamping_id' => 'nullable|exists:teachers,id'
             ], [
-                'nama_kelas.required' => 'Nama kelas wajib diisi.',
-                'nama_kelas.string' => 'Nama kelas harus berupa teks.',
-                'nama_kelas.max' => 'Nama kelas maksimal 255 karakter.',
+                'nama_kelas.required' => 'Tingkat kelas wajib dipilih (A atau B).',
+                'nama_kelas.in' => 'Tingkat kelas harus A atau B.',
                 'sub_kelas.required' => 'Sub kelas wajib diisi.',
                 'sub_kelas.string' => 'Sub kelas harus berupa teks.',
                 'sub_kelas.max' => 'Sub kelas maksimal 255 karakter.',
@@ -170,7 +168,7 @@ class ClassRoomController extends Controller
         } catch (\Illuminate\Database\QueryException $e) {
             if ($e->getCode() == 23000) {
                 return redirect()->route('class-room.index')
-                    ->with('error', 'Tidak dapat menghapus kelas ini karena masih memiliki siswa. Pindahkan atau hapus siswa terlebih dahulu.');
+                    ->with('error', 'Tidak dapat menghapus kelas ini karena masih memiliki siswa atau alumni. Pindahkan atau hapus siswa terlebih dahulu.');
             }
             return redirect()->route('class-room.index')
                 ->with('error', 'Terjadi kesalahan database saat menghapus data kelas.');

@@ -98,7 +98,7 @@ export default function Index() {
                                     <TableHeader>
                                         <TableRow className="bg-[#f8f9fa] border-b border-[#e6e9f5]">
                                             {/* <TableHead className="text-[#2d3a8c] font-semibold">Id Kelas</TableHead> */}
-                                            <TableHead className="text-[#2d3a8c] font-semibold">Kelas</TableHead>
+                                            <TableHead className="text-[#2d3a8c] font-semibold">Tingkat Kelas</TableHead>
                                             <TableHead className="text-[#2d3a8c] font-semibold">Sub Kelas</TableHead>
                                             <TableHead className="text-[#2d3a8c] font-semibold text-center">Jumlah Siswa</TableHead>
                                             <TableHead className="text-[#2d3a8c] font-semibold">Wali Kelas</TableHead>

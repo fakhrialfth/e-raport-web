@@ -26,7 +26,7 @@ class DashboardController extends Controller
         $classRoomQuery = $this->withSchoolScope(ClassRoom::class, $request);
 
         $stats = [
-            'jumlah_siswa' => $studentQuery->count(),
+            'jumlah_siswa' => $studentQuery->aktif()->count(),
             'jumlah_guru' => $teacherQuery->count(),
             'jumlah_kelas' => $classRoomQuery->count(),
             'nama_sekolah' => $currentSchool?->nama_sekolah ?? 'Belum ada nama sekolah',

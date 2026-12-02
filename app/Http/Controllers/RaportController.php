@@ -82,7 +82,7 @@ class RaportController extends Controller
         // Jika kelas dan semester sudah dipilih, ambil data siswa
         $students = [];
         if ($semesterId && $kelasId) {
-            $query = Student::where('id_kelas', $kelasId)
+            $query = Student::aktif()->where('id_kelas', $kelasId)
                 ->orderBy('nama_siswa', 'asc');
 
             // Apply school scope
@@ -385,7 +385,7 @@ class RaportController extends Controller
             }
 
             // Ambil semua siswa di kelas tersebut
-            $query = Student::where('id_kelas', $kelasId)
+            $query = Student::aktif()->where('id_kelas', $kelasId)
                 ->orderBy('nama_siswa', 'asc');
 
             // Apply school scope

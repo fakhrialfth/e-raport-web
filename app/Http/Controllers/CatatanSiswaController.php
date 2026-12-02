@@ -60,7 +60,7 @@ class CatatanSiswaController extends Controller
         // Only require semester and kelas selection, don't require guru check for showing students
         if ($semesterId && $kelasId) {
             // Get students with school scope
-            $studentQuery = Student::where('id_kelas', $kelasId)
+            $studentQuery = Student::aktif()->where('id_kelas', $kelasId)
                 ->orderBy('nama_siswa');
             $students = $this->applySchoolScope($studentQuery, $request)->get();
 
