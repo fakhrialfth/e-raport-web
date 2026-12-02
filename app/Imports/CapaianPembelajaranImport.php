@@ -57,7 +57,7 @@ class CapaianPembelajaranImport implements ToModel, WithHeadingRow, WithValidati
     public function rules(): array
     {
         $rules = [
-            'nama_capaian' => 'required|string|max:255',
+            'nama_capaian' => 'required|string|max:1000',
             'semester_id' => 'required|integer|exists:semesters,id',
             'kelas_id' => 'required|integer|exists:class_rooms,id',
         ];
@@ -78,7 +78,7 @@ class CapaianPembelajaranImport implements ToModel, WithHeadingRow, WithValidati
     {
         $messages = [
             'nama_capaian.required' => 'Kolom nama_capaian wajib diisi',
-            'nama_capaian.max' => 'Kolom nama_capaian maksimal 255 karakter',
+            'nama_capaian.max' => 'Kolom nama_capaian maksimal 1000 karakter',
             'semester_id.required' => 'Kolom semester_id wajib diisi',
             'semester_id.exists' => 'Semester ID tidak valid',
             'kelas_id.required' => 'Kolom kelas_id wajib diisi',
@@ -138,6 +138,19 @@ class CapaianPembelajaranImport implements ToModel, WithHeadingRow, WithValidati
                 return null;
             }
 
+            // Cegah capaian ganda (keunikan tidak lagi dijaga database karena kolom TEXT)
+            $sudahAda = CapaianPembelajaran::where('semester_id', (int) $row['semester_id'])
+                ->where('kelas_id', (int) $row['kelas_id'])
+                ->where('school_id', $this->schoolId)
+                ->where('nama_capaian', trim($row['nama_capaian']))
+                ->exists();
+
+            if ($sudahAda) {
+                $this->errorCount++;
+                $this->errors[] = "Capaian \"" . trim($row['nama_capaian']) . "\" sudah ada untuk semester dan kelas ini (baris dilewati)";
+                return null;
+            }
+
             // Use database transaction for data integrity
             return DB::transaction(function () use ($row) {
                 // Create capaian pembelajaran dengan validasi dari Laravel Excel
@@ -177,11 +190,22 @@ class CapaianPembelajaranImport implements ToModel, WithHeadingRow, WithValidati
             $subCapaianColumns[] = "sub_capaian_pembelajaran_{$i}";
         }
 
+        $sudahDibuat = [];
+
         foreach ($subCapaianColumns as $column) {
             if (isset($row[$column]) && !empty(trim($row[$column]))) {
+                $nama = trim($row[$column]);
+
+                // Lewati sub capaian yang ditulis dua kali di baris yang sama
+                $key = mb_strtolower($nama);
+                if (isset($sudahDibuat[$key])) {
+                    continue;
+                }
+                $sudahDibuat[$key] = true;
+
                 SubCapaianPembelajaran::create([
                     'capaian_id' => $capaianId,
-                    'nama_sub_capaian' => trim($row[$column]),
+                    'nama_sub_capaian' => $nama,
                     'school_id' => $this->schoolId // Tambah school_id
                 ]);
             }

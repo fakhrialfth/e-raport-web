@@ -7,6 +7,9 @@ use App\Models\Semester;
 use App\Models\ClassRoom;
 use App\Imports\CapaianPembelajaranImport;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Maatwebsite\Excel\Facades\Excel;
 use Maatwebsite\Excel\Concerns\FromArray;
@@ -150,25 +153,19 @@ class CapaianPembelajaranController extends Controller
             'sub_capaian.*.max' => 'Nama sub capaian pembelajaran maksimal 1000 karakter.'
         ]);
 
+        $subCapaian = $this->normalizeSubCapaian($request);
+
         // Apply school scope
         $data = $this->createWithSchool($request, [
             'semester_id' => $request->semester_id,
             'kelas_id' => $request->kelas_id,
-            'nama_capaian' => $request->nama_capaian
+            'nama_capaian' => trim($request->nama_capaian)
         ]);
 
-        $capaianPembelajaran = CapaianPembelajaran::create($data);
-
-        // Handle sub capaian pembelajaran
-        if ($request->has('sub_capaian')) {
-            foreach ($request->sub_capaian as $subCapaian) {
-                if (!empty(trim($subCapaian))) {
-                    $capaianPembelajaran->sub_capaian_pembelajaran()->create([
-                        'nama_sub_capaian' => trim($subCapaian)
-                    ]);
-                }
-            }
-        }
+        DB::transaction(function () use ($data, $subCapaian) {
+            $capaianPembelajaran = CapaianPembelajaran::create($data);
+            $this->syncSubCapaian($capaianPembelajaran, $subCapaian);
+        });
 
         return redirect()->route('capaian-pembelajaran.index', ['semester_id' => $request->semester_id, 'kelas_id' => $request->kelas_id])
             ->with('message', 'Capaian pembelajaran berhasil ditambahkan');
@@ -438,7 +435,9 @@ class CapaianPembelajaranController extends Controller
                 }
             ],
             'sub_capaian' => 'nullable|array|max:100',
-            'sub_capaian.*' => 'nullable|string|max:1000'
+            'sub_capaian.*' => 'nullable|string|max:1000',
+            'sub_capaian_ids' => 'nullable|array',
+            'sub_capaian_ids.*' => 'nullable|integer'
         ], [
             'semester_id.required' => 'Semester wajib dipilih.',
             'semester_id.exists' => 'Semester tidak valid.',
@@ -451,29 +450,104 @@ class CapaianPembelajaranController extends Controller
             'sub_capaian.*.max' => 'Nama sub capaian pembelajaran maksimal 1000 karakter.'
         ]);
 
-        $capaianPembelajaran->update([
-            'semester_id' => $request->semester_id,
-            'kelas_id' => $request->kelas_id,
-            'nama_capaian' => $request->nama_capaian
-        ]);
+        $subCapaian = $request->has('sub_capaian') ? $this->normalizeSubCapaian($request) : null;
 
-        // Handle sub capaian pembelajaran
-        if ($request->has('sub_capaian')) {
-            // Delete existing sub capaian
-            $capaianPembelajaran->sub_capaian_pembelajaran()->delete();
+        DB::transaction(function () use ($request, $capaianPembelajaran, $subCapaian) {
+            $capaianPembelajaran->update([
+                'semester_id' => $request->semester_id,
+                'kelas_id' => $request->kelas_id,
+                'nama_capaian' => trim($request->nama_capaian)
+            ]);
 
-            // Create new sub capaian
-            foreach ($request->sub_capaian as $subCapaian) {
-                if (!empty(trim($subCapaian))) {
-                    $capaianPembelajaran->sub_capaian_pembelajaran()->create([
-                        'nama_sub_capaian' => trim($subCapaian)
-                    ]);
-                }
+            // Sinkronkan sub capaian tanpa menghapus yang tidak berubah,
+            // agar nilai siswa (terhubung ke sub capaian) tidak ikut terhapus.
+            if ($subCapaian !== null) {
+                $this->syncSubCapaian($capaianPembelajaran, $subCapaian);
             }
-        }
+        });
 
         return redirect()->route('capaian-pembelajaran.index', ['semester_id' => $capaianPembelajaran->semester_id, 'kelas_id' => $capaianPembelajaran->kelas_id])
             ->with('message', 'Capaian pembelajaran berhasil diperbarui');
+    }
+
+    /**
+     * Ambil daftar sub capaian dari request: dirapikan (trim), baris kosong dibuang,
+     * dan ditolak jika ada nama yang sama (keunikan tidak lagi dijaga database karena kolom TEXT).
+     *
+     * @return array<int, array{nama: string, id: int|null}>
+     */
+    private function normalizeSubCapaian(Request $request): array
+    {
+        $names = (array) $request->input('sub_capaian', []);
+        $ids = (array) $request->input('sub_capaian_ids', []);
+        $result = [];
+        $seen = [];
+
+        foreach ($names as $i => $nama) {
+            $nama = trim((string) $nama);
+            if ($nama === '') {
+                continue;
+            }
+
+            $key = mb_strtolower($nama);
+            if (isset($seen[$key])) {
+                throw ValidationException::withMessages([
+                    'sub_capaian' => 'Sub capaian "' . Str::limit($nama, 60) . '" ditulis lebih dari sekali.',
+                ]);
+            }
+            $seen[$key] = true;
+
+            $id = $ids[$i] ?? null;
+            $result[] = ['nama' => $nama, 'id' => is_numeric($id) ? (int) $id : null];
+        }
+
+        return $result;
+    }
+
+    /**
+     * Sinkronkan sub capaian sebuah capaian:
+     *  - sub capaian lama yang masih ada (dicocokkan lewat id, atau lewat nama jika id tidak dikirim)
+     *    dipertahankan dan hanya diubah teksnya bila berubah -> nilai siswa tetap aman;
+     *  - yang baru dibuat;
+     *  - hanya sub capaian yang dihapus dari form yang dihapus (beserta nilainya).
+     */
+    private function syncSubCapaian(CapaianPembelajaran $capaian, array $subCapaian): void
+    {
+        $existing = $capaian->sub_capaian_pembelajaran()->get()->keyBy('id');
+        $requestedIds = array_filter(array_column($subCapaian, 'id'));
+        $kept = [];
+
+        foreach ($subCapaian as $item) {
+            $sub = null;
+
+            if ($item['id'] && $existing->has($item['id']) && !isset($kept[$item['id']])) {
+                $sub = $existing->get($item['id']);
+            } else {
+                // Fallback (mis. form lama tanpa id): cocokkan berdasarkan nama
+                $sub = $existing->first(fn ($s) => !isset($kept[$s->id])
+                    && !in_array($s->id, $requestedIds, true)
+                    && mb_strtolower(trim($s->nama_sub_capaian)) === mb_strtolower($item['nama']));
+            }
+
+            if ($sub) {
+                if ($sub->nama_sub_capaian !== $item['nama']) {
+                    $sub->update(['nama_sub_capaian' => $item['nama']]);
+                }
+                $kept[$sub->id] = true;
+                continue;
+            }
+
+            $new = $capaian->sub_capaian_pembelajaran()->create([
+                'nama_sub_capaian' => $item['nama'],
+                'school_id' => $capaian->school_id,
+            ]);
+            $kept[$new->id] = true;
+        }
+
+        $removed = $existing->keys()->reject(fn ($id) => isset($kept[$id]));
+        if ($removed->isNotEmpty()) {
+            $capaian->sub_capaian_pembelajaran()->whereIn('id', $removed)->delete();
+        }
     }
 
     public function destroy(CapaianPembelajaran $capaianPembelajaran)

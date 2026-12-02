@@ -74,10 +74,15 @@ export default function Edit({ capaianPembelajaran, semesters, kelas, selected_k
     const currentSemester = selected_semester || capaianPembelajaran.semester_id || null;
     const currentKelas = selected_kelas || capaianPembelajaran.kelas_id || null;
 
-    // Initialize sub capaian from existing data or empty array
-    const existingSubCapaian = capaianPembelajaran.sub_capaian_pembelajaran?.map(sub => sub.nama_sub_capaian) || [];
+    // Initialize sub capaian from existing data or empty array.
+    // ID sub capaian ikut dikirim agar server hanya mengubah yang berubah
+    // (nilai siswa yang terhubung ke sub capaian tidak ikut terhapus).
+    const existingSub = capaianPembelajaran.sub_capaian_pembelajaran || [];
     const [subCapaianInputs, setSubCapaianInputs] = useState<string[]>(
-        existingSubCapaian.length > 0 ? existingSubCapaian : ['']
+        existingSub.length > 0 ? existingSub.map(sub => sub.nama_sub_capaian) : ['']
+    );
+    const [subCapaianIds, setSubCapaianIds] = useState<(number | null)[]>(
+        existingSub.length > 0 ? existingSub.map(sub => sub.id) : [null]
     );
 
     const {data, setData, put, processing, errors } = useForm({
@@ -85,18 +90,23 @@ export default function Edit({ capaianPembelajaran, semesters, kelas, selected_k
         kelas_id: String(capaianPembelajaran.kelas_id || ''),
         nama_capaian: capaianPembelajaran.nama_capaian,
         sub_capaian: subCapaianInputs,
+        sub_capaian_ids: subCapaianIds,
     });
 
     const addSubCapaianInput = () => {
         const newInputs = [...subCapaianInputs, ''];
+        const newIds = [...subCapaianIds, null];
         setSubCapaianInputs(newInputs);
-        setData('sub_capaian', newInputs);
+        setSubCapaianIds(newIds);
+        setData(prev => ({ ...prev, sub_capaian: newInputs, sub_capaian_ids: newIds }));
     };
 
     const removeSubCapaianInput = (index: number) => {
         const newInputs = subCapaianInputs.filter((_, i) => i !== index);
+        const newIds = subCapaianIds.filter((_, i) => i !== index);
         setSubCapaianInputs(newInputs);
-        setData('sub_capaian', newInputs);
+        setSubCapaianIds(newIds);
+        setData(prev => ({ ...prev, sub_capaian: newInputs, sub_capaian_ids: newIds }));
     };
 
     const updateSubCapaianInput = (index: number, value: string) => {
