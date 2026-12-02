@@ -86,121 +86,32 @@ class StudentController extends Controller
             'file.max' => 'Ukuran file terlalu besar. Maksimal 10MB'
         ]);
 
+        $schoolId = $request->user()->school_id ?? $request->user()->teacher?->school_id;
+        $selectedKelas = $request->query('id_kelas') ?? session('selected_kelas');
+
         try {
-            // Get current school
-            $schoolId = $this->getCurrentSchoolId($request);
-
-            if (!$schoolId) {
-                return redirect()->back()
-                    ->withErrors(['import_errors' => ['Sekolah tidak ditemukan']])
-                    ->with('error', 'Terjadi kesalahan, silakan login kembali.');
-            }
-
-            // Create import instance with school_id
             $import = new StudentsImport($schoolId);
-
-            // Read the file first to check structure
-            try {
-                $dataArray = Excel::toArray($import, $request->file('file'));
-
-                if (empty($dataArray) || empty($dataArray[0])) {
-                    return redirect()->back()
-                        ->withErrors(['import_errors' => ['File kosong atau tidak dapat dibaca']])
-                        ->with('error', 'Format Excel tidak sesuai, harap periksa kembali file Anda.');
-                }
-            } catch (\Exception $e) {
-                \Log::error('Excel toArray error: ' . $e->getMessage());
-                return redirect()->back()
-                    ->withErrors(['import_errors' => ['Error reading Excel file: ' . $e->getMessage()]])
-                    ->with('error', 'Format file tidak valid. Gunakan file Excel (.xlsx atau .xls).');
-            }
-
-            // Flexible validation - check if file has any data
-            $totalRows = count($dataArray[0]);
-
-            // Only fail if file is completely empty
-            if ($totalRows === 0) {
-                return redirect()->back()
-                    ->withErrors(['import_errors' => ['File kosong']])
-                    ->with('error', 'File Excel kosong. Tambahkan data siswa.');
-            }
-
-            // If columns are valid, proceed with import
             Excel::import($import, $request->file('file'));
-
-            // Get import statistics
-            $importedCount = $import->getImportedCount();
-            $warnings = $import->getImportWarnings();
-
-            // Check if there are validation errors
-            if ($import->hasErrors()) {
-                $errors = $import->getImportErrors();
-
-                // Log untuk debugging
-                \Log::error('Import validation errors:', $errors);
-
-                return redirect()->back()
-                    ->withErrors(['import_errors' => $errors])
-                    ->with('error', 'Terjadi kesalahan saat import data. Silakan periksa kembali file Anda.');
-            }
-
-            // Check if no data was imported successfully
-            if ($importedCount === 0) {
-                return redirect()->back()
-                    ->withErrors(['import_errors' => $warnings])
-                    ->with('error', 'Tidak ada data siswa yang berhasil diimport. Pastikan data yang Anda masukkan sesuai dan lengkap.');
-            }
-
-            // Get the current selected class from query parameter or session
-            $selectedKelas = $request->query('id_kelas') ?? session('selected_kelas');
-
-            // Prepare success message with details
-            $message = "Berhasil mengimport {$importedCount} data siswa";
-            // if (!empty($warnings)) {
-            //     $message .= " (" . count($warnings) . " baris dilewati karena data tidak lengkap)";
-            // }
-
-            return redirect()->route('students.index', ['id_kelas' => $selectedKelas])->with('message', $message);
-
-        } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {
-            $errors = [];
-            foreach ($e->failures() as $failure) {
-                $row = $failure->row();
-                $errorMessage = $failure->errors()[0];
-                $errors[] = "Baris " . $row . ": " . $errorMessage;
-            }
-
-            // Log untuk debugging
-            \Log::error('Validation exception errors:', $errors);
+        } catch (\Throwable $e) {
+            \Log::error('Import siswa gagal: ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
 
             return redirect()->back()
-                ->withErrors(['import_errors' => $errors])
-                ->with('error', 'Validasi data gagal. Silakan periksa kembali file Anda.');
-
-        } catch (\Exception $e) {
-            // Log untuk debugging
-            \Log::error('Import error: ' . $e->getMessage());
-            \Log::error('Stack trace: ' . $e->getTraceAsString());
-
-            // Handle other exceptions like missing columns, format issues, etc.
-            $errorMessage = 'Terjadi kesalahan saat memproses file: ' . $e->getMessage();
-
-            // Check for common Excel errors
-            if (strpos($e->getMessage(), 'heading') !== false) {
-                $errorMessage = 'Format file tidak valid. Pastikan file memiliki header/kolom yang benar sesuai template.';
-            } elseif (strpos($e->getMessage(), 'column') !== false) {
-                $errorMessage = 'Kolom yang diperlukan tidak ditemukan. Pastikan file memiliki semua kolom yang diperlukan: nama_siswa, id_kelas, nisn, tempat_lahir, tanggal_lahir.';
-            } elseif (strpos($e->getMessage(), 'Undefined index') !== false) {
-                // Extract the column name from the error
-                preg_match('/Undefined index: ([^\s]+)/', $e->getMessage(), $matches);
-                $columnName = $matches[1] ?? 'kolom yang tidak diketahui';
-                $errorMessage = "Kolom '{$columnName}' tidak ditemukan di file Excel. Pastikan semua kolom required ada: nama_siswa, id_kelas, nisn, tempat_lahir, tanggal_lahir.";
-            }
-
-            return redirect()->back()
-                ->withErrors(['import_errors' => [$errorMessage, "Detail error: " . $e->getMessage()]])
-                ->with('error', 'Gagal memproses file Excel. Silakan periksa format file Anda.');
+                ->with('error', 'File tidak dapat dibaca.')
+                ->with('import_errors', [
+                    'File Excel tidak dapat dibaca. Pastikan file tidak rusak/terkunci password dan dibuat dari template (tombol Download Format).',
+                ]);
         }
+
+        if ($import->hasErrors()) {
+            $errors = $import->getImportErrors();
+
+            return redirect()->back()
+                ->with('error', 'Import dibatalkan, tidak ada data yang disimpan. Perbaiki ' . count($errors) . ' kesalahan berikut lalu upload ulang.')
+                ->with('import_errors', $errors);
+        }
+
+        return redirect()->route('students.index', ['id_kelas' => $selectedKelas])
+            ->with('message', "Berhasil mengimport {$import->getImportedCount()} data siswa.");
     }
 
     public function downloadFormat(Request $request)

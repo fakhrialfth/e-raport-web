@@ -4,7 +4,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/h
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { Megaphone, Upload, FileText, AlertTriangle, Info, Plus, GraduationCap, Users, Download, Edit, Trash2 } from 'lucide-react';
+import { Megaphone, Upload, FileText, AlertTriangle, Info, Plus, GraduationCap, Users, Download, Edit, Trash2, X } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     Table,
@@ -75,6 +75,7 @@ export default function Index({students, kelas, selected_kelas}: PageProps) {
     const pageProps = usePage().props as unknown;
     const { flash, errors } = pageProps as PageProps;
 
+    const [importErrors, setImportErrors] = useState<string[]>([]);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { data, setData, post, processing, delete: destroy } = useForm<{ file: File | null }>({
         file: null,
@@ -146,15 +147,9 @@ export default function Index({students, kelas, selected_kelas}: PageProps) {
             toast.error(flash.error as string);
         }
 
-        // Show detailed import errors
-        const importErrors = flash.import_errors || errors?.import_errors;
-        if (importErrors && Array.isArray(importErrors) && importErrors.length > 0) {
-            importErrors.forEach((error) => {
-                toast.error(error, {
-                    duration: 5000, // 5 seconds for error messages
-                });
-            });
-        }
+        // Detail kesalahan import ditampilkan sebagai daftar di halaman
+        const errorList = flash.import_errors || errors?.import_errors;
+        setImportErrors(Array.isArray(errorList) ? errorList : []);
     }, [flash, errors]);
 
     return (
@@ -291,6 +286,33 @@ export default function Index({students, kelas, selected_kelas}: PageProps) {
                         </div>
                     </div>
                 </Card>
+
+                {importErrors.length > 0 && (
+                    <Alert variant="destructive" className="mb-6 bg-red-50 border-red-200 text-red-800">
+                        <AlertTriangle className="h-4 w-4" />
+                        <AlertTitle className="flex items-start justify-between gap-4 line-clamp-none">
+                            <span>Import dibatalkan: {importErrors.length} kesalahan ditemukan, tidak ada data yang disimpan</span>
+                            <button
+                                type="button"
+                                onClick={() => setImportErrors([])}
+                                className="text-red-700 hover:text-red-900"
+                                aria-label="Tutup"
+                            >
+                                <X className="h-4 w-4" />
+                            </button>
+                        </AlertTitle>
+                        <AlertDescription className="text-red-800">
+                            <ul className="mt-2 max-h-72 overflow-y-auto list-disc list-inside space-y-1 text-sm">
+                                {importErrors.map((error, i) => (
+                                    <li key={i}>{error}</li>
+                                ))}
+                            </ul>
+                            <p className="mt-3 text-xs text-red-700">
+                                Nomor baris sesuai nomor baris di Excel. ID Kelas dapat dilihat di menu Data Kelas.
+                            </p>
+                        </AlertDescription>
+                    </Alert>
+                )}
 
                 {/* Students Table */}
                 <Card className="bg-white border-[#e6e9f5] shadow-lg rounded-lg overflow-hidden">

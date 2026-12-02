@@ -50,7 +50,8 @@ class HandleInertiaRequests extends Middleware
             'current_school_id' => fn() => session('current_school_id'),
             'flash' => [
                 'message' => fn() => $request->session()->get('message'),
-                'error' => fn() => $request->session()->get('error')
+                'error' => fn() => $request->session()->get('error'),
+                'import_errors' => fn() => $request->session()->get('import_errors'),
             ],
             'ziggy' => fn (): array => [
                 ...(new Ziggy)->toArray(),
