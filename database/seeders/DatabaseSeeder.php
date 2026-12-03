@@ -46,7 +46,7 @@ class DatabaseSeeder extends Seeder
             if ($admin) {
                 $this->command->info('🏫 ' . $school->nama_sekolah);
                 $this->command->info('   Email: ' . $admin->email);
-                $this->command->info('   Password: password123');
+                $this->command->info('   Password: passwordadmin123');
                 $this->command->info('');
             }
         }
