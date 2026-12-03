@@ -16,10 +16,9 @@ class SimpleMultiSchoolSeeder extends Seeder
     public function run(): void
     {
         // Hapus data yang mungkin sudah ada untuk avoid duplicates
-        User::where('email', 'admin@tkdoabangsa2.sch.id')->delete();
-        User::where('email', 'admin@tkdoabangsa3.sch.id')->delete();
+        User::where('email', 'admin@tk.sch.id')->delete();
 
-        // Buat Sekolah 1: TK Doa Bangsa 2
+        // Buat TK
         $school1 = School::create([
             'nama_sekolah' => '',
             'npsn' => '',
@@ -37,41 +36,13 @@ class SimpleMultiSchoolSeeder extends Seeder
             'is_active' => true,
         ]);
 
-        // Buat admin untuk TK Doa Bangsa 2
+        // Buat admin untuk TK
         User::create([
-            'name' => 'TK Doa Bangsa 2',
-            'email' => 'admin@tkdoabangsa2.sch.id',
+            'name' => 'Admin TK',
+            'email' => 'admin@tk.sch.id',
             'password' => Hash::make('passwordadmin123'),
             'role' => 'admin',
             'school_id' => $school1->id,
-            'email_verified_at' => now(),
-        ]);
-
-        // Buat Sekolah 2: TK Doa Bangsa 3
-        $school2 = School::create([
-            'nama_sekolah' => '',
-            'npsn' => '',
-            'alamat_sekolah' => '',
-            'desa' => '',
-            'kecamatan' => '',
-            'kabupaten' => '',
-            'provinsi' => '',
-            'kode_pos' => '',
-            'email' => '',
-            'nama_kepala_sekolah' => '',
-            'nip' => '',
-            'nuptk' => '',
-            'tahun_ajaran' => '',
-            'is_active' => true,
-        ]);
-
-        // Buat admin untuk TK Doa Bangsa 3
-        User::create([
-            'name' => 'TK Doa Bangsa 3',
-            'email' => 'admin@tkdoabangsa3.sch.id',
-            'password' => Hash::make('passwordadmin123'),
-            'role' => 'admin',
-            'school_id' => $school2->id,
             'email_verified_at' => now(),
         ]);
     }
